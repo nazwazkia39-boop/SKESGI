@@ -1,0 +1,10 @@
+{
+  "name": "Survey Kesehatan Gigi-bisa",
+  "description": "Aplikasi pengolahan data dan survey kesehatan gigi dan mulut dengan analisis real-time, sinkronisasi cloud, dan fitur ekspor PDF/Excel.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Users rules
+    match /users/{userId} {
+      allow get, list, delete: if true;
+      allow create, update: if true
+        && incoming().uid is string
+        && incoming().nama is string && incoming().nama.size() <= 128
+        && incoming().username is string && incoming().username.size() <= 64
+        && incoming().email is string && incoming().email.size() <= 128
+        && incoming().role is string && incoming().role.size() <= 32
+        && incoming().status is string && incoming().status.size() <= 32;
+    }
+
+    // Audit logs rules
+    match /audit_logs/{logId} {
+      allow get, list, create: if true;
+      allow update, delete: if false;
+    }
+
+    // Referrals rules
+    match /referrals/{referralId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    // Drafts rules
+    match /drafts/{draftId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    // Test rules
+    match /test/{testId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    // Sessions rules
+    match /sessions/{sessionId} {
+      allow get: if isValidId(sessionId);
+      allow list: if false; // List sessions is disabled for security (prevent enumeration)
+      
+      allow create: if isValidId(sessionId) 
+        && incoming().id is string && incoming().id.size() <= 128
+        && incoming().name is string && incoming().name.size() <= 128
+        && incoming().passcode is string && incoming().passcode.size() <= 64;
+        
+      allow update: if isValidId(sessionId)
+        && incoming().name is string && incoming().name.size() <= 128
+        && incoming().passcode is string && incoming().passcode.size() <= 64
+        && incoming().id == existing().id;
+
+      // Respondents subcollection
+      match /respondents/{respondentId} {
+        // Anyone with valid session ID can read respondents in that session
+        allow get: if isValidId(sessionId) && isValidId(respondentId);
+        
+        // List is allowed but we must check that sessionId is valid
+        allow list: if isValidId(sessionId);
+        
+        allow create: if isValidId(sessionId) && isValidId(respondentId)
+          && incoming().nama is string && incoming().nama.size() <= 128
+          && incoming().tanggalInput is string && incoming().tanggalInput.size() <= 32
+          && incoming().jenisKelamin is string && (incoming().jenisKelamin == 'Laki-laki' || incoming().jenisKelamin == 'Perempuan')
+          && incoming().umur is int && incoming().umur >= 0 && incoming().umur <= 150
+          && incoming().kelompokUmur is string && (incoming().kelompokUmur == '5-10' || incoming().kelompokUmur == '10-18' || incoming().kelompokUmur == '18-60' || incoming().kelompokUmur == '60+')
+          && incoming().deft is int
+          && incoming().dmft is int;
+          
+        allow update: if isValidId(sessionId) && isValidId(respondentId)
+          && incoming().nama is string && incoming().nama.size() <= 128
+          && incoming().umur is int && incoming().umur >= 0 && incoming().umur <= 150
+          && incoming().deft is int
+          && incoming().dmft is int;
+          
+        allow delete: if isValidId(sessionId) && isValidId(respondentId);
+      }
+    }
+
+    // Backups rules
+    match /backups/{backupId} {
+      allow get: if isValidId(backupId);
+      allow list: if true; // Listing is allowed to see past backups
+      allow create: if isValidId(backupId)
+        && incoming().id is string && incoming().id.size() <= 128
+        && incoming().sessionId is string && incoming().sessionId.size() <= 128
+        && incoming().sessionName is string && incoming().sessionName.size() <= 128
+        && incoming().timestamp is string && incoming().timestamp.size() <= 64
+        && incoming().respondents is list;
+      allow update, delete: if false; // Backups are immutable
+    }
+  }
+}

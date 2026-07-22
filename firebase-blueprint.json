@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "Session": {
+      "title": "Session",
+      "description": "A dental survey session, defining an active workstation with a passcode.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "passcode": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["id", "name", "passcode"]
+    },
+    "Respondent": {
+      "title": "Respondent",
+      "description": "Respondent dental survey record containing full clinical dental states, demographic details, and metadata.",
+      "type": "object",
+      "properties": {
+        "nama": { "type": "string" },
+        "tanggalInput": { "type": "string" },
+        "jenisKelamin": { "type": "string", "enum": ["Laki-laki", "Perempuan"] },
+        "umur": { "type": "integer" },
+        "kelompokUmur": { "type": "string", "enum": ["5-10", "10-18", "18-60", "60+"] },
+        "pendidikan": { "type": "string" },
+        "pekerjaan": { "type": "string" },
+        "gigiSulung": { "type": "object" },
+        "gigiTetap": { "type": "object" },
+        "deft": { "type": "integer" },
+        "dmft": { "type": "integer" },
+        "mukosa": { "type": "object" },
+        "tindakLanjut": { "type": "object" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["nama", "tanggalInput", "jenisKelamin", "umur", "kelompokUmur", "gigiSulung", "gigiTetap", "deft", "dmft", "mukosa", "tindakLanjut"]
+    },
+    "Backup": {
+      "title": "Backup",
+      "description": "A backup snapshot of a survey session's data.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "sessionName": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "backupBy": { "type": "string" },
+        "respondents": { "type": "array" }
+      },
+      "required": ["id", "sessionId", "sessionName", "timestamp", "backupBy", "respondents"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile with their assigned role and status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "nama": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "nama", "username", "email", "role", "status"]
+    },
+    "PatientReferral": {
+      "title": "PatientReferral",
+      "description": "Dental patient clinical referral form with priority and status.",
+      "type": "object",
+      "properties": {
+        "noRujukan": { "type": "string" },
+        "tanggal": { "type": "string" },
+        "namaPasien": { "type": "string" },
+        "nik": { "type": "string" },
+        "umur": { "type": "integer" },
+        "jenisKelamin": { "type": "string" },
+        "alamat": { "type": "string" },
+        "hasilPemeriksaan": { "type": "string" },
+        "diagnosis": { "type": "string" },
+        "alasanRujukan": { "type": "string" },
+        "tujuanRujukan": { "type": "string" },
+        "prioritas": { "type": "string" },
+        "namaPemeriksa": { "type": "string" },
+        "pemeriksaEmail": { "type": "string" },
+        "catatan": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["noRujukan", "tanggal", "namaPasien", "umur", "jenisKelamin", "alamat", "hasilPemeriksaan", "diagnosis", "alasanRujukan", "tujuanRujukan", "prioritas", "namaPemeriksa", "pemeriksaEmail", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of user profiles containing their roles and status details."
+    },
+    "/referrals/{referralId}": {
+      "schema": "PatientReferral",
+      "description": "Collection of patient referral forms generated during dental surveys."
+    },
+    "/sessions/{sessionId}": {
+      "schema": "Session",
+      "description": "Collection of active dental survey sessions."
+    },
+    "/sessions/{sessionId}/respondents/{respondentId}": {
+      "schema": "Respondent",
+      "description": "Subcollection of respondent dental records under a survey session."
+    },
+    "/backups/{backupId}": {
+      "schema": "Backup",
+      "description": "Collection of cloud backups for the survey sessions."
+    }
+  }
+}
