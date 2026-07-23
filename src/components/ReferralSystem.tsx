@@ -223,97 +223,141 @@ export default function ReferralSystem({ currentUser, initialShowForm = false }:
   const printReferralPdf = async (ref: PatientReferral) => {
     try {
       const doc = new jsPDF();
+      const dateFormatted = new Date(ref.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
       
-      // Professional Header Letterhead
-      doc.setFillColor(37, 99, 235); // Blue 600 header banner
-      doc.rect(0, 0, 210, 35, 'F');
+      // Professional Header Letterhead - Pink/Rose Accent Theme
+      doc.setFillColor(225, 29, 72); // Rose 600 header banner
+      doc.rect(0, 0, 210, 32, 'F');
 
       doc.setFont('Helvetica', 'bold');
-      doc.setFontSize(20);
+      doc.setFontSize(18);
       doc.setTextColor(255, 255, 255);
-      doc.text('DENTASYNC PRO HEALTH NETWORK', 14, 18);
+      doc.text('DENTASYNC HEALTH NETWORK', 14, 16);
       doc.setFontSize(9);
       doc.setFont('Helvetica', 'normal');
-      doc.text('Aplikasi Kolaborasi Medis Gigi, Mulut, dan Survei Kesehatan Komunitas', 14, 24);
-      doc.text(`Cetak Rujukan Mandiri - Real-time Database terintegrasi - ID: ${ref.id || 'N/A'}`, 14, 29);
+      doc.text('Sistem Rujukan Terintegrasi Pelayanan Kesehatan Gigi & Mulut', 14, 22);
+      doc.text(`Dokumen Resmi Rujukan Pasien - No. Dokumen: ${ref.noRujukan}`, 14, 27);
 
-      // Card Content area
-      doc.setTextColor(30, 41, 59); // slate-800
+      // Document Title
+      doc.setTextColor(15, 23, 42); // slate-900
       doc.setFontSize(14);
       doc.setFont('Helvetica', 'bold');
-      doc.text('SURAT RUJUKAN PASIEN KESEHATAN GIGI', 14, 50);
-
-      doc.setFontSize(10);
-      doc.setFont('Helvetica', 'normal');
-      doc.text(`Nomor Rujukan : ${ref.noRujukan}`, 14, 56);
-      doc.text(`Tanggal Surat   : ${new Date(ref.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, 14, 61);
-      doc.text(`Status Dokumen: ${ref.status.toUpperCase()} (${ref.prioritas.toUpperCase()})`, 14, 66);
-
-      doc.setDrawColor(200);
-      doc.line(14, 72, 196, 72);
-
-      // Section 1: Data Pasien
-      doc.setFont('Helvetica', 'bold');
-      doc.text('I. IDENTITAS PASIEN', 14, 80);
-      
-      doc.setFont('Helvetica', 'normal');
-      doc.text(`Nama Lengkap   : ${ref.namaPasien}`, 20, 88);
-      doc.text(`NIK              : ${ref.nik || '-'}`, 20, 93);
-      doc.text(`Umur             : ${ref.umur} Tahun`, 20, 98);
-      doc.text(`Jenis Kelamin    : ${ref.jenisKelamin}`, 20, 103);
-      
-      const splitAlamat = doc.splitTextToSize(`Alamat Pasien    : ${ref.alamat}`, 160);
-      doc.text(splitAlamat, 20, 108);
-
-      // Section 2: Hasil Pemeriksaan & Diagnosis
-      doc.setFont('Helvetica', 'bold');
-      doc.text('II. ANALISIS MEDIS & DIAGNOSIS', 14, 122);
-      
-      doc.setFont('Helvetica', 'normal');
-      const splitHasil = doc.splitTextToSize(`Hasil Pemeriksaan : ${ref.hasilPemeriksaan}`, 160);
-      doc.text(splitHasil, 20, 130);
-      
-      const nextY = 130 + (splitHasil.length * 5) + 2;
-      const splitDiag = doc.splitTextToSize(`Diagnosis Klinis  : ${ref.diagnosis}`, 160);
-      doc.text(splitDiag, 20, nextY);
-
-      // Section 3: Rencana Tindak Lanjut Rujukan
-      const rtlY = nextY + (splitDiag.length * 5) + 4;
-      doc.setFont('Helvetica', 'bold');
-      doc.text('III. RENCANA TINDAK LANJUT RUJUKAN', 14, rtlY);
-
-      doc.setFont('Helvetica', 'normal');
-      const splitAlasan = doc.splitTextToSize(`Alasan Dirujuk    : ${ref.alasanRujukan}`, 160);
-      doc.text(splitAlasan, 20, rtlY + 8);
-      
-      const targetY = rtlY + 8 + (splitAlasan.length * 5) + 2;
-      doc.text(`Fasilitas Tujuan  : ${ref.tujuanRujukan}`, 20, targetY);
-      doc.text(`Tingkat Prioritas : ${ref.prioritas === 'Mendesak' ? 'URGENT / MENDESAK' : 'NORMAL'}`, 20, targetY + 5);
-
-      if (ref.catatan) {
-        const catY = targetY + 12;
-        const splitCat = doc.splitTextToSize(`Catatan Tambahan  : ${ref.catatan}`, 160);
-        doc.text(splitCat, 20, catY);
-      }
-
-      // Footer Signatures
-      const sigY = 220;
-      doc.setDrawColor(240);
-      doc.line(14, sigY - 8, 196, sigY - 8);
+      doc.text('SURAT RUJUKAN PASIEN KESEHATAN GIGI', 105, 45, { align: 'center' });
 
       doc.setFontSize(9);
-      doc.setFont('Helvetica', 'bold');
-      doc.text('Petugas / Dokter Pemeriksa,', 140, sigY);
-      
       doc.setFont('Helvetica', 'normal');
-      doc.text('DentaSync Pro Verified Electronic Sign', 140, sigY + 12);
-      
-      doc.setFont('Helvetica', 'bold');
-      doc.text(ref.namaPemeriksa, 140, sigY + 24);
-      doc.setFont('Helvetica', 'normal');
-      doc.text(ref.pemeriksaEmail, 140, sigY + 28);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`Nomor Rujukan: ${ref.noRujukan}  |  Tanggal: ${dateFormatted}  |  Prioritas: ${ref.prioritas.toUpperCase()}`, 105, 51, { align: 'center' });
 
-      doc.save(`Rujukan_DentaSync_${ref.noRujukan}.pdf`);
+      // Highlighted Box: Destination Faskes / Kemana
+      doc.setFillColor(254, 242, 242); // Rose-50
+      doc.rect(14, 57, 182, 16, 'F');
+      doc.setDrawColor(252, 165, 165); // Rose-300
+      doc.rect(14, 57, 182, 16, 'S');
+
+      doc.setFont('Helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(159, 18, 57); // Rose-900
+      doc.text('KEPADA YTH. FASKES / DOKTER TUJUAN RUJUKAN:', 18, 63);
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text(ref.tujuanRujukan.toUpperCase(), 18, 69);
+
+      let currentY = 82;
+
+      // Section 1: Data Pasien
+      doc.setFontSize(10);
+      doc.setFont('Helvetica', 'bold');
+      doc.setTextColor(225, 29, 72);
+      doc.text('I. IDENTITAS DEMOGRAFI PASIEN', 14, currentY);
+      
+      currentY += 6;
+      doc.setFontSize(9);
+      doc.setFont('Helvetica', 'normal');
+      doc.setTextColor(30, 41, 59);
+      doc.text(`• Nama Lengkap   : ${ref.namaPasien}`, 18, currentY);
+      doc.text(`• NIK Pasien      : ${ref.nik || '-'}`, 18, currentY + 5);
+      doc.text(`• Umur / Gender  : ${ref.umur} Tahun  /  ${ref.jenisKelamin}`, 18, currentY + 10);
+      
+      const splitAlamat = doc.splitTextToSize(`• Alamat Lengkap : ${ref.alamat}`, 170);
+      doc.text(splitAlamat, 18, currentY + 15);
+
+      currentY += 15 + (splitAlamat.length * 5) + 6;
+
+      // Section 2: Hasil Pemeriksaan & Diagnosis
+      doc.setFontSize(10);
+      doc.setFont('Helvetica', 'bold');
+      doc.setTextColor(225, 29, 72);
+      doc.text('II. TEMUAN KLINIS & DIAGNOSIS', 14, currentY);
+      
+      currentY += 6;
+      doc.setFont('Helvetica', 'normal');
+      doc.setFontSize(9);
+      const splitHasil = doc.splitTextToSize(`• Temuan Klinis  : ${ref.hasilPemeriksaan}`, 170);
+      doc.text(splitHasil, 18, currentY);
+      
+      currentY += (splitHasil.length * 5) + 2;
+      const splitDiag = doc.splitTextToSize(`• Diagnosis Utama: ${ref.diagnosis}`, 170);
+      doc.setFont('Helvetica', 'bold');
+      doc.text(splitDiag, 18, currentY);
+
+      currentY += (splitDiag.length * 5) + 6;
+
+      // Section 3: Rencana Tindak Lanjut Rujukan
+      doc.setFontSize(10);
+      doc.setFont('Helvetica', 'bold');
+      doc.setTextColor(225, 29, 72);
+      doc.text('III. ALASAN RUJUKAN & CATATAN', 14, currentY);
+
+      currentY += 6;
+      doc.setFont('Helvetica', 'normal');
+      doc.setFontSize(9);
+      const splitAlasan = doc.splitTextToSize(`• Alasan Dirujuk : ${ref.alasanRujukan}`, 170);
+      doc.text(splitAlasan, 18, currentY);
+      
+      currentY += (splitAlasan.length * 5) + 2;
+      if (ref.catatan) {
+        const splitCat = doc.splitTextToSize(`• Catatan Medis  : ${ref.catatan}`, 170);
+        doc.text(splitCat, 18, currentY);
+        currentY += (splitCat.length * 5) + 4;
+      }
+
+      doc.text('Mohon penanganan dan perawatan spesialis lebih lanjut. Atas kerja samanya kami ucapkan terima kasih.', 14, currentY + 4);
+
+      // Section 4: Signature Area (TTD)
+      let sigY = Math.max(currentY + 22, 215);
+      if (sigY > 240) sigY = 220; // ensure fits nicely on 1 page
+
+      doc.setDrawColor(226, 232, 240);
+      doc.line(14, sigY - 6, 196, sigY - 6);
+
+      doc.setFontSize(9);
+      doc.setFont('Helvetica', 'normal');
+      doc.setTextColor(71, 85, 105);
+
+      // Left signature box: Penerima Rujukan
+      doc.text('Penerima / Faskes Tujuan,', 20, sigY);
+      doc.text('( .................................................. )', 20, sigY + 24);
+      doc.text('Tanda Tangan & Stempel Faskes', 20, sigY + 29);
+
+      // Right signature box: Pengirim / Dokter Pemeriksa
+      doc.text(`Kota DentaSync, ${dateFormatted}`, 130, sigY);
+      doc.text('Dokter / Petugas Pengirim Rujukan,', 130, sigY + 5);
+      
+      doc.setFont('Helvetica', 'bold');
+      doc.setTextColor(15, 23, 42);
+      doc.text(`( ${ref.namaPemeriksa} )`, 130, sigY + 24);
+      doc.setFont('Helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`SIP / Email: ${ref.pemeriksaEmail}`, 130, sigY + 29);
+
+      // Bottom footer line
+      doc.setFontSize(7.5);
+      doc.setTextColor(148, 163, 184);
+      doc.text(`Dokumen Resmi DentaSync Pro | Terverifikasi Digital | ID: ${ref.id || 'N/A'}`, 14, 285);
+
+      doc.save(`Surat_Rujukan_DentaSync_${ref.noRujukan}.pdf`);
       await logActivity(currentUser, 'ekspor_laporan', `Mencetak PDF Surat Rujukan ${ref.noRujukan}`, 'berhasil');
     } catch (err: any) {
       alert('Gagal ekspor PDF: ' + err.message);

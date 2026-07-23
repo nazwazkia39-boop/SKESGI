@@ -940,19 +940,6 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
               <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider font-display">Identitas &amp; Demografis Responden</h3>
             </div>
 
-            {/* Quick Presets inside Step 2 */}
-            <div className="bg-slate-50 dark:bg-slate-850 p-4 rounded-xl border border-slate-100 dark:border-slate-800/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div>
-                <span className="text-[10px] font-black text-rose-900 dark:text-pink-400 uppercase block">Presets Klinik</span>
-                <span className="text-[11px] text-slate-400 font-bold">Autofill parameter demografis cepat</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <button type="button" onClick={() => applyPreset('sehat_anak')} className="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-pink-300 text-[10px] font-black rounded-xl transition cursor-pointer hover:bg-rose-100/50">Anak Sehat (8 Th)</button>
-                <button type="button" onClick={() => applyPreset('karies_anak')} className="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-pink-300 text-[10px] font-black rounded-xl transition cursor-pointer hover:bg-rose-100/50">Anak Karies (7 Th)</button>
-                <button type="button" onClick={() => applyPreset('sehat_dewasa')} className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-black rounded-xl transition cursor-pointer hover:bg-emerald-100/50">Dewasa Sehat (28 Th)</button>
-              </div>
-            </div>
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] font-black text-slate-400 uppercase block tracking-widest">Nama Lengkap Responden</label>
@@ -1146,14 +1133,26 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
             </div>
 
             {/* Score Guidelines explanation */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-850 rounded-2xl border border-slate-200/50 text-[11px] text-slate-500 font-medium grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <span className="font-extrabold text-rose-900 dark:text-pink-400 block uppercase mb-1">Pedoman Skor Debris (DI-S)</span>
-                <span>0 = Tidak ada debris/pewarnaan. 1 = Debris menutupi max 1/3 permukaan gigi. 2 = Debris menutupi 1/3 s/d 2/3 permukaan. 3 = Debris menutupi &gt; 2/3 permukaan gigi.</span>
-              </div>
-              <div>
-                <span className="font-extrabold text-rose-900 dark:text-pink-400 block uppercase mb-1">Pedoman Skor Calculus (CI-S)</span>
-                <span>0 = Tidak ada karang gigi. 1 = Karang supragingival max 1/3 permukaan. 2 = Karang supragingival 1/3 s/d 2/3 permukaan. 3 = Karang supragingival &gt; 2/3 permukaan.</span>
+            <div className="p-4 bg-slate-50 dark:bg-slate-850/80 rounded-2xl border border-slate-200/60 dark:border-slate-800 text-xs space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <span className="font-extrabold text-rose-900 dark:text-pink-400 uppercase text-[10px] tracking-wider block">Pedoman Skor Debris (DI-S)</span>
+                  <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                    <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded font-bold text-[9px]">0</span> Tidak ada debris / pewarnaan.</div>
+                    <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 rounded font-bold text-[9px]">1</span> Debris menutupi max 1/3 permukaan gigi.</div>
+                    <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 rounded font-bold text-[9px]">2</span> Debris menutupi 1/3 s/d 2/3 permukaan.</div>
+                    <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 rounded font-bold text-[9px]">3</span> Debris menutupi &gt; 2/3 permukaan gigi.</div>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <span className="font-extrabold text-rose-900 dark:text-pink-400 uppercase text-[10px] tracking-wider block">Pedoman Skor Calculus (CI-S)</span>
+                  <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                    <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded font-bold text-[9px]">0</span> Tidak ada karang gigi.</div>
+                    <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 rounded font-bold text-[9px]">1</span> Karang supragingival max 1/3 permukaan.</div>
+                    <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 rounded font-bold text-[9px]">2</span> Karang supragingival 1/3 s/d 2/3 permukaan.</div>
+                    <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 rounded font-bold text-[9px]">3</span> Karang supragingival &gt; 2/3 permukaan.</div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1397,20 +1396,6 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       Clear &amp; Approved
                     </span>
-                  </div>
-                </div>
-
-                {/* Custom medical tooth illustration */}
-                <div className="bg-slate-50 dark:bg-slate-850/50 rounded-xl p-4 flex items-center gap-4 border border-slate-100 dark:border-slate-800">
-                  <div className="w-12 h-12 text-rose-600 bg-white dark:bg-slate-900 border border-slate-200/50 rounded-xl flex items-center justify-center shrink-0">
-                    <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 2C8.5 2 6 4.5 6 8c0 3 1.5 5.5 3 7.5S11.5 20 12 22c.5-2 1.5-4.5 3-6.5s3-4.5 3-7.5c0-3.5-2.5-6-6-6z" />
-                      <path d="M12 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase">Rekam Medis Terstandar Digital</h4>
-                    <p className="text-[10px] text-slate-400 font-semibold mt-0.5">Seluruh parameter epidemiologi gigi DentaSync Pro tersimpan real-time di Cloud Firestore dengan sinkronisasi instan.</p>
                   </div>
                 </div>
               </div>

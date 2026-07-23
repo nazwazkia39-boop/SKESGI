@@ -110,6 +110,13 @@ export default function RespondentHistory({ respondents, onSelectRespondentForFo
     }
   }, [activeVisits]);
 
+  // Auto select first patient if none selected
+  React.useEffect(() => {
+    if (!selectedRespondentName && filteredPatients.length > 0) {
+      setSelectedRespondentName(filteredPatients[0].key);
+    }
+  }, [filteredPatients, selectedRespondentName]);
+
   const handleResetFilters = () => {
     setSearchQuery('');
     setStartDate('');
@@ -135,7 +142,7 @@ export default function RespondentHistory({ respondents, onSelectRespondentForFo
           </div>
           <div>
             <h3 className="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider font-display">Daftar Pasien</h3>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">Direktori histori rekam medis individu</p>
+            <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">Daftar rekam medis pasien</p>
           </div>
         </div>
 

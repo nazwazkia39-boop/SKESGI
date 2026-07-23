@@ -589,9 +589,10 @@ export function TambahRespondenQuick({ onAddIdentity }: TambahRespondenQuickProp
 // 5. LAPORAN & ANALITIK DETAIL TABLE
 interface LaporanDetailProps {
   respondents: RespondentData[];
+  currentSessionName?: string;
 }
 
-export function LaporanDetail({ respondents }: LaporanDetailProps) {
+export function LaporanDetail({ respondents, currentSessionName = 'Survei Kesehatan Gigi' }: LaporanDetailProps) {
   const [filterText, setFilterText] = useState('');
   
   const filtered = respondents.filter(r => 
@@ -602,11 +603,11 @@ export function LaporanDetail({ respondents }: LaporanDetailProps) {
     <div className="space-y-6">
       <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
         <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-          <MaterialIcon name="description" className="text-blue-600 dark:text-blue-400 text-2xl" />
-          Rekap Data Pasien
+          <MaterialIcon name="description" className="text-rose-600 dark:text-pink-400 text-2xl" />
+          Laporan Rekap Data Pasien &amp; Pusat Unduhan
         </h2>
         <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold mt-1">
-          Tabel rekap data pemeriksaan gigi dan status kebersihan OHI-S pasien.
+          Tabel rekap data pemeriksaan gigi, status kebersihan OHI-S pasien, serta fasilitas ekspor berkas laporan.
         </p>
       </div>
 
@@ -617,7 +618,7 @@ export function LaporanDetail({ respondents }: LaporanDetailProps) {
             placeholder="Cari berdasarkan nama responden..."
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            className="w-full max-w-sm px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-blue-500 font-semibold"
+            className="w-full max-w-sm px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-rose-500 font-semibold"
           />
         </div>
 
@@ -675,6 +676,9 @@ export function LaporanDetail({ respondents }: LaporanDetailProps) {
           </table>
         </div>
       </div>
+
+      {/* Ekspor Data Hub integrated at the bottom of Laporan Detail */}
+      <EksporDataHub respondents={respondents} currentSessionName={currentSessionName} />
     </div>
   );
 }

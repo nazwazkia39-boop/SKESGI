@@ -565,24 +565,38 @@ export function exportToPdf(respondents: RespondentData[], sessionName: string) 
   };
 
   // ==================== PAGE 1 ====================
-  // Header Banner Box
+  const instansi = getInstansiConfig();
+
+  // Header Banner Box with Institution Letterhead Logo
   doc.setFillColor(...NAVY);
-  doc.rect(0, 0, 210, 36, 'F');
+  doc.rect(0, 0, 210, 38, 'F');
   doc.setFillColor(...ROSE);
-  doc.rect(0, 34, 210, 2, 'F');
+  doc.rect(0, 36, 210, 2, 'F');
   
+  // Institution emblem / logo box
+  doc.setFillColor(255, 255, 255);
+  doc.rect(14, 7, 24, 24, 'F');
+  doc.setFillColor(...ROSE);
+  doc.rect(16, 9, 20, 20, 'F');
   doc.setTextColor(255, 255, 255);
-  doc.setFontSize(14);
   doc.setFont('Helvetica', 'bold');
-  doc.text('LAPORAN HASIL SURVEY KESEHATAN GIGI DAN MULUT', 14, 15);
+  doc.setFontSize(14);
+  doc.text('DS', 26, 23, { align: 'center' });
+
+  // Letterhead Title & Institution
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(13);
+  doc.setFont('Helvetica', 'bold');
+  doc.text('LAPORAN HASIL EVALUASI KESEHATAN GIGI DAN MULUT', 44, 14);
   
   doc.setFontSize(8.5);
   doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(203, 213, 225);
-  doc.text(`Sesi Survey: ${sessionName}`, 14, 23);
-  doc.text(`Tanggal Ekspor: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} | Total Responden: ${stats.totalRespondents} Orang`, 14, 29);
+  doc.setTextColor(226, 232, 240);
+  doc.text(`${instansi.nama.toUpperCase()} — ${instansi.alamat}`, 44, 20);
+  doc.text(`Sesi Survei: ${sessionName}  |  Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}  |  Total: ${stats.totalRespondents} Pasien`, 44, 26);
+  doc.text(`Penanggung Jawab: ${instansi.kepala} (${instansi.nip})`, 44, 31);
   
-  let y = 44;
+  let y = 46;
 
   // I. KARAKTERISTIK DEMOGRAFI RESPONDEN
   y = drawSectionHeader('I. KARAKTERISTIK DEMOGRAFI RESPONDEN', y);
@@ -873,7 +887,6 @@ export function exportToPdf(respondents: RespondentData[], sessionName: string) 
   y += lines3.length * 4 + 10;
 
   // Signature Block
-  const instansi = getInstansiConfig();
   doc.setFont('Helvetica', 'normal');
   doc.setTextColor(...TEXT_DARK);
 

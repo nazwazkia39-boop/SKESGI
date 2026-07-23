@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { RespondentData, UserProfile } from '../types';
 import * as XLSX from 'xlsx';
-import { exportToPdf, formatReferralTarget, formatSurveyorName } from '../lib/surveyEngine';
+import { exportToPdf, formatReferralTarget, formatSurveyorName, getInstansiConfig } from '../lib/surveyEngine';
 
 interface StatistikViewProps {
   respondents: RespondentData[];
@@ -407,89 +407,6 @@ export default function StatistikView({ respondents, currentUser, currentSession
         </div>
       </div>
 
-      {/* Filter Controls Card */}
-      <div className="premium-card p-5 shadow-xs border border-rose-100 dark:border-slate-800 rounded-2xl filter-container no-print">
-        <div className="flex items-center justify-between mb-3.5 border-b border-rose-100 dark:border-slate-800 pb-2.5">
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-rose-600 dark:text-pink-400" />
-            <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider font-display">
-              Filter Data Evaluasi
-            </h3>
-          </div>
-          <button
-            onClick={handleResetFilters}
-            className="text-xs font-semibold text-rose-600 dark:text-pink-400 hover:underline flex items-center gap-1 cursor-pointer"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Reset Filter</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div>
-            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Mulai Tanggal</label>
-            <input
-              type="date"
-              value={startDate}
-              onChange={e => setStartDate(e.target.value)}
-              className="w-full px-3 py-2 bg-rose-50/40 dark:bg-slate-800 border border-rose-200/80 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Sampai Tanggal</label>
-            <input
-              type="date"
-              value={endDate}
-              onChange={e => setEndDate(e.target.value)}
-              className="w-full px-3 py-2 bg-rose-50/40 dark:bg-slate-800 border border-rose-200/80 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Jenis Kelamin</label>
-            <select
-              value={genderFilter}
-              onChange={e => setGenderFilter(e.target.value)}
-              className="w-full px-3 py-2 bg-rose-50/40 dark:bg-slate-800 border border-rose-200/80 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500 cursor-pointer"
-            >
-              <option value="all">Semua Gender</option>
-              <option value="Laki-laki">Laki-laki</option>
-              <option value="Perempuan">Perempuan</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Kelompok Umur</label>
-            <select
-              value={ageGroupFilter}
-              onChange={e => setAgeGroupFilter(e.target.value)}
-              className="w-full px-3 py-2 bg-rose-50/40 dark:bg-slate-800 border border-rose-200/80 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500 cursor-pointer"
-            >
-              <option value="all">Semua Umur</option>
-              <option value="5-10">Anak (5-10 th)</option>
-              <option value="10-18">Remaja (10-18 th)</option>
-              <option value="18-60">Produktif (18-60 th)</option>
-              <option value="60+">Lansia (60+ th)</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Pemeriksa / Surveyor</label>
-            <select
-              value={examinerFilter}
-              onChange={e => setExaminerFilter(e.target.value)}
-              className="w-full px-3 py-2 bg-rose-50/40 dark:bg-slate-800 border border-rose-200/80 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-white focus:ring-2 focus:ring-rose-500 cursor-pointer"
-            >
-              <option value="all">Semua Pemeriksa</option>
-              {uniqueExaminers.map(ex => (
-                <option key={ex} value={ex}>{ex}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
-
       {/* KPI Indicator Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-indicator-cards">
         {/* Card 1: Total Responden */}
@@ -785,17 +702,29 @@ export default function StatistikView({ respondents, currentUser, currentSession
             {/* Document Content Sample */}
             <div className="border border-rose-200 dark:border-slate-700 rounded-2xl p-6 bg-slate-50/50 dark:bg-slate-800/30 space-y-5 text-xs text-slate-800 dark:text-slate-200 font-sans" id="printable-report">
               
-              {/* Document Banner */}
-              <div className="bg-rose-700 text-white p-4 rounded-xl flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-black font-display uppercase tracking-wider">DENTASYNC PRO - LAPORAN STATISTIK</h3>
-                  <p className="text-[11px] text-rose-100 mt-0.5">Sesi: {currentSessionName}</p>
-                </div>
-                <div className="text-right text-[10px] text-rose-100">
-                  <p>Tanggal: {new Date().toLocaleDateString('id-ID')}</p>
-                  <p>Status: Laporan Resmi</p>
-                </div>
-              </div>
+              {/* Document Banner with Institution Kop Surat */}
+              {(() => {
+                const instansi = getInstansiConfig();
+                return (
+                  <div className="bg-slate-900 text-white p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-rose-500/30">
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-12 h-12 bg-rose-600 rounded-xl flex items-center justify-center font-black text-white text-base shadow-md shrink-0">
+                        DS
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-black tracking-widest uppercase text-pink-400 block">{instansi.nama}</span>
+                        <h3 className="text-sm font-black font-display uppercase tracking-wider text-white">LAPORAN ANALISIS EVALUASI KESEHATAN GIGI</h3>
+                        <p className="text-[10px] text-slate-300 mt-0.5">{instansi.alamat} • Telp: {instansi.telepon}</p>
+                      </div>
+                    </div>
+                    <div className="sm:text-right text-[10px] text-rose-200 font-medium shrink-0 border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0 w-full sm:w-auto">
+                      <p>Sesi: <strong className="text-white">{currentSessionName}</strong></p>
+                      <p>Tanggal Cetak: {new Date().toLocaleDateString('id-ID')}</p>
+                      <p>Penanggung Jawab: {instansi.kepala}</p>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Bullet Points */}
               <div>
