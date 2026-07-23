@@ -9,14 +9,11 @@ import {
   ChevronRight, 
   X, 
   AlertCircle, 
-  Sparkles,
-  BookOpen,
-  Briefcase,
-  Smile,
-  ShieldAlert,
-  GraduationCap
+  FileText,
+  Calendar
 } from 'lucide-react';
 import { RespondentData } from '../types';
+import { formatReferralTarget, formatSurveyorName, exportReferralPdf } from '../lib/surveyEngine';
 import Odontogram from './Odontogram';
 
 interface RespondentsListProps {
@@ -29,6 +26,8 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
   const [genderFilter, setGenderFilter] = useState('all');
   const [ageGroupFilter, setAgeGroupFilter] = useState('all');
   const [referralFilter, setReferralFilter] = useState('all');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   
   const [selectedRespondent, setSelectedRespondent] = useState<RespondentData | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -43,8 +42,14 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
     let matchesReferral = true;
     if (referralFilter === 'rujuk') matchesReferral = r.tindakLanjut.perluDirujuk;
     else if (referralFilter === 'tidak') matchesReferral = !r.tindakLanjut.perluDirujuk;
+
+    // Date Range Filter
+    let matchesDate = true;
+    const itemDateStr = r.tanggalInput || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : '');
+    if (startDate && itemDateStr && itemDateStr < startDate) matchesDate = false;
+    if (endDate && itemDateStr && itemDateStr > endDate) matchesDate = false;
     
-    return matchesSearch && matchesGender && matchesAgeGroup && matchesReferral;
+    return matchesSearch && matchesGender && matchesAgeGroup && matchesReferral && matchesDate;
   });
 
   // Pagination
@@ -64,9 +69,9 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
   };
 
   const renderIndexBadge = (val: number, limit: number) => {
-    let color = 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800/40 dark:text-slate-300 dark:border-slate-700';
-    if (val > 0 && val < limit) color = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-955/20 dark:text-amber-400 dark:border-amber-900/30';
-    else if (val >= limit) color = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-955/20 dark:text-rose-405 dark:border-rose-900/30';
+    let color = 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/40';
+    if (val > 0 && val < limit) color = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/40';
+    else if (val >= limit) color = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/40';
     return <span className={`text-xs font-bold font-mono px-2.5 py-0.5 rounded-full border ${color}`}>{val}</span>;
   };
 
@@ -74,23 +79,39 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
     <div className="space-y-6 max-w-5xl mx-auto p-1 animate-fadeIn" id="respondents-list-root">
       
       {/* Filtering Header Card */}
-      <div className="premium-card p-6 shadow-xs border border-slate-200 dark:border-slate-800" id="filters-container">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800" id="filters-container">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider font-display">
-            Pencarian & Saringan Data Responden ({filtered.length} Pasien)
+          <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
+            Pencarian &amp; Saringan Data Responden Pasien ({filtered.length} Pasien)
           </h3>
+          {(startDate || endDate || genderFilter !== 'all' || ageGroupFilter !== 'all' || referralFilter !== 'all' || searchTerm) && (
+            <button
+              onClick={() => {
+                setSearchTerm('');
+                setGenderFilter('all');
+                setAgeGroupFilter('all');
+                setReferralFilter('all');
+                setStartDate('');
+                setEndDate('');
+                setCurrentPage(1);
+              }}
+              className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+            >
+              Reset Semua Filter
+            </button>
+          )}
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* Search Input */}
-          <div className="relative">
-            <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-rose-600/70" />
+          <div className="relative md:col-span-2">
+            <Search className="absolute left-3.5 top-3 w-4 h-4 text-rose-500" />
             <input
               type="text"
               placeholder="Cari nama responden..."
               value={searchTerm}
               onChange={e => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl text-slate-850 dark:text-slate-100 text-xs placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-rose-600/10 focus:border-rose-600 transition"
+              className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-xs placeholder-slate-400 focus:outline-none focus:border-rose-500 transition"
             />
           </div>
 
@@ -98,9 +119,9 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
           <select
             value={genderFilter}
             onChange={e => { setGenderFilter(e.target.value); setCurrentPage(1); }}
-            className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 text-xs focus:outline-none focus:ring-4 focus:ring-rose-600/10 focus:border-rose-600 cursor-pointer transition-all font-semibold"
+            className="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 text-xs focus:outline-none focus:border-rose-500 cursor-pointer font-semibold"
           >
-            <option value="all">Semua Jenis Kelamin</option>
+            <option value="all">Semua Gender</option>
             <option value="Laki-laki">Laki-laki</option>
             <option value="Perempuan">Perempuan</option>
           </select>
@@ -109,7 +130,7 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
           <select
             value={ageGroupFilter}
             onChange={e => { setAgeGroupFilter(e.target.value); setCurrentPage(1); }}
-            className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 text-xs focus:outline-none focus:ring-4 focus:ring-rose-600/10 focus:border-rose-600 cursor-pointer transition-all font-semibold"
+            className="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 text-xs focus:outline-none focus:border-rose-500 cursor-pointer font-semibold"
           >
             <option value="all">Semua Kelompok Umur</option>
             <option value="5-10">Anak-anak (5-10 th)</option>
@@ -122,21 +143,41 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
           <select
             value={referralFilter}
             onChange={e => { setReferralFilter(e.target.value); setCurrentPage(1); }}
-            className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 text-xs focus:outline-none focus:ring-4 focus:ring-rose-600/10 focus:border-rose-600 cursor-pointer transition-all font-semibold"
+            className="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 text-xs focus:outline-none focus:border-rose-500 cursor-pointer font-semibold"
           >
             <option value="all">Semua Status Rujukan</option>
             <option value="rujuk">Memerlukan Rujukan</option>
             <option value="tidak">Tidak Perlu Rujukan</option>
           </select>
+
+          {/* Date Range Controls */}
+          <div className="flex items-center gap-2 md:col-span-3 lg:col-span-6 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-xs">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0 flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-rose-500" /> Tanggal Examination:
+            </span>
+            <input 
+              type="date"
+              value={startDate}
+              onChange={e => { setStartDate(e.target.value); setCurrentPage(1); }}
+              className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 text-xs font-mono focus:outline-none"
+            />
+            <span className="text-slate-400 font-bold">s/d</span>
+            <input 
+              type="date"
+              value={endDate}
+              onChange={e => { setEndDate(e.target.value); setCurrentPage(1); }}
+              className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 text-xs font-mono focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 
       {/* Table Card wrapper */}
-      <div className="premium-card rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 overflow-hidden animate-fadeIn" id="respondents-table-wrapper">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xs border border-slate-200/80 dark:border-slate-800 overflow-hidden animate-fadeIn" id="respondents-table-wrapper">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-50/50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 border-b border-slate-150 dark:border-slate-800/60 font-bold uppercase tracking-wider text-[10px]">
+              <tr className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800 font-extrabold uppercase tracking-wider text-[10px]">
                 <th className="py-4 px-4">Nama Responden</th>
                 <th className="py-4 px-3">Umur</th>
                 <th className="py-4 px-3">Gender</th>
@@ -144,25 +185,26 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
                 <th className="py-4 px-3 text-center">Indeks DMF-T</th>
                 <th className="py-4 px-3">Mukosa</th>
                 <th className="py-4 px-3">Tindak Lanjut</th>
+                <th className="py-4 px-3">Petugas</th>
                 <th className="py-4 px-4 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-700 dark:text-slate-300">
               {paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-16 text-center text-slate-400 font-bold bg-white/25 dark:bg-slate-900/10">
+                  <td colSpan={9} className="py-16 text-center text-slate-400 font-bold bg-white/25 dark:bg-slate-900/10">
                     Tidak ada responden yang cocok dengan kriteria pencarian atau filter.
                   </td>
                 </tr>
               ) : (
                 paginatedItems.map((r) => (
-                  <tr key={r.id} className="hover:bg-rose-50/10 dark:hover:bg-slate-800/20 transition-colors duration-150">
+                  <tr key={r.id} className="hover:bg-rose-50/20 dark:hover:bg-slate-800/40 even:bg-slate-50/40 dark:even:bg-slate-850/30 transition-colors duration-150">
                     <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white truncate max-w-[150px]" title={r.nama}>
                       {r.nama}
                     </td>
                     <td className="py-3.5 px-3 font-semibold font-mono text-slate-800 dark:text-slate-200">{r.umur} th</td>
                     <td className="py-3.5 px-3">
-                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide uppercase ${r.jenisKelamin === 'Laki-laki' ? 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 border border-slate-200' : 'bg-pink-50 text-pink-850 dark:bg-pink-950/40 dark:text-pink-300 border border-pink-100/30'}`}>
+                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wide uppercase ${r.jenisKelamin === 'Laki-laki' ? 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 border border-slate-200' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200/50'}`}>
                         {r.jenisKelamin === 'Laki-laki' ? 'L' : 'P'}
                       </span>
                     </td>
@@ -181,29 +223,42 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
                     </td>
                     <td className="py-3.5 px-3">
                       {r.tindakLanjut.perluDirujuk ? (
-                        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-rose-800 bg-rose-50 border border-rose-100/30 dark:bg-rose-950/40 dark:text-rose-300 px-2.5 py-1 rounded-full">
-                          Rujuk ({r.tindakLanjut.dirujukKe.toUpperCase().replace('_', ' ')})
+                        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-300 px-2.5 py-1 rounded-full">
+                          Rujuk ({formatReferralTarget(r.tindakLanjut.dirujukKe)})
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-100/30 dark:bg-emerald-950/40 dark:text-emerald-300 px-2.5 py-1 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300 px-2.5 py-1 rounded-full">
                           Mandiri
                         </span>
                       )}
+                    </td>
+                    <td className="py-3.5 px-3 text-slate-500 dark:text-slate-400 text-[11px] font-bold">
+                      {formatSurveyorName(r.createdBy)}
                     </td>
                     <td className="py-3.5 px-4 text-center">
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           onClick={() => setSelectedRespondent(r)}
-                          className="p-2 bg-slate-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-slate-200 dark:border-slate-700 rounded-xl hover:shadow-xs transition duration-150 cursor-pointer"
+                          className="p-2 bg-slate-50 dark:bg-slate-800 hover:bg-rose-600 hover:text-white text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 rounded-xl transition duration-150 cursor-pointer"
                           title="Lihat Detail Pemeriksaan"
                           id={`btn-view-${r.id}`}
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </button>
+                        {r.tindakLanjut.perluDirujuk && (
+                          <button
+                            onClick={() => exportReferralPdf(r)}
+                            className="p-2 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-600 hover:text-white text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900/40 rounded-xl transition duration-150 cursor-pointer"
+                            title="Cetak Surat Rujukan Pasien (PDF)"
+                            id={`btn-pdf-ref-${r.id}`}
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         {onDeleteRespondent && (
                           <button
                             onClick={() => handleDelete(r.id!, r.nama)}
-                            className="p-2 bg-slate-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-slate-200 dark:border-slate-700 rounded-xl hover:shadow-xs transition duration-150 cursor-pointer"
+                            className="p-2 bg-slate-50 dark:bg-slate-800 hover:bg-rose-600 hover:text-white text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 rounded-xl transition duration-150 cursor-pointer"
                             title="Hapus Responden"
                             id={`btn-delete-${r.id}`}
                           >
@@ -393,7 +448,7 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
                       <strong className="block text-[9px] uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Rujukan Faskes</strong>
                       <span className="font-bold text-slate-800 dark:text-pink-300 text-xs">
                         {selectedRespondent.tindakLanjut.perluDirujuk 
-                          ? `Dirujuk ke ${selectedRespondent.tindakLanjut.dirujukKe.toUpperCase().replace('_', ' ')}` 
+                          ? `Dirujuk ke ${formatReferralTarget(selectedRespondent.tindakLanjut.dirujukKe)}` 
                           : 'Tidak memerlukan rujukan lanjutan'}
                       </span>
                     </div>
@@ -403,10 +458,20 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
             </div>
 
             {/* Modal Footer */}
-            <div className="bg-slate-50 dark:bg-slate-800/40 px-6 py-4 rounded-b-3xl border-t border-slate-100 dark:border-slate-800/60 flex justify-end">
+            <div className="bg-slate-50 dark:bg-slate-800/40 px-6 py-4 rounded-b-3xl border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between gap-3">
+              {selectedRespondent.tindakLanjut.perluDirujuk ? (
+                <button
+                  onClick={() => exportReferralPdf(selectedRespondent)}
+                  className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer transition duration-150 flex items-center gap-2"
+                >
+                  <FileText className="w-4 h-4" /> Cetak Surat Rujukan Pasien (PDF)
+                </button>
+              ) : (
+                <div />
+              )}
               <button
                 onClick={() => setSelectedRespondent(null)}
-                className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer transition duration-150"
+                className="px-5 py-2.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold rounded-xl cursor-pointer transition duration-150"
               >
                 Tutup Detail
               </button>

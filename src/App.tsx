@@ -1198,7 +1198,7 @@ export default function App() {
                           : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
                       }`}
                     >
-                      <Settings className="w-4 h-4" /> Pengaturan &amp; Profil
+                      <Settings className="w-4 h-4" /> Pengaturan Sistem
                     </button>
                     <button
                       onClick={() => setActiveSubmenu('panduan')}

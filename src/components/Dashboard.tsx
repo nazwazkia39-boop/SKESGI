@@ -4,32 +4,27 @@ import {
   CheckCircle, 
   AlertTriangle, 
   Users, 
-  BookOpen, 
-  Briefcase, 
   ChevronRight, 
-  HelpCircle, 
   FileBarChart2,
-  Download,
   FileSpreadsheet,
   FileText,
   Search,
-  Filter,
   RefreshCw,
   Sparkles,
   CalendarDays,
   Smile,
-  Heart,
   HeartPulse,
-  BadgeAlert,
-  ClipboardCheck
+  PlusCircle,
+  UserCheck,
+  Calendar,
+  BookOpen,
+  Briefcase
 } from 'lucide-react';
 import { RespondentData } from '../types';
-import { calculateSurveyStats } from '../lib/surveyEngine';
+import { calculateSurveyStats, formatPekerjaan, formatReferralTarget, formatSurveyorName } from '../lib/surveyEngine';
 import { logActivity } from '../lib/auditService';
 import { jsPDF } from 'jspdf';
 import * as XLSX from 'xlsx';
-import { motion, AnimatePresence } from 'motion/react';
-import { PlusCircle, UserCheck } from 'lucide-react';
 
 interface DashboardProps {
   respondents: RespondentData[];
@@ -43,6 +38,8 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
   const [genderFilter, setGenderFilter] = useState('');
   const [surveyorFilter, setSurveyorFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   // 1. Apply filtering to respondents
   const filteredRespondents = respondents.filter((r) => {
@@ -54,7 +51,13 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
     const matchGender = genderFilter ? r.jenisKelamin === genderFilter : true;
     const matchSurveyor = surveyorFilter ? r.createdBy === surveyorFilter : true;
 
-    return matchSearch && matchUmur && matchGender && matchSurveyor;
+    // Date range filter
+    let matchDate = true;
+    const itemDateStr = r.tanggalInput || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : '');
+    if (startDate && itemDateStr && itemDateStr < startDate) matchDate = false;
+    if (endDate && itemDateStr && itemDateStr > endDate) matchDate = false;
+
+    return matchSearch && matchUmur && matchGender && matchSurveyor && matchDate;
   });
 
   // Calculate statistics for filtered set
@@ -68,6 +71,8 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
     setGenderFilter('');
     setSurveyorFilter('');
     setSearchQuery('');
+    setStartDate('');
+    setEndDate('');
   };
 
   // Export functions
@@ -87,7 +92,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
         'Gusi Berdarah': r.mukosa.gusiBerdarah ? 'Ya' : 'Tidak',
         'Lesi Mukosa Oral': r.mukosa.lesiMukosaOral ? 'Ya' : 'Tidak',
         'RTL Perlu Rujukan': r.tindakLanjut.perluDirujuk ? 'Ya' : 'Tidak',
-        'Fasilitas Rujukan': r.tindakLanjut.dirujukKe.toUpperCase(),
+        'Fasilitas Rujukan': formatReferralTarget(r.tindakLanjut.dirujukKe),
         'Surveyor': r.createdBy
       }));
 
@@ -141,7 +146,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
         doc.setFont('Helvetica', 'bold');
         doc.text(`${idx + 1}. ${r.nama} (${r.umur} Th | ${r.jenisKelamin})`, 14, y);
         doc.setFont('Helvetica', 'normal');
-        doc.text(`def-t: ${r.deft} | DMF-T: ${r.dmft} | RTL: ${r.tindakLanjut.dirujukKe.toUpperCase()} | Surveyor: ${r.createdBy}`, 14, y + 4.5);
+        doc.text(`def-t: ${r.deft} | DMF-T: ${r.dmft} | RTL: ${formatReferralTarget(r.tindakLanjut.dirujukKe)} | Surveyor: ${r.createdBy}`, 14, y + 4.5);
         doc.line(14, y + 7, 196, y + 7);
         y += 11;
       });
@@ -205,103 +210,95 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
     <div className="space-y-6 animate-fadeIn" id="dashboard-root">
       
       {/* Action Cards (Action-Oriented Dashboard Header) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5" id="dashboard-action-cards">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4" id="dashboard-action-cards">
         {/* Card 1: Mulai Pemeriksaan Baru */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-rose-500 via-pink-600 to-rose-700 text-white rounded-3xl p-6.5 shadow-xl shadow-rose-500/20 border border-rose-400/30 flex flex-col justify-between group transition-all duration-300 hover:shadow-2xl hover:scale-[1.01]">
-          <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-white/10 rounded-full blur-xl pointer-events-none group-hover:scale-125 transition-transform"></div>
-          <div className="relative z-10 flex items-start justify-between gap-4">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/15 backdrop-blur-md rounded-full text-[10px] font-extrabold uppercase tracking-wider text-pink-100 border border-white/20">
-                <Sparkles className="w-3.5 h-3.5 text-amber-200 animate-pulse" /> Alur Cepat Terapis
-              </span>
-              <h3 className="text-xl font-black tracking-tight text-white leading-tight font-display">
-                Mulai Pemeriksaan Baru
-              </h3>
-              <p className="text-xs text-rose-100/90 font-medium leading-relaxed max-w-sm">
-                Alur 4-Langkah berurutan: Persetujuan, Odontogram &amp; OHI-S, Diagnosa, dan Cetak Ringkasan.
-              </p>
-            </div>
-            <div className="w-14 h-14 bg-white/15 backdrop-blur-md rounded-2xl flex items-center justify-center shrink-0 border border-white/25 shadow-inner">
-              <HeartPulse className="w-7 h-7 text-white" />
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-rose-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-all hover:border-rose-300">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center border border-rose-100 dark:border-rose-900/40">
+                <HeartPulse className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Mulai Pemeriksaan Baru
+                </h3>
+                <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
+                  Odontogram, OHI-S &amp; Diagnosis
+                </span>
+              </div>
             </div>
           </div>
-          <div className="relative z-10 mt-6">
-            <button
-              onClick={() => {
-                if (onStartExamination) onStartExamination();
-                else if (onNavigate) onNavigate('survei_pemeriksaan', 'input_survei');
-              }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-rose-50 text-rose-900 font-extrabold text-xs rounded-xl shadow-lg transition-all duration-200 cursor-pointer active:scale-95"
-            >
-              <PlusCircle className="w-4.5 h-4.5 text-rose-600" />
-              <span>[ 🩺 Mulai Pemeriksaan Baru ]</span>
-              <ChevronRight className="w-4 h-4 text-rose-600" />
-            </button>
-          </div>
+          <button
+            onClick={() => {
+              if (onStartExamination) onStartExamination();
+              else if (onNavigate) onNavigate('survei_pemeriksaan', 'input_survei');
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition duration-150 cursor-pointer"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>Mulai Pemeriksaan Baru</span>
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Card 2: Cari Data Pasien */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-rose-950 to-pink-950 text-white rounded-3xl p-6.5 shadow-xl shadow-rose-950/20 border border-rose-900/40 flex flex-col justify-between group transition-all duration-300 hover:shadow-2xl hover:scale-[1.01]">
-          <div className="absolute -right-6 -bottom-6 w-36 h-36 bg-pink-500/10 rounded-full blur-xl pointer-events-none group-hover:scale-125 transition-transform"></div>
-          <div className="relative z-10 flex items-start justify-between gap-4">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-pink-500/20 backdrop-blur-md rounded-full text-[10px] font-extrabold uppercase tracking-wider text-pink-300 border border-pink-500/30">
-                <UserCheck className="w-3.5 h-3.5 text-pink-300" /> Rekam Medis &amp; Pasien
-              </span>
-              <h3 className="text-xl font-black tracking-tight text-white leading-tight font-display">
-                Cari Data Pasien
-              </h3>
-              <p className="text-xs text-slate-300/90 font-medium leading-relaxed max-w-sm">
-                Cari langsung berdasarkan nama, status pemeriksaan, atau riwayat rekam medis pasien.
-              </p>
-            </div>
-            <div className="w-14 h-14 bg-pink-500/15 backdrop-blur-md rounded-2xl flex items-center justify-center shrink-0 border border-pink-500/30 shadow-inner">
-              <Search className="w-7 h-7 text-pink-300" />
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-all hover:border-slate-300">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl flex items-center justify-center border border-slate-200 dark:border-slate-700">
+                <UserCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Cari Data Pasien
+                </h3>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  Cari Nama / Status Pemeriksaan
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="relative z-10 mt-6 flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <Search className="w-4 h-4 text-pink-400" />
-              </span>
+              <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Ketik nama pasien untuk mencari..."
+                placeholder="Ketik nama pasien..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-3 py-2.5 bg-slate-900/90 border border-pink-900/50 rounded-xl text-xs text-white placeholder-pink-200/50 font-bold focus:outline-none focus:ring-2 focus:ring-pink-400"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-rose-500 font-semibold"
               />
             </div>
             <button
               onClick={() => {
                 if (onNavigate) onNavigate('data_pasien', 'daftar_responden');
               }}
-              className="px-4 py-2.5 bg-pink-500 hover:bg-pink-400 text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition duration-200 cursor-pointer shrink-0"
+              className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs rounded-xl transition duration-150 cursor-pointer shrink-0 border border-slate-200 dark:border-slate-700"
             >
-              <span>Lihat Semua</span>
+              Lihat Semua
             </button>
           </div>
         </div>
       </div>
 
       {/* 1. Filtering Header Controls */}
-      <div className="premium-card p-6 shadow-xs border border-rose-100 dark:border-slate-800">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-5">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-pink-400 rounded-xl flex items-center justify-center border border-rose-100 dark:border-rose-900/30">
-              <FileBarChart2 className="w-6 h-6" />
+            <div className="w-10 h-10 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center border border-rose-100 dark:border-rose-900/30">
+              <FileBarChart2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white leading-none">Dashboard Analisis Survei</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">Saring data responden klinis, kalkulasi keparahan karies gigi, dan ekspor laporan rekapitulasi</p>
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white leading-tight">Dashboard Analisis Survei Pasien</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Ringkasan hasil survei dan indikator kesehatan gigi.</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5 self-end lg:self-auto">
+          <div className="flex items-center gap-2.5 self-end lg:self-auto">
             <button
               onClick={handleExportExcel}
-              className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition duration-200 cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition duration-150 cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Ekspor Excel</span>
@@ -309,7 +306,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
 
             <button
               onClick={handleExportPDF}
-              className="flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs transition duration-200 cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs transition duration-150 cursor-pointer"
             >
               <FileText className="w-4 h-4" />
               <span>Ekspor PDF</span>
@@ -318,121 +315,133 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
         </div>
 
         {/* Filters Panel Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-5 border-t border-slate-100 dark:border-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <Search className="w-4 h-4 text-rose-600/60" />
-            </span>
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
             <input
               type="text"
               placeholder="Cari nama responden..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl text-xs text-slate-850 dark:text-slate-100 focus:outline-none focus:ring-4 focus:ring-rose-600/10 focus:border-rose-600 transition"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-rose-500 transition"
             />
           </div>
 
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <CalendarDays className="w-4 h-4 text-rose-600/60" />
-            </span>
+            <CalendarDays className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
             <select
               value={umurFilter}
               onChange={(e) => setUmurFilter(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:ring-4 focus:ring-rose-600/10 focus:border-rose-600 transition"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-rose-500 transition font-semibold"
             >
               <option value="">Semua Kelompok Umur</option>
-              <option value="5-10">Anak-Anak (5-10 tahun)</option>
-              <option value="10-18">Remaja (10-18 tahun)</option>
-              <option value="18-60">Produktif (18-60 tahun)</option>
-              <option value="60+">Lansia (60 tahun ke atas)</option>
+              <option value="5-10">Anak-Anak (5-10 th)</option>
+              <option value="10-18">Remaja (10-18 th)</option>
+              <option value="18-60">Produktif (18-60 th)</option>
+              <option value="60+">Lansia (60+ th)</option>
             </select>
           </div>
 
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <Users className="w-4 h-4 text-rose-600/60" />
-            </span>
+            <Users className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
             <select
               value={genderFilter}
               onChange={(e) => setGenderFilter(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:ring-4 focus:ring-rose-600/10 focus:border-rose-600 transition"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-rose-500 transition font-semibold"
             >
-              <option value="">Semua Jenis Kelamin</option>
+              <option value="">Semua Gender</option>
               <option value="Laki-laki">Laki-laki</option>
               <option value="Perempuan">Perempuan</option>
             </select>
           </div>
 
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <Smile className="w-4 h-4 text-rose-600/60" />
-            </span>
+            <Smile className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
             <select
               value={surveyorFilter}
               onChange={(e) => setSurveyorFilter(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:ring-4 focus:ring-rose-600/10 focus:border-rose-600 transition"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-rose-500 transition font-semibold"
             >
               <option value="">Semua Surveyor</option>
               {uniqueSurveyors.map((s, i) => (
-                <option key={i} value={s}>{s}</option>
+                <option key={i} value={s}>{formatSurveyorName(s)}</option>
               ))}
             </select>
           </div>
 
           <button
             onClick={handleResetFilters}
-            className="flex items-center justify-center gap-2 py-2.5 border-2 border-slate-100 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-xl transition cursor-pointer"
+            className="flex items-center justify-center gap-2 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-xl transition cursor-pointer"
           >
-            <RefreshCw className="w-4 h-4 shrink-0 text-rose-600" />
-            <span>Reset Saringan</span>
+            <RefreshCw className="w-3.5 h-3.5 text-rose-600" />
+            <span>Reset Filter</span>
           </button>
+
+          {/* Date Range Control Bar */}
+          <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-xs">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0 flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-rose-500" /> Rentang Tanggal Pemeriksaan:
+            </span>
+            <input 
+              type="date"
+              value={startDate}
+              onChange={e => setStartDate(e.target.value)}
+              className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 text-xs font-mono focus:outline-none"
+            />
+            <span className="text-slate-400 font-bold">s/d</span>
+            <input 
+              type="date"
+              value={endDate}
+              onChange={e => setEndDate(e.target.value)}
+              className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 text-xs font-mono focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 
-      {/* 2. KPI Cards Grid with soft shadows */}
+      {/* 2. KPI Cards Grid with soft shadows and generous padding */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-5" id="kpi-cards-grid">
-        <div className="premium-card p-6 shadow-xs border border-slate-200 dark:border-slate-800">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Responden Aktif</span>
-            <span className="p-2.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-pink-400 rounded-xl"><Users className="w-4 h-4" /></span>
+            <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Responden Aktif</span>
+            <span className="p-2.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl border border-rose-100 dark:border-rose-900/30"><Users className="w-4.5 h-4.5" /></span>
           </div>
-          <div className="mt-4 flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2 pt-1">
             <span className="text-3xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight">{stats.totalRespondents}</span>
-            <span className="text-xs font-bold text-slate-400 dark:text-slate-500">Orang</span>
+            <span className="text-xs font-bold text-slate-400">Orang</span>
           </div>
         </div>
 
-        <div className="premium-card p-6 shadow-xs border border-slate-200 dark:border-slate-800">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Rata-Rata def-t</span>
-            <span className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl"><Smile className="w-4 h-4" /></span>
+            <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Rata-Rata def-t</span>
+            <span className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl border border-emerald-100 dark:border-emerald-900/30"><Smile className="w-4.5 h-4.5" /></span>
           </div>
-          <div className="mt-4 flex flex-col gap-1">
+          <div className="flex flex-col gap-1 pt-1">
             <span className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono tracking-tight">{stats.indexAvg.deft.toFixed(2)}</span>
-            <span className="text-[9px] text-emerald-500/85 dark:text-emerald-400/85 font-bold font-mono tracking-wide">d:{stats.indexAvg.d.toFixed(1)} | e:{stats.indexAvg.e.toFixed(1)} | f:{stats.indexAvg.f.toFixed(1)}</span>
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold font-mono tracking-wide">d:{stats.indexAvg.d.toFixed(1)} | e:{stats.indexAvg.e.toFixed(1)} | f:{stats.indexAvg.f.toFixed(1)}</span>
           </div>
         </div>
 
-        <div className="premium-card p-6 shadow-xs border border-slate-200 dark:border-slate-800">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Rata-Rata DMF-T</span>
-            <span className="p-2.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-pink-400 rounded-xl"><Award className="w-4 h-4" /></span>
+            <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Rata-Rata DMF-T</span>
+            <span className="p-2.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl border border-rose-100 dark:border-rose-900/30"><Award className="w-4.5 h-4.5" /></span>
           </div>
-          <div className="mt-4 flex flex-col gap-1">
-            <span className="text-3xl font-extrabold text-rose-600 dark:text-pink-400 font-mono tracking-tight">{stats.indexAvg.dmft.toFixed(2)}</span>
-            <span className="text-[9px] text-rose-500/85 dark:text-pink-400/85 font-bold font-mono tracking-wide">D:{stats.indexAvg.D.toFixed(1)} | M:{stats.indexAvg.M.toFixed(1)} | F:{stats.indexAvg.F.toFixed(1)}</span>
+          <div className="flex flex-col gap-1 pt-1">
+            <span className="text-3xl font-extrabold text-rose-600 dark:text-rose-400 font-mono tracking-tight">{stats.indexAvg.dmft.toFixed(2)}</span>
+            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-bold font-mono tracking-wide">D:{stats.indexAvg.D.toFixed(1)} | M:{stats.indexAvg.M.toFixed(1)} | F:{stats.indexAvg.F.toFixed(1)}</span>
           </div>
         </div>
 
-        <div className="premium-card p-6 shadow-xs border border-slate-200 dark:border-slate-800">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Tingkat Rujukan</span>
-            <span className="p-2.5 bg-rose-50 dark:bg-rose-950/40 text-rose-500 rounded-xl"><AlertTriangle className="w-4 h-4" /></span>
+            <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Tingkat Rujukan</span>
+            <span className="p-2.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl border border-rose-100 dark:border-rose-900/30"><AlertTriangle className="w-4.5 h-4.5" /></span>
           </div>
-          <div className="mt-4 flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2 pt-1">
             <span className="text-3xl font-extrabold text-rose-600 dark:text-rose-400 font-mono tracking-tight">{((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%</span>
-            <span className="text-xs font-bold text-slate-400 dark:text-slate-500">Pasien</span>
+            <span className="text-xs font-bold text-slate-400">Pasien</span>
           </div>
         </div>
       </div>
@@ -456,42 +465,42 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-600 dark:text-slate-300">
-                <tr className="hover:bg-rose-50/10 dark:hover:bg-slate-800/20 transition-colors">
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/20 hover:bg-rose-50/10 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Gigi Sehat Bebas Karies</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-800 dark:text-slate-100 font-extrabold">{stats.gigiSulungAvg.sehat.toFixed(2)}</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-800 dark:text-slate-100 font-extrabold">{stats.gigiTetapAvg.sehat.toFixed(2)}</td>
                 </tr>
-                <tr className="hover:bg-rose-50/10 dark:hover:bg-slate-800/20 transition-colors">
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/20 hover:bg-rose-50/10 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Gigi Berlubang / Karies Aktif (d / D)</td>
                   <td className="py-3.5 px-4 text-right font-mono text-rose-600 dark:text-rose-400 font-extrabold">{stats.gigiSulungAvg.karies.toFixed(2)}</td>
                   <td className="py-3.5 px-4 text-right font-mono text-rose-600 dark:text-rose-400 font-extrabold">{stats.gigiTetapAvg.karies.toFixed(2)}</td>
                 </tr>
-                <tr className="hover:bg-rose-50/10 dark:hover:bg-slate-800/20 transition-colors">
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/20 hover:bg-rose-50/10 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Gigi Dicabut Karena Karies (e / M)</td>
                   <td className="py-3.5 px-4 text-right font-mono text-amber-600 dark:text-amber-400 font-bold">{stats.gigiSulungAvg.dicabutKaries.toFixed(2)}</td>
                   <td className="py-3.5 px-4 text-right font-mono text-amber-600 dark:text-amber-400 font-bold">{stats.gigiTetapAvg.dicabutKaries.toFixed(2)}</td>
                 </tr>
-                <tr className="hover:bg-rose-50/10 dark:hover:bg-slate-800/20 transition-colors">
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/20 hover:bg-rose-50/10 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Tumpatan Dengan Karies Baru</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-500 dark:text-slate-450">{stats.gigiSulungAvg.tumpatanKaries.toFixed(2)}</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-500 dark:text-slate-450">{stats.gigiTetapAvg.tumpatanKaries.toFixed(2)}</td>
                 </tr>
-                <tr className="hover:bg-rose-50/10 dark:hover:bg-slate-800/20 transition-colors">
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/20 hover:bg-rose-50/10 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Tumpatan Tanpa Karies (f / F)</td>
                   <td className="py-3.5 px-4 text-right font-mono text-rose-600 dark:text-pink-400 font-bold">{stats.gigiSulungAvg.tumpatanTanpaKaries.toFixed(2)}</td>
                   <td className="py-3.5 px-4 text-right font-mono text-rose-600 dark:text-pink-400 font-bold">{stats.gigiTetapAvg.tumpatanTanpaKaries.toFixed(2)}</td>
                 </tr>
-                <tr className="hover:bg-rose-50/10 dark:hover:bg-slate-800/20 transition-colors">
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/20 hover:bg-rose-50/10 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Gigi Dicabut Sebab Lain</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-400">{stats.gigiSulungAvg.dicabutSebabLain.toFixed(2)}</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-400">{stats.gigiTetapAvg.dicabutSebabLain.toFixed(2)}</td>
                 </tr>
-                <tr className="hover:bg-rose-50/10 dark:hover:bg-slate-800/20 transition-colors">
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/20 hover:bg-rose-50/10 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Fissure Sealant (Segel Celah)</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-400">{stats.gigiSulungAvg.fissureSealant.toFixed(2)}</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-400">{stats.gigiTetapAvg.fissureSealant.toFixed(2)}</td>
                 </tr>
-                <tr className="hover:bg-rose-50/10 dark:hover:bg-slate-800/20 transition-colors">
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/20 hover:bg-rose-50/10 dark:hover:bg-slate-800/40 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300">Protesa Cekat / Implan Gigi</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-400">{stats.gigiSulungAvg.protesaCekat.toFixed(2)}</td>
                   <td className="py-3.5 px-4 text-right font-mono text-slate-400">{stats.gigiTetapAvg.protesaCekat.toFixed(2)}</td>
@@ -722,7 +731,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
               sortedJob.map(([jobName, count]) => (
                 <ProgressBar
                   key={jobName}
-                  label={jobName}
+                  label={formatPekerjaan(jobName)}
                   count={count}
                   pct={stats.pekerjaanFilledCount ? (count / stats.pekerjaanFilledCount) * 100 : 0}
                   colorClass="bg-emerald-500"

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { RespondentData, UserProfile } from '../types';
 import * as XLSX from 'xlsx';
-import { jsPDF } from 'jspdf';
+import { exportToPdf, formatReferralTarget, formatSurveyorName } from '../lib/surveyEngine';
 
 interface StatistikViewProps {
   respondents: RespondentData[];
@@ -148,7 +148,7 @@ export default function StatistikView({ respondents, currentUser, currentSession
       // Referral
       if (r.tindakLanjut?.perluDirujuk) {
         referredCount++;
-        const destKey = r.tindakLanjut.dirujukKe === 'tidak_dirujuk' ? 'Lainnya' : r.tindakLanjut.dirujukKe.toUpperCase().replace('_', ' ');
+        const destKey = formatReferralTarget(r.tindakLanjut.dirujukKe);
         refDestinations[destKey] = (refDestinations[destKey] || 0) + 1;
       }
 
@@ -243,7 +243,17 @@ export default function StatistikView({ respondents, currentUser, currentSession
     .slice(0, 5);
 
   const topTreatmentsData = Object.entries(stats.treatments)
-    .map(([key, value]) => ({ name: key.length > 22 ? key.substring(0, 22) + '...' : key, fullName: key, Jumlah: Number(value) }))
+    .map(([key, value]) => {
+      let cleanKey = key;
+      if (cleanKey.toLowerCase().includes('penambalan komposit re') || cleanKey.toLowerCase().includes('penambalan komposit')) {
+        cleanKey = 'Penambalan Komposit Resin';
+      }
+      return { 
+        name: cleanKey.length > 25 ? cleanKey.substring(0, 25) + '...' : cleanKey, 
+        fullName: cleanKey, 
+        Jumlah: Number(value) 
+      };
+    })
     .sort((a, b) => b.Jumlah - a.Jumlah)
     .slice(0, 5);
 
@@ -342,109 +352,7 @@ export default function StatistikView({ respondents, currentUser, currentSession
 
   // Export PDF Report
   const handleExportPdf = () => {
-    const doc = new jsPDF();
-    const reportNo = `REP-STAT/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
-
-    // Top Header Banner
-    doc.setFillColor(225, 29, 72); // Rose primary
-    doc.rect(0, 0, 210, 38, 'F');
-
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(15);
-    doc.text('DENTASYNC PRO - LAPORAN ANALISIS STATISTIK', 14, 16);
-
-    doc.setFontSize(9);
-    doc.setFont('Helvetica', 'normal');
-    doc.text(`Sesi: ${currentSessionName} | No. Laporan: ${reportNo}`, 14, 24);
-    doc.text(`Tanggal: ${new Date().toLocaleDateString('id-ID')} | Dibuat Oleh: ${currentUser?.nama || 'Petugas Evaluasi'}`, 14, 30);
-
-    let y = 48;
-
-    // Helper section title
-    const addSectionTitle = (title: string) => {
-      doc.setFillColor(253, 242, 244);
-      doc.rect(14, y - 4, 182, 7, 'F');
-      doc.setFont('Helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.setTextColor(190, 18, 60);
-      doc.text(title, 16, y);
-      y += 10;
-    };
-
-    // 1. Executive Summary Bullet Points
-    addSectionTitle('I. RINGKASAN EKSEKUTIF KESEHATAN GIGI');
-    doc.setFont('Helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.setTextColor(31, 41, 55);
-
-    bulletPointsSummary.forEach((point) => {
-      doc.setFont('Helvetica', 'bold');
-      doc.text(`• ${point.title}:`, 16, y);
-      doc.setFont('Helvetica', 'normal');
-      const lines = doc.splitTextToSize(point.desc, 172);
-      doc.text(lines, 20, y + 4);
-      y += lines.length * 4 + 4;
-    });
-
-    y += 4;
-
-    // 2. Metrics Table
-    addSectionTitle('II. METRIK & INDIKATOR KUNCI');
-
-    doc.setFillColor(159, 18, 57);
-    doc.rect(14, y - 4, 182, 6, 'F');
-    doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(8.5);
-    doc.setTextColor(255, 255, 255);
-    doc.text('Indikator', 16, y);
-    doc.text('Hasil / Skor', 110, y);
-    doc.text('Kategori Status', 150, y);
-
-    y += 6;
-    doc.setFont('Helvetica', 'normal');
-    doc.setTextColor(31, 41, 55);
-
-    const rows = [
-      { name: 'Total Responden Teranalisis', val: `${stats.total} Pasien`, cat: 'Populasi Terfilter' },
-      { name: 'Rata-Rata OHI-S (Kebersihan Mulut)', val: stats.ohis.mean.toFixed(2), cat: stats.ohis.mean <= 1.2 ? 'Baik' : stats.ohis.mean <= 3.0 ? 'Sedang' : 'Buruk' },
-      { name: 'Indeks DMF-T (Gigi Tetap)', val: stats.indices.meanDmft.toFixed(2), cat: 'Rata-Rata per Pasien' },
-      { name: 'Rata-Rata Gigi Berlubang (D)', val: stats.indices.meanD.toFixed(2), cat: 'Karies Aktif' },
-      { name: 'Rata-Rata Gigi Dicabut (M)', val: stats.indices.meanM.toFixed(2), cat: 'Hilang Karies' },
-      { name: 'Rata-Rata Gigi Ditumpat (F)', val: stats.indices.meanF.toFixed(2), cat: 'Telah Ditumpat' },
-      { name: 'Indeks def-t (Gigi Sulung)', val: stats.indices.meanDeft.toFixed(2), cat: 'Kelompok Anak' },
-      { name: 'Pasien Memerlukan Rujukan', val: `${stats.referral.totalReferred} Pasien (${stats.referral.referredPct.toFixed(1)}%)`, cat: 'Perlu Faskes Lanjutan' },
-    ];
-
-    rows.forEach((r, idx) => {
-      if (idx % 2 === 1) {
-        doc.setFillColor(254, 242, 242);
-        doc.rect(14, y - 4, 182, 5, 'F');
-      }
-      doc.text(r.name, 16, y);
-      doc.text(r.val, 110, y);
-      doc.text(r.cat, 150, y);
-      y += 5;
-    });
-
-    y += 10;
-
-    // 3. Approval / Signatures
-    addSectionTitle('III. LEMBAR PENGESAHAN LAPORAN');
-    doc.setFont('Helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.text('Laporan ini diterbitkan secara resmi oleh sistem DentaSync Pro.', 16, y);
-    y += 20;
-
-    doc.text('Koordinator Pemeriksa / Terapis Gigi:', 20, y);
-    doc.text('____________________________________', 20, y + 18);
-    doc.text(`( ${currentUser?.nama || 'Petugas Evaluasi'} )`, 20, y + 23);
-
-    doc.text('Mengetahui / Penanggung Jawab:', 125, y);
-    doc.text('____________________________________', 125, y + 18);
-    doc.text('( Kepala Faskes / Instansi )', 125, y + 23);
-
-    doc.save(`Laporan_Statistik_DentaSync_${new Date().toISOString().slice(0,10)}.pdf`);
+    exportToPdf(filteredData, currentSessionName);
   };
 
   return (
@@ -618,13 +526,28 @@ export default function StatistikView({ respondents, currentUser, currentSession
         </div>
 
         {/* Card 3: Rata-Rata DMF-T & def-t */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 rounded-3xl flex items-center justify-between shadow-xs">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rata-Rata DMF-T &amp; def-t</p>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-white font-display mt-1">{stats.indices.meanDmft.toFixed(2)}</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">def-t (Gigi Sulung): {stats.indices.meanDeft.toFixed(2)}</p>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">Rata-Rata DMF-T &amp; def-t</p>
+            <div className="flex items-baseline gap-2 mt-1">
+              <h3 className="text-2xl font-black text-slate-900 dark:text-white font-display">{stats.indices.meanDmft.toFixed(2)}</h3>
+              <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
+                stats.indices.meanDmft === 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800' :
+                stats.indices.meanDmft < 2.7 ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800' :
+                stats.indices.meanDmft < 4.5 ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800' :
+                'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'
+              }`}>
+                WHO: {
+                  stats.indices.meanDmft === 0 ? 'Bebas Karies' :
+                  stats.indices.meanDmft < 1.2 ? 'Sangat Rendah' :
+                  stats.indices.meanDmft < 2.7 ? 'Rendah' :
+                  stats.indices.meanDmft < 4.5 ? 'Sedang' : 'Tinggi'
+                }
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 font-medium mt-0.5">def-t (Gigi Sulung): {stats.indices.meanDeft.toFixed(2)}</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-purple-100/80 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold border border-purple-200/60">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold border border-rose-100 dark:border-rose-900/30">
             <Stethoscope className="w-6 h-6" />
           </div>
         </div>
@@ -770,39 +693,39 @@ export default function StatistikView({ respondents, currentUser, currentSession
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
         {/* Table 1: Indeks Karies Breakdown */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden shadow-xs">
           <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider font-display mb-3">
             Rincian Komponen Karies (DMF-T &amp; def-t)
           </h3>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-rose-50/50 dark:bg-slate-800/60 text-slate-500 border-b border-rose-100 dark:border-slate-700 uppercase tracking-wider font-bold text-[10px]">
+                <tr className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider font-extrabold text-[10px]">
                   <th className="py-2.5 px-3">Komponen Indeks</th>
-                  <th className="py-2.5 px-3 text-center">Gigi Tetap (DMF-T)</th>
-                  <th className="py-2.5 px-3 text-center">Gigi Sulung (def-t)</th>
+                  <th className="py-2.5 px-3 text-right">Gigi Tetap (DMF-T)</th>
+                  <th className="py-2.5 px-3 text-right">Gigi Sulung (def-t)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-                <tr>
-                  <td className="py-2 px-3 font-semibold">Gigi Berlubang (D / d)</td>
-                  <td className="py-2 px-3 text-center font-bold text-rose-600 dark:text-pink-400">{stats.indices.meanD.toFixed(2)}</td>
-                  <td className="py-2 px-3 text-center font-bold text-rose-600 dark:text-pink-400">{stats.indices.meand.toFixed(2)}</td>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50 text-slate-700 dark:text-slate-300">
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/30">
+                  <td className="py-2.5 px-3 font-semibold">Gigi Berlubang (D / d)</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-rose-600 dark:text-rose-400 font-mono">{stats.indices.meanD.toFixed(2)}</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-rose-600 dark:text-rose-400 font-mono">{stats.indices.meand.toFixed(2)}</td>
                 </tr>
-                <tr>
-                  <td className="py-2 px-3 font-semibold">Gigi Dicabut (M / e)</td>
-                  <td className="py-2 px-3 text-center font-bold text-amber-600 dark:text-amber-400">{stats.indices.meanM.toFixed(2)}</td>
-                  <td className="py-2 px-3 text-center font-bold text-amber-600 dark:text-amber-400">{stats.indices.meane.toFixed(2)}</td>
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/30">
+                  <td className="py-2.5 px-3 font-semibold">Gigi Dicabut (M / e)</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-amber-600 dark:text-amber-400 font-mono">{stats.indices.meanM.toFixed(2)}</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-amber-600 dark:text-amber-400 font-mono">{stats.indices.meane.toFixed(2)}</td>
                 </tr>
-                <tr>
-                  <td className="py-2 px-3 font-semibold">Gigi Ditumpat (F / f)</td>
-                  <td className="py-2 px-3 text-center font-bold text-emerald-600 dark:text-emerald-400">{stats.indices.meanF.toFixed(2)}</td>
-                  <td className="py-2 px-3 text-center font-bold text-emerald-600 dark:text-emerald-400">{stats.indices.meanf.toFixed(2)}</td>
+                <tr className="even:bg-slate-50/50 dark:even:bg-slate-800/30">
+                  <td className="py-2.5 px-3 font-semibold">Gigi Ditumpat (F / f)</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400 font-mono">{stats.indices.meanF.toFixed(2)}</td>
+                  <td className="py-2.5 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400 font-mono">{stats.indices.meanf.toFixed(2)}</td>
                 </tr>
-                <tr className="bg-rose-50/40 dark:bg-rose-950/20 font-bold">
-                  <td className="py-2.5 px-3 text-rose-900 dark:text-pink-300">Indeks Kumulatif Rata-Rata</td>
-                  <td className="py-2.5 px-3 text-center text-rose-700 dark:text-pink-400 text-sm">{stats.indices.meanDmft.toFixed(2)}</td>
-                  <td className="py-2.5 px-3 text-center text-rose-700 dark:text-pink-400 text-sm">{stats.indices.meanDeft.toFixed(2)}</td>
+                <tr className="bg-rose-50/60 dark:bg-rose-950/30 font-bold">
+                  <td className="py-2.5 px-3 text-rose-900 dark:text-rose-200">Indeks Kumulatif Rata-Rata</td>
+                  <td className="py-2.5 px-3 text-right text-rose-700 dark:text-rose-300 font-mono text-sm">{stats.indices.meanDmft.toFixed(2)}</td>
+                  <td className="py-2.5 px-3 text-right text-rose-700 dark:text-rose-300 font-mono text-sm">{stats.indices.meanDeft.toFixed(2)}</td>
                 </tr>
               </tbody>
             </table>
@@ -810,25 +733,25 @@ export default function StatistikView({ respondents, currentUser, currentSession
         </div>
 
         {/* Table 2: Surveyor Contributions */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden shadow-xs">
           <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider font-display mb-3">
             Kontribusi Pemeriksa / Surveyor
           </h3>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-rose-50/50 dark:bg-slate-800/60 text-slate-500 border-b border-rose-100 dark:border-slate-700 uppercase tracking-wider font-bold text-[10px]">
+                <tr className="bg-slate-50 dark:bg-slate-800/80 text-slate-500 border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider font-extrabold text-[10px]">
                   <th className="py-2.5 px-3">Nama Pemeriksa / Surveyor</th>
-                  <th className="py-2.5 px-3 text-center">Responden</th>
-                  <th className="py-2.5 px-3 text-center">Persentase</th>
+                  <th className="py-2.5 px-3 text-right">Responden</th>
+                  <th className="py-2.5 px-3 text-right">Persentase</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50 text-slate-700 dark:text-slate-300">
                 {Object.entries(stats.examiners).map(([ex, count]) => (
-                  <tr key={ex}>
-                    <td className="py-2 px-3 font-semibold text-slate-900 dark:text-white">{ex}</td>
-                    <td className="py-2 px-3 text-center font-mono font-bold text-rose-600 dark:text-pink-400">{count}</td>
-                    <td className="py-2 px-3 text-center font-mono text-slate-500">{(((count as number) / stats.total) * 100).toFixed(1)}%</td>
+                  <tr key={ex} className="even:bg-slate-50/50 dark:even:bg-slate-800/30">
+                    <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">{formatSurveyorName(ex)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-rose-600 dark:text-rose-400">{count}</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-slate-500">{(((count as number) / stats.total) * 100).toFixed(1)}%</td>
                   </tr>
                 ))}
               </tbody>

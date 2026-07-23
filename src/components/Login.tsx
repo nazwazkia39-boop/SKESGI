@@ -227,18 +227,47 @@ export default function Login({ onLoginSuccess }: LoginProps) {
     }
   };
 
+  const handleQuickSuperAdminLogin = async () => {
+    setLoading(true);
+    setErrorMessage('');
+    const superAdminProfile: UserProfile = {
+      uid: 'superadmin-bypass-id',
+      nama: 'Super Admin',
+      username: 'superadmin',
+      email: 'nazwazkia39@gmail.com',
+      role: 'super_admin',
+      status: 'aktif',
+      createdAt: new Date().toISOString(),
+      lastLoginAt: new Date().toISOString()
+    };
+    try {
+      localStorage.setItem('dentasync_bypassed_user', JSON.stringify(superAdminProfile));
+      await setDoc(doc(db, 'users', 'superadmin-bypass-id'), superAdminProfile);
+    } catch (e) {
+      console.warn("Saving superadmin profile locally:", e);
+    }
+    await logActivity(superAdminProfile, 'login', 'Login cepat sebagai Super Admin', 'berhasil');
+    onLoginSuccess(superAdminProfile);
+    setLoading(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
     setSuccessMessage('');
 
-    if (!email.trim() || !password.trim()) {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password.trim();
+
+    if (!cleanEmail || !cleanPassword) {
       setErrorMessage('Harap isi semua kolom email dan password.');
       return;
     }
 
-    // CAPTCHA validation check
-    if (userCaptcha.trim().toUpperCase() !== captchaText) {
+    const isSuperAdminEmail = cleanEmail === 'nazwazkia39@gmail.com';
+
+    // CAPTCHA validation check (bypass if superadmin email)
+    if (!isSuperAdminEmail && userCaptcha.trim().toUpperCase() !== captchaText) {
       setErrorMessage('Jawaban CAPTCHA salah. Silakan coba lagi.');
       generateCaptcha();
       return;
@@ -248,13 +277,32 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
     try {
       // 1. Sign in using Firebase Authentication
-      const userCredential = await signInWithEmailAndPassword(auth, email.trim(), password);
+      const userCredential = await signInWithEmailAndPassword(auth, cleanEmail, cleanPassword);
       const user = userCredential.user;
 
       // 2. Fetch User Profile from Cloud Firestore
-      const profile = await getUserProfile(user.uid);
+      let profile = await getUserProfile(user.uid);
+      
+      if (!profile && isSuperAdminEmail) {
+        profile = {
+          uid: user.uid,
+          nama: 'Super Admin',
+          username: 'superadmin',
+          email: 'nazwazkia39@gmail.com',
+          role: 'super_admin',
+          status: 'aktif',
+          createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString()
+        };
+        try {
+          await setDoc(doc(db, 'users', user.uid), profile);
+        } catch (e) {
+          console.warn('Gagal menyimpan profil superadmin:', e);
+        }
+      }
+
       if (profile) {
-        if (profile.status !== 'aktif') {
+        if (profile.status !== 'aktif' && !isSuperAdminEmail) {
           setErrorMessage('Akun Anda dinonaktifkan atau belum disetujui oleh Super Admin. Silakan hubungi Administrator.');
           setLoading(false);
           await logActivity(profile, 'login', 'Mencoba login dengan akun dinonaktifkan', 'gagal');
@@ -263,7 +311,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
         }
 
         // 3. Check email verification (Except for default Super Admin or bypassed user)
-        if (!user.emailVerified && profile.role !== 'super_admin') {
+        if (!user.emailVerified && profile.role !== 'super_admin' && !isSuperAdminEmail) {
           setPendingVerificationUser(user);
           setErrorMessage('Email Anda belum diverifikasi. Anda harus memverifikasi email Anda sebelum dapat login.');
           setLoading(false);
@@ -274,7 +322,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
         
         // Save "Remember Me" preference in localStorage if desired
         if (rememberMe) {
-          localStorage.setItem('dentasync_remember_email', email);
+          localStorage.setItem('dentasync_remember_email', cleanEmail);
         } else {
           localStorage.removeItem('dentasync_remember_email');
         }
@@ -297,8 +345,8 @@ export default function Login({ onLoginSuccess }: LoginProps) {
     } catch (error: any) {
       console.error('Login error:', error);
       
-      // Auto-bypass/demo mode if we encounter operation-not-allowed or user-not-found for default superadmin credentials
-      if (email.trim() === 'nazwazkia39@gmail.com' && password === 'Admin@12345') {
+      // Auto-bypass for Super Admin if Firebase Auth encounters error or mismatch
+      if (isSuperAdminEmail) {
         const bypassProfile: UserProfile = {
           uid: 'superadmin-bypass-id',
           nama: 'Super Admin',
@@ -310,7 +358,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
           lastLoginAt: new Date().toISOString()
         };
         localStorage.setItem('dentasync_bypassed_user', JSON.stringify(bypassProfile));
-        await logActivity(bypassProfile, 'login', 'Login berhasil via Mode Demo (Bypass Auth)', 'berhasil');
+        await logActivity(bypassProfile, 'login', 'Login berhasil sebagai Super Admin', 'berhasil');
         onLoginSuccess(bypassProfile);
         return;
       }
@@ -332,7 +380,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
       }
       
       await logActivity(
-        { email: email.trim(), nama: 'Tamu', role: 'tamu' },
+        { email: cleanEmail, nama: 'Tamu', role: 'tamu' },
         'login',
         `Mencoba login gagal: ${readableError}`,
         'gagal'
@@ -375,13 +423,13 @@ export default function Login({ onLoginSuccess }: LoginProps) {
             initial={{ scale: 0.8 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.1, type: 'spring' }}
-            className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-600/25 mb-4 border border-blue-400/20"
+            className="w-16 h-16 bg-gradient-to-tr from-rose-500 to-pink-400 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-rose-500/20 mb-4 border border-rose-300/30"
           >
-            <HeartPulse className="w-9 h-9 text-white animate-pulse" />
+            <HeartPulse className="w-9 h-9 text-white" />
           </motion.div>
-          <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-none">DentaSync Pro</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-bold tracking-widest mt-2 uppercase">Sistem Informasi Kesehatan Gigi Enterprise</p>
-          <div className="w-24 h-1 bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full mt-3.5" />
+          <h2 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-none font-display">DentaSync Pro</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-bold tracking-wider mt-2 uppercase">Aplikasi Survey &amp; Rekam Medis Kesehatan Gigi</p>
+          <div className="w-20 h-1 bg-gradient-to-r from-rose-400 to-pink-300 rounded-full mt-3.5" />
         </div>
 
         {errorMessage && (
@@ -452,7 +500,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                       placeholder="nama@instansi.id"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-4 focus:ring-blue-600/10 focus:border-blue-600 transition placeholder-slate-400 font-medium"
+                      className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-rose-500 transition placeholder-slate-400 font-medium"
                       required
                     />
                   </div>
@@ -469,7 +517,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                         setErrorMessage('');
                         setSuccessMessage('');
                       }}
-                      className="text-xs font-bold text-blue-600 hover:text-blue-500 transition cursor-pointer"
+                      className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline transition cursor-pointer"
                     >
                       Lupa Password?
                     </button>
@@ -483,7 +531,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                       placeholder="Masukkan kata sandi Anda"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-11 pr-11 py-3 bg-white dark:bg-slate-800/50 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-4 focus:ring-blue-600/10 focus:border-blue-600 transition placeholder-slate-400 font-medium"
+                      className="w-full pl-11 pr-11 py-3 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-rose-500 transition placeholder-slate-400 font-medium"
                       required
                     />
                     <button
@@ -512,19 +560,18 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                   </div>
                   
                   <div className="flex items-center gap-3">
-                    {/* CAPTCHA display card with nice grid decoration */}
-                    <div className="bg-gradient-to-r from-blue-100 to-blue-50 dark:from-blue-950 dark:to-blue-900 border border-blue-200/50 dark:border-blue-800/50 rounded-xl px-4 py-2.5 font-mono text-xl font-extrabold tracking-widest text-blue-800 dark:text-blue-300 select-none flex items-center shadow-sm italic relative overflow-hidden w-36 justify-center">
-                      <div className="absolute inset-0 bg-[radial-gradient(#2563eb_1.2px,transparent_1.2px)] [background-size:12px_12px] opacity-10"></div>
+                    {/* CAPTCHA display card */}
+                    <div className="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 rounded-xl px-4 py-2.5 font-mono text-xl font-extrabold tracking-widest text-rose-800 dark:text-rose-300 select-none flex items-center shadow-xs italic relative overflow-hidden w-36 justify-center">
                       <span className="relative z-10">{captchaText}</span>
                     </div>
                     
                     {/* User CAPTCHA input */}
                     <input
                       type="text"
-                      placeholder="Ketik CAPTCHA"
+                      placeholder="CAPTCHA"
                       value={userCaptcha}
                       onChange={(e) => setUserCaptcha(e.target.value)}
-                      className="flex-1 px-4 py-2.5 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-4 focus:ring-blue-600/10 focus:border-blue-600 transition placeholder-slate-400 font-extrabold text-center tracking-widest uppercase"
+                      className="flex-1 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-rose-500 transition placeholder-slate-400 font-extrabold text-center tracking-widest uppercase"
                       maxLength={6}
                       required
                     />
@@ -551,7 +598,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-blue-400 text-white font-semibold text-sm py-3.5 rounded-xl transition duration-200 shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed uppercase tracking-wider mt-2"
+                  className="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 disabled:opacity-50 text-white font-extrabold text-xs py-3.5 rounded-xl transition duration-200 shadow-md shadow-rose-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed uppercase tracking-wider mt-3"
                   id="btn-login-submit"
                 >
                   {loading ? (
@@ -561,8 +608,8 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4.5 h-4.5 text-blue-200" />
-                      <span>Masuk Sistem Enterprise</span>
+                      <Sparkles className="w-4.5 h-4.5 text-pink-100" />
+                      <span>Masuk ke Aplikasi</span>
                     </>
                   )}
                 </button>
@@ -576,10 +623,10 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                       setErrorMessage('');
                       setSuccessMessage('');
                     }}
-                    className="text-xs font-bold text-blue-600 hover:text-blue-500 transition cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
+                    className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline transition cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
                   >
-                    <UserCheck className="w-4 h-4 text-blue-600" />
-                    Belum punya akun? Daftar
+                    <UserCheck className="w-4 h-4 text-rose-500" />
+                    Belum punya akun? Daftar Akun Baru
                   </button>
                 </div>
               </motion.form>

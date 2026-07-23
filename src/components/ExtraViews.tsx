@@ -51,7 +51,7 @@ import {
 } from 'recharts';
 import { RespondentData, UserProfile } from '../types';
 import InformedConsent from './InformedConsent';
-import { exportToExcel, exportToPdf } from '../lib/surveyEngine';
+import { exportToExcel, exportToPdf, formatReferralTarget } from '../lib/surveyEngine';
 import { auth, db } from '../lib/firebase';
 import { updatePassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -603,10 +603,10 @@ export function LaporanDetail({ respondents }: LaporanDetailProps) {
       <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
         <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
           <MaterialIcon name="description" className="text-blue-600 dark:text-blue-400 text-2xl" />
-          Laporan Rekapitulasi Pasien Komprehensif
+          Rekap Data Pasien
         </h2>
         <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold mt-1">
-          Tabel data rekap pemeriksaan DMF-T/dmft gigi dan status kebersihan OHI-S responden.
+          Tabel rekap data pemeriksaan gigi dan status kebersihan OHI-S pasien.
         </p>
       </div>
 
@@ -662,7 +662,7 @@ export function LaporanDetail({ respondents }: LaporanDetailProps) {
                       </td>
                       <td className="p-4">
                         {r.tindakLanjut?.perluDirujuk ? (
-                          <span className="text-rose-500 flex items-center gap-1 font-extrabold"><MaterialIcon name="warning" className="text-sm" /> Rujuk ke {r.tindakLanjut.dirujukKe}</span>
+                          <span className="text-rose-500 flex items-center gap-1 font-extrabold"><MaterialIcon name="warning" className="text-sm" /> Rujuk ke {formatReferralTarget(r.tindakLanjut.dirujukKe)}</span>
                         ) : (
                           <span className="text-emerald-500 font-extrabold">Rawat Mandiri</span>
                         )}
@@ -1860,10 +1860,64 @@ export function PengaturanSistemView({ onNavigate }: { onNavigate: (menu: string
   const [refPrefix, setRefPrefix] = useState('REF-DS/');
   const [consentTemplate, setConsentTemplate] = useState('MENYATAKAN SETUJU untuk dilakukan pemeriksaan gigi dan mulut serta tindakan perawatan preventif yang diperlukan sesuai standar medis puskesmas.');
   const [paperSize, setPaperSize] = useState('A4');
-  const [pdfHeader, setPdfHeader] = useState('PEMERINTAH KABUPATEN SLEMAN DINAS KESEHATAN');
+  const [pdfHeader, setPdfHeader] = useState('PEMERINTAH KABUPATEN DINAS KESEHATAN');
+
+  // Profil Instansi State
+  const [instansiNama, setInstansiNama] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dentasync_instansi_config');
+      if (saved) return JSON.parse(saved).nama || 'PUSKESMAS / KLINIK HEALTH DENTAL CARE';
+    } catch (e) {}
+    return 'PUSKESMAS / KLINIK HEALTH DENTAL CARE';
+  });
+
+  const [instansiAlamat, setInstansiAlamat] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dentasync_instansi_config');
+      if (saved) return JSON.parse(saved).alamat || 'Jl. Kesehatan Gigi No. 12, Bandung, Jawa Barat';
+    } catch (e) {}
+    return 'Jl. Kesehatan Gigi No. 12, Bandung, Jawa Barat';
+  });
+
+  const [instansiTelepon, setInstansiTelepon] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dentasync_instansi_config');
+      if (saved) return JSON.parse(saved).telepon || '(022) 7208192';
+    } catch (e) {}
+    return '(022) 7208192';
+  });
+
+  const [instansiKepala, setInstansiKepala] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dentasync_instansi_config');
+      if (saved) return JSON.parse(saved).kepala || 'drg. Sarah Rahmania, Sp.KGA';
+    } catch (e) {}
+    return 'drg. Sarah Rahmania, Sp.KGA';
+  });
+
+  const [instansiNip, setInstansiNip] = useState(() => {
+    try {
+      const saved = localStorage.getItem('dentasync_instansi_config');
+      if (saved) return JSON.parse(saved).nip || 'NIP. 19880514 201201 2 003';
+    } catch (e) {}
+    return 'NIP. 19880514 201201 2 003';
+  });
+
   const [success, setSuccess] = useState(false);
 
   const handleSaveAll = () => {
+    try {
+      const config = {
+        nama: instansiNama,
+        alamat: instansiAlamat,
+        telepon: instansiTelepon,
+        kepala: instansiKepala,
+        nip: instansiNip,
+      };
+      localStorage.setItem('dentasync_instansi_config', JSON.stringify(config));
+    } catch (e) {
+      console.error(e);
+    }
     setSuccess(true);
     setTimeout(() => setSuccess(false), 2500);
   };
@@ -1873,16 +1927,16 @@ export function PengaturanSistemView({ onNavigate }: { onNavigate: (menu: string
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
         <div className="space-y-1">
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <MaterialIcon name="admin_panel_settings" className="text-blue-600 dark:text-blue-400 text-2xl" />
-            Pengaturan Sistem &amp; Otomasi
+            <MaterialIcon name="admin_panel_settings" className="text-rose-600 dark:text-rose-400 text-2xl" />
+            Pengaturan Profil Instansi &amp; Sistem
           </h2>
           <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold">
-            Konfigurasi core parameter global, penomoran otomatis, hak akses, dan template pencetakan.
+            Atur identitas instansi, penomoran, template laporan, dan Kop Surat PDF otomatis.
           </p>
         </div>
         <button
           onClick={handleSaveAll}
-          className="flex items-center justify-center gap-2 px-5 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl text-xs font-black transition-all shadow-md shadow-blue-600/20 uppercase tracking-wider cursor-pointer"
+          className="flex items-center justify-center gap-2 px-5 py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-2xl text-xs font-black transition-all shadow-md shadow-rose-600/20 uppercase tracking-wider cursor-pointer"
         >
           <MaterialIcon name="save" className="text-base" />
           Simpan Seluruh Konfigurasi
@@ -1891,9 +1945,73 @@ export function PengaturanSistemView({ onNavigate }: { onNavigate: (menu: string
 
       {success && (
         <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 rounded-xl text-xs font-bold animate-fadeIn">
-          Parameter sistem global berhasil dimutakhirkan secara real-time!
+          Profil instansi dan parameter sistem berhasil disimpan! Kop Surat &amp; Surat Rujukan PDF otomatis diperbarui.
         </div>
       )}
+
+      {/* Profil Instansi / Klinik / Puskesmas Form */}
+      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-rose-100 dark:border-slate-800 space-y-4 shadow-sm">
+        <h3 className="text-xs font-black uppercase tracking-widest text-rose-600 dark:text-rose-400 flex items-center gap-1.5 border-b border-rose-100 dark:border-slate-800 pb-2">
+          <MaterialIcon name="domain" className="text-rose-500 text-md" /> Profil Instansi &amp; Kop Laporan PDF
+        </h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-semibold">
+          <div className="md:col-span-2">
+            <label className="block text-[10px] text-slate-400 mb-1 uppercase tracking-widest">Nama Klinik / Puskesmas / Faskes</label>
+            <input 
+              type="text" 
+              value={instansiNama} 
+              onChange={e => setInstansiNama(e.target.value)}
+              placeholder="Contoh: Puskesmas Melati / Klinik Utama Gigi Sehat"
+              className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:border-rose-500 font-bold text-xs"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-[10px] text-slate-400 mb-1 uppercase tracking-widest">Alamat Lengkap Instansi</label>
+            <input 
+              type="text" 
+              value={instansiAlamat} 
+              onChange={e => setInstansiAlamat(e.target.value)}
+              placeholder="Contoh: Jl. Kesehatan No. 12, Bandung, Jawa Barat"
+              className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:border-rose-500 font-medium text-xs"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] text-slate-400 mb-1 uppercase tracking-widest">Nomor Telepon / Kontak</label>
+            <input 
+              type="text" 
+              value={instansiTelepon} 
+              onChange={e => setInstansiTelepon(e.target.value)}
+              placeholder="Contoh: (022) 7208192"
+              className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:border-rose-500 text-xs font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] text-slate-400 mb-1 uppercase tracking-widest">Nama Kepala / Koordinator / Dokter PJ</label>
+            <input 
+              type="text" 
+              value={instansiKepala} 
+              onChange={e => setInstansiKepala(e.target.value)}
+              placeholder="Contoh: drg. Sarah Rahmania, Sp.KGA"
+              className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:border-rose-500 font-bold text-xs"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-[10px] text-slate-400 mb-1 uppercase tracking-widest">NIP / SIP Penanggung Jawab</label>
+            <input 
+              type="text" 
+              value={instansiNip} 
+              onChange={e => setInstansiNip(e.target.value)}
+              placeholder="Contoh: NIP. 19880514 201201 2 003"
+              className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:outline-none focus:border-rose-500 text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
