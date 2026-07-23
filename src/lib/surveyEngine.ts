@@ -520,398 +520,407 @@ export function exportToExcel(respondents: RespondentData[], sessionName: string
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan Laporan');
 
   // Trigger browser download
-  const cleanName = sessionName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+  const safeSessionName = (typeof sessionName === 'string' && sessionName.trim()) ? sessionName.trim() : 'Survei_Kesehatan_Gigi';
+  const cleanName = safeSessionName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
   XLSX.writeFile(wb, `survey_gigi_dan_mulut_${cleanName}.xlsx`);
 }
 
 // 3. Export to PDF (Professional 2-Page Descriptive Analysis Report)
-export function exportToPdf(respondents: RespondentData[], sessionName: string) {
-  const stats = calculateSurveyStats(respondents);
-  const doc = new jsPDF();
-  
-  // Color Palette Constants
-  const NAVY = [15, 23, 42] as const;        // #0F172A
-  const SLATE = [30, 41, 59] as const;       // #1E293B
-  const ROSE = [225, 29, 72] as const;       // #E11D48
-  const LIGHT_BG = [248, 250, 252] as const;  // #F8FAFC
-  const SECTION_BG = [241, 245, 249] as const;// #F1F5F9
-  const TEXT_DARK = [15, 23, 42] as const;    // #0F172A
-  const TEXT_MUTED = [71, 85, 105] as const;  // #475569
-
-  // Helper for Section Headers
-  const drawSectionHeader = (title: string, yPos: number) => {
-    doc.setFillColor(...SECTION_BG);
-    doc.rect(14, yPos - 5, 182, 7.5, 'F');
-    doc.setFillColor(...ROSE);
-    doc.rect(14, yPos - 5, 2.5, 7.5, 'F');
-    doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.setTextColor(...TEXT_DARK);
-    doc.text(title, 19, yPos);
-    return yPos + 8.5;
-  };
-
-  // Helper for Footer
-  const drawPageFooter = (pageNum: number, totalPages: number) => {
-    doc.setDrawColor(226, 232, 240);
-    doc.setLineWidth(0.4);
-    doc.line(14, 283, 196, 283);
+export function exportToPdf(respondents: RespondentData[] = [], sessionName: string = 'Survei Kesehatan Gigi') {
+  try {
+    const safeSessionName = (typeof sessionName === 'string' && sessionName.trim()) ? sessionName.trim() : 'Survei Kesehatan Gigi';
+    const safeRespondents = Array.isArray(respondents) ? respondents : [];
+    const stats = calculateSurveyStats(safeRespondents);
+    const doc = new jsPDF();
     
+    // Color Palette Constants
+    const NAVY = [15, 23, 42] as const;        // #0F172A
+    const SLATE = [30, 41, 59] as const;       // #1E293B
+    const ROSE = [225, 29, 72] as const;       // #E11D48
+    const LIGHT_BG = [248, 250, 252] as const;  // #F8FAFC
+    const SECTION_BG = [241, 245, 249] as const;// #F1F5F9
+    const TEXT_DARK = [15, 23, 42] as const;    // #0F172A
+    const TEXT_MUTED = [71, 85, 105] as const;  // #475569
+
+    // Helper for Section Headers
+    const drawSectionHeader = (title: string, yPos: number) => {
+      doc.setFillColor(...SECTION_BG);
+      doc.rect(14, yPos - 5, 182, 7.5, 'F');
+      doc.setFillColor(...ROSE);
+      doc.rect(14, yPos - 5, 2.5, 7.5, 'F');
+      doc.setFont('Helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(...TEXT_DARK);
+      doc.text(title, 19, yPos);
+      return yPos + 8.5;
+    };
+
+    // Helper for Footer
+    const drawPageFooter = (pageNum: number, totalPages: number) => {
+      doc.setDrawColor(226, 232, 240);
+      doc.setLineWidth(0.4);
+      doc.line(14, 283, 196, 283);
+      
+      doc.setFont('Helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(...TEXT_MUTED);
+      doc.text('DentaSync Pro — Sistem Informasi Survey Kesehatan Gigi & Mulut', 14, 288);
+      doc.text(`Halaman ${pageNum} dari ${totalPages}`, 196, 288, { align: 'right' });
+    };
+
+    // ==================== PAGE 1 ====================
+    const instansi = getInstansiConfig();
+
+    // Header Banner Box with Institution Letterhead Logo
+    doc.setFillColor(...NAVY);
+    doc.rect(0, 0, 210, 38, 'F');
+    doc.setFillColor(...ROSE);
+    doc.rect(0, 36, 210, 2, 'F');
+    
+    // Institution emblem / logo box
+    doc.setFillColor(255, 255, 255);
+    doc.rect(14, 7, 24, 24, 'F');
+    doc.setFillColor(...ROSE);
+    doc.rect(16, 9, 20, 20, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('DS', 26, 23, { align: 'center' });
+
+    // Letterhead Title & Institution
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(13);
+    doc.setFont('Helvetica', 'bold');
+    doc.text('LAPORAN HASIL EVALUASI KESEHATAN GIGI DAN MULUT', 44, 14);
+    
+    doc.setFontSize(8.5);
     doc.setFont('Helvetica', 'normal');
-    doc.setFontSize(8);
+    doc.setTextColor(226, 232, 240);
+    doc.text(`${instansi.nama.toUpperCase()} — ${instansi.alamat}`, 44, 20);
+    doc.text(`Sesi Survei: ${safeSessionName}  |  Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}  |  Total: ${stats.totalRespondents} Pasien`, 44, 26);
+    doc.text(`Penanggung Jawab: ${instansi.kepala} (${instansi.nip})`, 44, 31);
+    
+    let y = 46;
+
+    // I. KARAKTERISTIK DEMOGRAFI RESPONDEN
+    y = drawSectionHeader('I. KARAKTERISTIK DEMOGRAFI RESPONDEN', y);
+    
+    doc.setFontSize(8.5);
     doc.setTextColor(...TEXT_MUTED);
-    doc.text('DentaSync Pro — Sistem Informasi Survey Kesehatan Gigi & Mulut', 14, 288);
-    doc.text(`Halaman ${pageNum} dari ${totalPages}`, 196, 288, { align: 'right' });
-  };
 
-  // ==================== PAGE 1 ====================
-  const instansi = getInstansiConfig();
+    const totalFilledAge = stats.ageGroupFilledCount || stats.totalRespondents || 1;
+    const totalFilledGender = stats.genderFilledCount || stats.totalRespondents || 1;
+    const totalFilledEdu = stats.pendidikanFilledCount || stats.totalRespondents || 1;
 
-  // Header Banner Box with Institution Letterhead Logo
-  doc.setFillColor(...NAVY);
-  doc.rect(0, 0, 210, 38, 'F');
-  doc.setFillColor(...ROSE);
-  doc.rect(0, 36, 210, 2, 'F');
-  
-  // Institution emblem / logo box
-  doc.setFillColor(255, 255, 255);
-  doc.rect(14, 7, 24, 24, 'F');
-  doc.setFillColor(...ROSE);
-  doc.rect(16, 9, 20, 20, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('Helvetica', 'bold');
-  doc.setFontSize(14);
-  doc.text('DS', 26, 23, { align: 'center' });
+    // Column positions
+    const c1 = 16, c2 = 66, c3 = 114, c4 = 158;
 
-  // Letterhead Title & Institution
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(13);
-  doc.setFont('Helvetica', 'bold');
-  doc.text('LAPORAN HASIL EVALUASI KESEHATAN GIGI DAN MULUT', 44, 14);
-  
-  doc.setFontSize(8.5);
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(226, 232, 240);
-  doc.text(`${instansi.nama.toUpperCase()} — ${instansi.alamat}`, 44, 20);
-  doc.text(`Sesi Survei: ${sessionName}  |  Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}  |  Total: ${stats.totalRespondents} Pasien`, 44, 26);
-  doc.text(`Penanggung Jawab: ${instansi.kepala} (${instansi.nip})`, 44, 31);
-  
-  let y = 46;
+    // Header sub-labels
+    doc.setFont('Helvetica', 'bold');
+    doc.setTextColor(...TEXT_DARK);
+    doc.text('Kelompok Umur', c1, y);
+    doc.text('Jenis Kelamin', c2, y);
+    doc.text('Pendidikan Terakhir', c3, y);
+    doc.text('Pekerjaan (Top)', c4, y);
 
-  // I. KARAKTERISTIK DEMOGRAFI RESPONDEN
-  y = drawSectionHeader('I. KARAKTERISTIK DEMOGRAFI RESPONDEN', y);
-  
-  doc.setFontSize(8.5);
-  doc.setTextColor(...TEXT_MUTED);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_MUTED);
 
-  const totalFilledAge = stats.ageGroupFilledCount || stats.totalRespondents || 1;
-  const totalFilledGender = stats.genderFilledCount || stats.totalRespondents || 1;
-  const totalFilledEdu = stats.pendidikanFilledCount || stats.totalRespondents || 1;
+    // Rows for Demographics
+    const ageItems = [
+      `Anak (5-10th): ${stats.ageGroupBreakdown['5-10'] || 0} (${((stats.ageGroupBreakdown['5-10'] || 0) / totalFilledAge * 100).toFixed(1)}%)`,
+      `Remaja (10-18th): ${stats.ageGroupBreakdown['10-18'] || 0} (${((stats.ageGroupBreakdown['10-18'] || 0) / totalFilledAge * 100).toFixed(1)}%)`,
+      `Produktif (18-60th): ${stats.ageGroupBreakdown['18-60'] || 0} (${((stats.ageGroupBreakdown['18-60'] || 0) / totalFilledAge * 100).toFixed(1)}%)`,
+      `Lansia (60th+): ${stats.ageGroupBreakdown['60+'] || 0} (${((stats.ageGroupBreakdown['60+'] || 0) / totalFilledAge * 100).toFixed(1)}%)`,
+    ];
 
-  // Column positions
-  const c1 = 16, c2 = 66, c3 = 114, c4 = 158;
+    const genderItems = [
+      `Laki-laki: ${stats.genderBreakdown['Laki-laki'] || 0} (${((stats.genderBreakdown['Laki-laki'] || 0) / totalFilledGender * 100).toFixed(1)}%)`,
+      `Perempuan: ${stats.genderBreakdown['Perempuan'] || 0} (${((stats.genderBreakdown['Perempuan'] || 0) / totalFilledGender * 100).toFixed(1)}%)`,
+    ];
 
-  // Header sub-labels
-  doc.setFont('Helvetica', 'bold');
-  doc.setTextColor(...TEXT_DARK);
-  doc.text('Kelompok Umur', c1, y);
-  doc.text('Jenis Kelamin', c2, y);
-  doc.text('Pendidikan Terakhir', c3, y);
-  doc.text('Pekerjaan (Top)', c4, y);
+    const eduSorted = Object.entries(stats.pendidikanBreakdown)
+      .filter(([_, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1]);
+    if (eduSorted.length === 0) eduSorted.push(['Umum/Lainnya', stats.totalRespondents]);
 
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_MUTED);
+    const jobSorted = Object.entries(stats.pekerjaanBreakdown)
+      .filter(([_, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1]);
+    if (jobSorted.length === 0) jobSorted.push(['Umum', stats.totalRespondents]);
 
-  // Rows for Demographics
-  const ageItems = [
-    `Anak (5-10th): ${stats.ageGroupBreakdown['5-10'] || 0} (${((stats.ageGroupBreakdown['5-10'] || 0) / totalFilledAge * 100).toFixed(1)}%)`,
-    `Remaja (10-18th): ${stats.ageGroupBreakdown['10-18'] || 0} (${((stats.ageGroupBreakdown['10-18'] || 0) / totalFilledAge * 100).toFixed(1)}%)`,
-    `Produktif (18-60th): ${stats.ageGroupBreakdown['18-60'] || 0} (${((stats.ageGroupBreakdown['18-60'] || 0) / totalFilledAge * 100).toFixed(1)}%)`,
-    `Lansia (60th+): ${stats.ageGroupBreakdown['60+'] || 0} (${((stats.ageGroupBreakdown['60+'] || 0) / totalFilledAge * 100).toFixed(1)}%)`,
-  ];
+    const maxDemoRows = Math.max(ageItems.length, genderItems.length, Math.min(4, eduSorted.length), Math.min(4, jobSorted.length));
 
-  const genderItems = [
-    `Laki-laki: ${stats.genderBreakdown['Laki-laki'] || 0} (${((stats.genderBreakdown['Laki-laki'] || 0) / totalFilledGender * 100).toFixed(1)}%)`,
-    `Perempuan: ${stats.genderBreakdown['Perempuan'] || 0} (${((stats.genderBreakdown['Perempuan'] || 0) / totalFilledGender * 100).toFixed(1)}%)`,
-  ];
-
-  const eduSorted = Object.entries(stats.pendidikanBreakdown)
-    .filter(([_, count]) => count > 0)
-    .sort((a, b) => b[1] - a[1]);
-  if (eduSorted.length === 0) eduSorted.push(['Umum/Lainnya', stats.totalRespondents]);
-
-  const jobSorted = Object.entries(stats.pekerjaanBreakdown)
-    .filter(([_, count]) => count > 0)
-    .sort((a, b) => b[1] - a[1]);
-  if (jobSorted.length === 0) jobSorted.push(['Umum', stats.totalRespondents]);
-
-  const maxDemoRows = Math.max(ageItems.length, genderItems.length, Math.min(4, eduSorted.length), Math.min(4, jobSorted.length));
-
-  for (let i = 0; i < maxDemoRows; i++) {
-    const rowY = y + 5 + (i * 4.5);
-    if (ageItems[i]) doc.text(ageItems[i], c1, rowY);
-    if (genderItems[i]) doc.text(genderItems[i], c2, rowY);
-    if (eduSorted[i]) {
-      const pct = ((eduSorted[i][1] / totalFilledEdu) * 100).toFixed(1);
-      doc.text(`${i + 1}. ${eduSorted[i][0]}: ${eduSorted[i][1]} (${pct}%)`, c3, rowY);
+    for (let i = 0; i < maxDemoRows; i++) {
+      const rowY = y + 5 + (i * 4.5);
+      if (ageItems[i]) doc.text(ageItems[i], c1, rowY);
+      if (genderItems[i]) doc.text(genderItems[i], c2, rowY);
+      if (eduSorted[i]) {
+        const pct = ((eduSorted[i][1] / totalFilledEdu) * 100).toFixed(1);
+        doc.text(`${i + 1}. ${eduSorted[i][0]}: ${eduSorted[i][1]} (${pct}%)`, c3, rowY);
+      }
+      if (jobSorted[i]) {
+        const totalJob = stats.pekerjaanFilledCount || stats.totalRespondents || 1;
+        const pct = ((jobSorted[i][1] / totalJob) * 100).toFixed(1);
+        doc.text(`${i + 1}. ${jobSorted[i][0]}: ${jobSorted[i][1]} (${pct}%)`, c4, rowY);
+      }
     }
-    if (jobSorted[i]) {
-      const totalJob = stats.pekerjaanFilledCount || stats.totalRespondents || 1;
-      const pct = ((jobSorted[i][1] / totalJob) * 100).toFixed(1);
-      doc.text(`${i + 1}. ${jobSorted[i][0]}: ${jobSorted[i][1]} (${pct}%)`, c4, rowY);
-    }
+
+    y += 6 + (maxDemoRows * 4.5) + 4;
+
+    // II. ANALISIS KEADAAN GIGI (RATA-RATA PER RESPONDEN)
+    y = drawSectionHeader('II. ANALISIS KEADAAN GIGI (RATA-RATA PER RESPONDEN)', y);
+
+    // Table Header Box
+    doc.setFillColor(...SLATE);
+    doc.rect(14, y - 4, 182, 6.5, 'F');
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(255, 255, 255);
+    doc.text('Parameter Keadaan Gigi', 18, y + 0.5);
+    doc.text('Gigi Sulung (d/e/f)', 135, y + 0.5, { align: 'right' });
+    doc.text('Gigi Tetap (D/M/F)', 185, y + 0.5, { align: 'right' });
+
+    y += 7;
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_DARK);
+
+    const toothRows = [
+      { label: 'Sehat', sulung: stats.gigiSulungAvg.sehat, tetap: stats.gigiTetapAvg.sehat },
+      { label: 'Gigi Berlubang / Karies (d / D)', sulung: stats.gigiSulungAvg.karies, tetap: stats.gigiTetapAvg.karies },
+      { label: 'Gigi Dicabut karena karies (e / M)', sulung: stats.gigiSulungAvg.dicabutKaries, tetap: stats.gigiTetapAvg.dicabutKaries },
+      { label: 'Tumpatan dengan karies', sulung: stats.gigiSulungAvg.tumpatanKaries, tetap: stats.gigiTetapAvg.tumpatanKaries },
+      { label: 'Tumpatan tanpa karies (f / F)', sulung: stats.gigiSulungAvg.tumpatanTanpaKaries, tetap: stats.gigiTetapAvg.tumpatanTanpaKaries },
+      { label: 'Fissure Sealant', sulung: stats.gigiSulungAvg.fissureSealant, tetap: stats.gigiTetapAvg.fissureSealant },
+      { label: 'Protesa Cekat / Implan', sulung: stats.gigiSulungAvg.protesaCekat, tetap: stats.gigiTetapAvg.protesaCekat },
+      { label: 'Gigi Tidak Tumbuh', sulung: stats.gigiSulungAvg.tidakTumbuh, tetap: stats.gigiTetapAvg.tidakTumbuh },
+    ];
+
+    toothRows.forEach((row, idx) => {
+      if (idx % 2 === 1) {
+        doc.setFillColor(...LIGHT_BG);
+        doc.rect(14, y - 3.5, 182, 5, 'F');
+      }
+      doc.text(row.label, 18, y);
+      doc.text((row.sulung || 0).toFixed(2), 135, y, { align: 'right' });
+      doc.text((row.tetap || 0).toFixed(2), 185, y, { align: 'right' });
+      y += 5;
+    });
+
+    y += 4;
+
+    // III. INDEKS PENGALAMAN KARIES (WHO CRITERIA)
+    y = drawSectionHeader('III. INDEKS PENGALAMAN KARIES (STANDAR WHO)', y);
+
+    // Box 1: Gigi Sulung (def-t)
+    doc.setFillColor(...LIGHT_BG);
+    doc.rect(14, y - 3, 88, 22, 'F');
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(14, y - 3, 88, 22, 'S');
+
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(...ROSE);
+    doc.text('Indeks def-t (Gigi Sulung)', 18, y + 2);
+
+    doc.setFontSize(13);
+    doc.setTextColor(...NAVY);
+    doc.text((stats.indexAvg.deft || 0).toFixed(2), 18, y + 9);
+
+    doc.setFontSize(7.5);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_MUTED);
+    doc.text(`d = ${(stats.indexAvg.d || 0).toFixed(2)} | e = ${(stats.indexAvg.e || 0).toFixed(2)} | f = ${(stats.indexAvg.f || 0).toFixed(2)}`, 18, y + 14);
+
+    let deftCategory = 'Sangat Rendah (< 1.2)';
+    if (stats.indexAvg.deft >= 1.2 && stats.indexAvg.deft < 2.7) deftCategory = 'Rendah (1.2 - 2.6)';
+    else if (stats.indexAvg.deft >= 2.7 && stats.indexAvg.deft < 4.5) deftCategory = 'Sedang (2.7 - 4.4)';
+    else if (stats.indexAvg.deft >= 4.5 && stats.indexAvg.deft < 6.6) deftCategory = 'Tinggi (4.5 - 6.5)';
+    else if (stats.indexAvg.deft >= 6.6) deftCategory = 'Sangat Tinggi (≥ 6.6)';
+
+    doc.setFont('Helvetica', 'bold');
+    doc.text(`Kategori: ${deftCategory}`, 18, y + 18);
+
+    // Box 2: Gigi Tetap (DMF-T)
+    doc.setFillColor(...LIGHT_BG);
+    doc.rect(108, y - 3, 88, 22, 'F');
+    doc.rect(108, y - 3, 88, 22, 'S');
+
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(...ROSE);
+    doc.text('Indeks DMF-T (Gigi Tetap)', 112, y + 2);
+
+    doc.setFontSize(13);
+    doc.setTextColor(...NAVY);
+    doc.text((stats.indexAvg.dmft || 0).toFixed(2), 112, y + 9);
+
+    doc.setFontSize(7.5);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_MUTED);
+    doc.text(`D = ${(stats.indexAvg.D || 0).toFixed(2)} | M = ${(stats.indexAvg.M || 0).toFixed(2)} | F = ${(stats.indexAvg.F || 0).toFixed(2)}`, 112, y + 14);
+
+    let dmftCategory = 'Sangat Rendah (< 1.2)';
+    if (stats.indexAvg.dmft >= 1.2 && stats.indexAvg.dmft < 2.7) dmftCategory = 'Rendah (1.2 - 2.6)';
+    else if (stats.indexAvg.dmft >= 2.7 && stats.indexAvg.dmft < 4.5) dmftCategory = 'Sedang (2.7 - 4.4)';
+    else if (stats.indexAvg.dmft >= 4.5 && stats.indexAvg.dmft < 6.6) dmftCategory = 'Tinggi (4.5 - 6.5)';
+    else if (stats.indexAvg.dmft >= 6.6) dmftCategory = 'Sangat Tinggi (≥ 6.6)';
+
+    doc.setFont('Helvetica', 'bold');
+    doc.text(`Kategori: ${dmftCategory}`, 112, y + 18);
+
+    y += 24;
+
+    // Prevalensi Summary Box
+    doc.setFillColor(254, 242, 242);
+    doc.rect(14, y, 182, 8, 'F');
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(...ROSE);
+    doc.text('Prevalensi Karies Populasional:', 18, y + 5);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_DARK);
+    doc.text(`Karies Aktif (d+D > 0): ${stats.prevalence.hasCariesCount} orang (${((stats.prevalence.hasCariesPct || 0) * 100).toFixed(1)}%)   |   Bebas Karies (Caries Free): ${stats.prevalence.cariesFreeCount} orang (${((stats.prevalence.cariesFreePct || 0) * 100).toFixed(1)}%)`, 68, y + 5);
+
+    drawPageFooter(1, 2);
+
+    // ==================== PAGE 2 ====================
+    doc.addPage();
+
+    // Header Banner Page 2
+    doc.setFillColor(...NAVY);
+    doc.rect(0, 0, 210, 22, 'F');
+    doc.setFillColor(...ROSE);
+    doc.rect(0, 20, 210, 2, 'F');
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(11);
+    doc.setFont('Helvetica', 'bold');
+    doc.text('LAPORAN HASIL SURVEY KESEHATAN GIGI DAN MULUT (Sambungan)', 14, 13);
+
+    y = 30;
+
+    // IV. KEADAAN MUKOSA ORAL, GUSI & INDEKS KEBERSIHAN MULUT (OHI-S)
+    y = drawSectionHeader('IV. MUKOSA ORAL, GUSI & INDEKS KEBERSIHAN MULUT (OHI-S)', y);
+
+    doc.setFontSize(8.5);
+
+    // OHI-S Card
+    doc.setFillColor(...LIGHT_BG);
+    doc.rect(14, y - 3, 182, 20, 'F');
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(14, y - 3, 182, 20, 'S');
+
+    doc.setFont('Helvetica', 'bold');
+    doc.setTextColor(...ROSE);
+    doc.text('Rata-Rata Indeks Kebersihan Mulut (OHI-S):', 18, y + 2);
+    doc.setFontSize(12);
+    doc.setTextColor(...NAVY);
+    doc.text((stats.ohisStats.meanOhis || 0).toFixed(2), 85, y + 2);
+
+    doc.setFontSize(8);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_MUTED);
+    doc.text(`(Debris Index / DI-S = ${(stats.ohisStats.meanDis || 0).toFixed(2)}  |  Calculus Index / CI-S = ${(stats.ohisStats.meanCis || 0).toFixed(2)})`, 102, y + 2);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.setTextColor(...TEXT_DARK);
+    doc.text('Distribusi Kebersihan Mulut:', 18, y + 10);
+    doc.setFont('Helvetica', 'normal');
+    doc.text(`• Baik (0.0 - 1.2): ${stats.ohisStats.baikCount} org (${((stats.ohisStats.baikPct || 0) * 100).toFixed(1)}%)`, 65, y + 10);
+    doc.text(`• Sedang (1.3 - 3.0): ${stats.ohisStats.sedangCount} org (${((stats.ohisStats.sedangPct || 0) * 100).toFixed(1)}%)`, 108, y + 10);
+    doc.text(`• Buruk (3.1 - 6.0): ${stats.ohisStats.burukCount} org (${((stats.ohisStats.burukPct || 0) * 100).toFixed(1)}%)`, 152, y + 10);
+
+    y += 22;
+
+    // Mukosa & Gusi Row
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_DARK);
+    doc.text(`• Persentase Gusi Berdarah (Bleeding on Probing): ${((stats.mukosaPct.gusiBerdarah || 0) * 100).toFixed(2)}%`, 18, y);
+    doc.text(`• Persentase Lesi Mukosa Oral (Oral Mucosal Lesion): ${((stats.mukosaPct.lesiMukosaOral || 0) * 100).toFixed(2)}%`, 110, y);
+
+    y += 10;
+
+    // V. RENCANA TINDAK LANJUT & SISTEM RUJUKAN
+    y = drawSectionHeader('V. RENCANA TINDAK LANJUT & SISTEM RUJUKAN', y);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.setTextColor(...TEXT_DARK);
+    doc.text('A. Kebutuhan Perawatan Gigi:', 18, y);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_MUTED);
+    doc.text(`• Perlu Perawatan Segera: ${((stats.tindakLanjutPct.perluPerawatanSegera || 0) * 100).toFixed(1)}%`, 18, y + 5);
+    doc.text(`• Perlu Perawatan Tidak Segera: ${((stats.tindakLanjutPct.perluPerawatanTidakSegera || 0) * 100).toFixed(1)}%`, 18, y + 10);
+    doc.text(`• Memerlukan Rujukan Faskes Lanjutan: ${((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%`, 18, y + 15);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.setTextColor(...TEXT_DARK);
+    doc.text('B. Distribusi Tujuan Rujukan:', 110, y);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_MUTED);
+    doc.text(`• Puskesmas: ${((stats.tindakLanjutPct.dirujukKePuskesmas || 0) * 100).toFixed(1)}%`, 110, y + 5);
+    doc.text(`• RS Umum: ${((stats.tindakLanjutPct.dirujukKeRSUmum || 0) * 100).toFixed(1)}%`, 110, y + 10);
+    doc.text(`• RSGM / RS Gigi & Mulut: ${((stats.tindakLanjutPct.dirujukKeRSGM || 0) * 100).toFixed(1)}%`, 110, y + 15);
+    doc.text(`• Klinik Pratama: ${((stats.tindakLanjutPct.dirujukKeKlinikPratama || 0) * 100).toFixed(1)}%`, 110, y + 20);
+    doc.text(`• Klinik Utama: ${((stats.tindakLanjutPct.dirujukKeKlinikUtama || 0) * 100).toFixed(1)}%`, 110, y + 25);
+
+    y += 32;
+
+    // VI. REKOMENDASI & PENGESAHAN
+    y = drawSectionHeader('VI. REKOMENDASI KLINIS & LEMBAR PENGESAHAN', y);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.setTextColor(...TEXT_DARK);
+    doc.text('Rekomendasi Program Kesehatan Gigi:', 18, y);
+
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_MUTED);
+    const rec1 = `1. Edukasi & Pengawasan Kebersihan Mulut: Tingkatkan sikat gigi massal dan demonstrasi teknik sikat gigi yang tepat bagi populasi dengan OHI-S sedang/buruk (${(((stats.ohisStats.sedangPct || 0) + (stats.ohisStats.burukPct || 0)) * 100).toFixed(1)}%).`;
+    const rec2 = `2. Pelayanan Intervensi Dini & Penambalan: Lakukan tumpatan/fissure sealant pada ${((stats.prevalence.hasCariesPct || 0) * 100).toFixed(1)}% responden dengan karies aktif sebelum keparahan meningkat.`;
+    const rec3 = `3. Pemantauan Periodik & Rujukan: Jadwalkan pemeriksaan berkala 6 bulan sekali dan fasilitasi rujukan bagi ${((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}% responden yang butuh faskes lanjutan.`;
+
+    const lines1 = doc.splitTextToSize(rec1, 178);
+    const lines2 = doc.splitTextToSize(rec2, 178);
+    const lines3 = doc.splitTextToSize(rec3, 178);
+
+    doc.text(lines1, 18, y + 5);
+    y += lines1.length * 4 + 4;
+    doc.text(lines2, 18, y);
+    y += lines2.length * 4 + 4;
+    doc.text(lines3, 18, y);
+    y += lines3.length * 4 + 10;
+
+    // Signature Block
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_DARK);
+
+    const sigColLeft = 22;
+    const sigColRight = 125;
+
+    doc.text('Mengetahui,', sigColLeft, y);
+    doc.text('Pemeriksa / Koordinator Survey', sigColLeft, y + 4);
+    doc.setFont('Helvetica', 'bold');
+    const surveyorName = formatSurveyorName(safeRespondents.length > 0 ? safeRespondents[0]?.createdBy : undefined);
+    doc.text(surveyorName, sigColLeft, y + 22);
+    doc.setFont('Helvetica', 'normal');
+    doc.text('SIP / NIP Terapis Gigi', sigColLeft, y + 27);
+
+    doc.text('Disetujui oleh,', sigColRight, y);
+    doc.text(`Kepala ${instansi.nama}`, sigColRight, y + 4);
+    doc.setFont('Helvetica', 'bold');
+    doc.text(instansi.kepala, sigColRight, y + 22);
+    doc.setFont('Helvetica', 'normal');
+    doc.text(instansi.nip, sigColRight, y + 27);
+
+    drawPageFooter(2, 2);
+
+    // Trigger browser download
+    const cleanName = safeSessionName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+    doc.save(`laporan_survey_gigi_${cleanName}.pdf`);
+  } catch (err: any) {
+    console.error('Gagal mengekspor PDF:', err);
+    alert('Gagal mengunduh Laporan PDF: ' + (err.message || 'Terjadi kesalahan sistem'));
   }
-
-  y += 6 + (maxDemoRows * 4.5) + 4;
-
-  // II. ANALISIS KEADAAN GIGI (RATA-RATA PER RESPONDEN)
-  y = drawSectionHeader('II. ANALISIS KEADAAN GIGI (RATA-RATA PER RESPONDEN)', y);
-
-  // Table Header Box
-  doc.setFillColor(...SLATE);
-  doc.rect(14, y - 4, 182, 6.5, 'F');
-  doc.setFont('Helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.setTextColor(255, 255, 255);
-  doc.text('Parameter Keadaan Gigi', 18, y + 0.5);
-  doc.text('Gigi Sulung (d/e/f)', 135, y + 0.5, { align: 'right' });
-  doc.text('Gigi Tetap (D/M/F)', 185, y + 0.5, { align: 'right' });
-
-  y += 7;
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_DARK);
-
-  const toothRows = [
-    { label: 'Sehat', sulung: stats.gigiSulungAvg.sehat, tetap: stats.gigiTetapAvg.sehat },
-    { label: 'Gigi Berlubang / Karies (d / D)', sulung: stats.gigiSulungAvg.karies, tetap: stats.gigiTetapAvg.karies },
-    { label: 'Gigi Dicabut karena karies (e / M)', sulung: stats.gigiSulungAvg.dicabutKaries, tetap: stats.gigiTetapAvg.dicabutKaries },
-    { label: 'Tumpatan dengan karies', sulung: stats.gigiSulungAvg.tumpatanKaries, tetap: stats.gigiTetapAvg.tumpatanKaries },
-    { label: 'Tumpatan tanpa karies (f / F)', sulung: stats.gigiSulungAvg.tumpatanTanpaKaries, tetap: stats.gigiTetapAvg.tumpatanTanpaKaries },
-    { label: 'Fissure Sealant', sulung: stats.gigiSulungAvg.fissureSealant, tetap: stats.gigiTetapAvg.fissureSealant },
-    { label: 'Protesa Cekat / Implan', sulung: stats.gigiSulungAvg.protesaCekat, tetap: stats.gigiTetapAvg.protesaCekat },
-    { label: 'Gigi Tidak Tumbuh', sulung: stats.gigiSulungAvg.tidakTumbuh, tetap: stats.gigiTetapAvg.tidakTumbuh },
-  ];
-
-  toothRows.forEach((row, idx) => {
-    if (idx % 2 === 1) {
-      doc.setFillColor(...LIGHT_BG);
-      doc.rect(14, y - 3.5, 182, 5, 'F');
-    }
-    doc.text(row.label, 18, y);
-    doc.text(row.sulung.toFixed(2), 135, y, { align: 'right' });
-    doc.text(row.tetap.toFixed(2), 185, y, { align: 'right' });
-    y += 5;
-  });
-
-  y += 4;
-
-  // III. INDEKS PENGALAMAN KARIES (WHO CRITERIA)
-  y = drawSectionHeader('III. INDEKS PENGALAMAN KARIES (STANDAR WHO)', y);
-
-  // Box 1: Gigi Sulung (def-t)
-  doc.setFillColor(...LIGHT_BG);
-  doc.rect(14, y - 3, 88, 22, 'F');
-  doc.setDrawColor(226, 232, 240);
-  doc.rect(14, y - 3, 88, 22, 'S');
-
-  doc.setFont('Helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(...ROSE);
-  doc.text('Indeks def-t (Gigi Sulung)', 18, y + 2);
-
-  doc.setFontSize(13);
-  doc.setTextColor(...NAVY);
-  doc.text(stats.indexAvg.deft.toFixed(2), 18, y + 9);
-
-  doc.setFontSize(7.5);
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_MUTED);
-  doc.text(`d = ${stats.indexAvg.d.toFixed(2)} | e = ${stats.indexAvg.e.toFixed(2)} | f = ${stats.indexAvg.f.toFixed(2)}`, 18, y + 14);
-
-  let deftCategory = 'Sangat Rendah (< 1.2)';
-  if (stats.indexAvg.deft >= 1.2 && stats.indexAvg.deft < 2.7) deftCategory = 'Rendah (1.2 - 2.6)';
-  else if (stats.indexAvg.deft >= 2.7 && stats.indexAvg.deft < 4.5) deftCategory = 'Sedang (2.7 - 4.4)';
-  else if (stats.indexAvg.deft >= 4.5 && stats.indexAvg.deft < 6.6) deftCategory = 'Tinggi (4.5 - 6.5)';
-  else if (stats.indexAvg.deft >= 6.6) deftCategory = 'Sangat Tinggi (≥ 6.6)';
-
-  doc.setFont('Helvetica', 'bold');
-  doc.text(`Kategori: ${deftCategory}`, 18, y + 18);
-
-  // Box 2: Gigi Tetap (DMF-T)
-  doc.setFillColor(...LIGHT_BG);
-  doc.rect(108, y - 3, 88, 22, 'F');
-  doc.rect(108, y - 3, 88, 22, 'S');
-
-  doc.setFont('Helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(...ROSE);
-  doc.text('Indeks DMF-T (Gigi Tetap)', 112, y + 2);
-
-  doc.setFontSize(13);
-  doc.setTextColor(...NAVY);
-  doc.text(stats.indexAvg.dmft.toFixed(2), 112, y + 9);
-
-  doc.setFontSize(7.5);
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_MUTED);
-  doc.text(`D = ${stats.indexAvg.D.toFixed(2)} | M = ${stats.indexAvg.M.toFixed(2)} | F = ${stats.indexAvg.F.toFixed(2)}`, 112, y + 14);
-
-  let dmftCategory = 'Sangat Rendah (< 1.2)';
-  if (stats.indexAvg.dmft >= 1.2 && stats.indexAvg.dmft < 2.7) dmftCategory = 'Rendah (1.2 - 2.6)';
-  else if (stats.indexAvg.dmft >= 2.7 && stats.indexAvg.dmft < 4.5) dmftCategory = 'Sedang (2.7 - 4.4)';
-  else if (stats.indexAvg.dmft >= 4.5 && stats.indexAvg.dmft < 6.6) dmftCategory = 'Tinggi (4.5 - 6.5)';
-  else if (stats.indexAvg.dmft >= 6.6) dmftCategory = 'Sangat Tinggi (≥ 6.6)';
-
-  doc.setFont('Helvetica', 'bold');
-  doc.text(`Kategori: ${dmftCategory}`, 112, y + 18);
-
-  y += 24;
-
-  // Prevalensi Summary Box
-  doc.setFillColor(254, 242, 242);
-  doc.rect(14, y, 182, 8, 'F');
-  doc.setFont('Helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...ROSE);
-  doc.text('Prevalensi Karies Populasional:', 18, y + 5);
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_DARK);
-  doc.text(`Karies Aktif (d+D > 0): ${stats.prevalence.hasCariesCount} orang (${(stats.prevalence.hasCariesPct * 100).toFixed(1)}%)   |   Bebas Karies (Caries Free): ${stats.prevalence.cariesFreeCount} orang (${(stats.prevalence.cariesFreePct * 100).toFixed(1)}%)`, 68, y + 5);
-
-  drawPageFooter(1, 2);
-
-  // ==================== PAGE 2 ====================
-  doc.addPage();
-
-  // Header Banner Page 2
-  doc.setFillColor(...NAVY);
-  doc.rect(0, 0, 210, 22, 'F');
-  doc.setFillColor(...ROSE);
-  doc.rect(0, 20, 210, 2, 'F');
-
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(11);
-  doc.setFont('Helvetica', 'bold');
-  doc.text('LAPORAN HASIL SURVEY KESEHATAN GIGI DAN MULUT (Sambungan)', 14, 13);
-
-  y = 30;
-
-  // IV. KEADAAN MUKOSA ORAL, GUSI & INDEKS KEBERSIHAN MULUT (OHI-S)
-  y = drawSectionHeader('IV. MUKOSA ORAL, GUSI & INDEKS KEBERSIHAN MULUT (OHI-S)', y);
-
-  doc.setFontSize(8.5);
-
-  // OHI-S Card
-  doc.setFillColor(...LIGHT_BG);
-  doc.rect(14, y - 3, 182, 20, 'F');
-  doc.setDrawColor(226, 232, 240);
-  doc.rect(14, y - 3, 182, 20, 'S');
-
-  doc.setFont('Helvetica', 'bold');
-  doc.setTextColor(...ROSE);
-  doc.text('Rata-Rata Indeks Kebersihan Mulut (OHI-S):', 18, y + 2);
-  doc.setFontSize(12);
-  doc.setTextColor(...NAVY);
-  doc.text(stats.ohisStats.meanOhis.toFixed(2), 85, y + 2);
-
-  doc.setFontSize(8);
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_MUTED);
-  doc.text(`(Debris Index / DI-S = ${stats.ohisStats.meanDis.toFixed(2)}  |  Calculus Index / CI-S = ${stats.ohisStats.meanCis.toFixed(2)})`, 102, y + 2);
-
-  doc.setFont('Helvetica', 'bold');
-  doc.setTextColor(...TEXT_DARK);
-  doc.text('Distribusi Kebersihan Mulut:', 18, y + 10);
-  doc.setFont('Helvetica', 'normal');
-  doc.text(`• Baik (0.0 - 1.2): ${stats.ohisStats.baikCount} org (${(stats.ohisStats.baikPct * 100).toFixed(1)}%)`, 65, y + 10);
-  doc.text(`• Sedang (1.3 - 3.0): ${stats.ohisStats.sedangCount} org (${(stats.ohisStats.sedangPct * 100).toFixed(1)}%)`, 108, y + 10);
-  doc.text(`• Buruk (3.1 - 6.0): ${stats.ohisStats.burukCount} org (${(stats.ohisStats.burukPct * 100).toFixed(1)}%)`, 152, y + 10);
-
-  y += 22;
-
-  // Mukosa & Gusi Row
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_DARK);
-  doc.text(`• Persentase Gusi Berdarah (Bleeding on Probing): ${(stats.mukosaPct.gusiBerdarah * 100).toFixed(2)}%`, 18, y);
-  doc.text(`• Persentase Lesi Mukosa Oral (Oral Mucosal Lesion): ${(stats.mukosaPct.lesiMukosaOral * 100).toFixed(2)}%`, 110, y);
-
-  y += 10;
-
-  // V. RENCANA TINDAK LANJUT & SISTEM RUJUKAN
-  y = drawSectionHeader('V. RENCANA TINDAK LANJUT & SISTEM RUJUKAN', y);
-
-  doc.setFont('Helvetica', 'bold');
-  doc.setTextColor(...TEXT_DARK);
-  doc.text('A. Kebutuhan Perawatan Gigi:', 18, y);
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_MUTED);
-  doc.text(`• Perlu Perawatan Segera: ${(stats.tindakLanjutPct.perluPerawatanSegera * 100).toFixed(1)}%`, 18, y + 5);
-  doc.text(`• Perlu Perawatan Tidak Segera: ${(stats.tindakLanjutPct.perluPerawatanTidakSegera * 100).toFixed(1)}%`, 18, y + 10);
-  doc.text(`• Memerlukan Rujukan Faskes Lanjutan: ${(stats.tindakLanjutPct.perluDirujuk * 100).toFixed(1)}%`, 18, y + 15);
-
-  doc.setFont('Helvetica', 'bold');
-  doc.setTextColor(...TEXT_DARK);
-  doc.text('B. Distribusi Tujuan Rujukan:', 110, y);
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_MUTED);
-  doc.text(`• Puskesmas: ${(stats.tindakLanjutPct.dirujukKePuskesmas * 100).toFixed(1)}%`, 110, y + 5);
-  doc.text(`• RS Umum: ${(stats.tindakLanjutPct.dirujukKeRSUmum * 100).toFixed(1)}%`, 110, y + 10);
-  doc.text(`• RSGM / RS Gigi & Mulut: ${(stats.tindakLanjutPct.dirujukKeRSGM * 100).toFixed(1)}%`, 110, y + 15);
-  doc.text(`• Klinik Pratama: ${(stats.tindakLanjutPct.dirujukKeKlinikPratama * 100).toFixed(1)}%`, 110, y + 20);
-  doc.text(`• Klinik Utama: ${(stats.tindakLanjutPct.dirujukKeKlinikUtama * 100).toFixed(1)}%`, 110, y + 25);
-
-  y += 32;
-
-  // VI. REKOMENDASI & PENGESAHAN
-  y = drawSectionHeader('VI. REKOMENDASI KLINIS & LEMBAR PENGESAHAN', y);
-
-  doc.setFont('Helvetica', 'bold');
-  doc.setTextColor(...TEXT_DARK);
-  doc.text('Rekomendasi Program Kesehatan Gigi:', 18, y);
-
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_MUTED);
-  const rec1 = `1. Edukasi & Pengawasan Kebersihan Mulut: Tingkatkan sikat gigi massal dan demonstrasi teknik sikat gigi yang tepat bagi populasi dengan OHI-S sedang/buruk (${((stats.ohisStats.sedangPct + stats.ohisStats.burukPct) * 100).toFixed(1)}%).`;
-  const rec2 = `2. Pelayanan Intervensi Dini & Penambalan: Lakukan tumpatan/fissure sealant pada ${(stats.prevalence.hasCariesPct * 100).toFixed(1)}% responden dengan karies aktif sebelum keparahan meningkat.`;
-  const rec3 = `3. Pemantauan Periodik & Rujukan: Jadwalkan pemeriksaan berkala 6 bulan sekali dan fasilitasi rujukan bagi ${(stats.tindakLanjutPct.perluDirujuk * 100).toFixed(1)}% responden yang butuh faskes lanjutan.`;
-
-  const lines1 = doc.splitTextToSize(rec1, 178);
-  const lines2 = doc.splitTextToSize(rec2, 178);
-  const lines3 = doc.splitTextToSize(rec3, 178);
-
-  doc.text(lines1, 18, y + 5);
-  y += lines1.length * 4 + 4;
-  doc.text(lines2, 18, y);
-  y += lines2.length * 4 + 4;
-  doc.text(lines3, 18, y);
-  y += lines3.length * 4 + 10;
-
-  // Signature Block
-  doc.setFont('Helvetica', 'normal');
-  doc.setTextColor(...TEXT_DARK);
-
-  const sigColLeft = 22;
-  const sigColRight = 125;
-
-  doc.text('Mengetahui,', sigColLeft, y);
-  doc.text('Pemeriksa / Koordinator Survey', sigColLeft, y + 4);
-  doc.setFont('Helvetica', 'bold');
-  doc.text(formatSurveyorName(respondents[0]?.createdBy), sigColLeft, y + 22);
-  doc.setFont('Helvetica', 'normal');
-  doc.text('SIP / NIP Terapis Gigi', sigColLeft, y + 27);
-
-  doc.text('Disetujui oleh,', sigColRight, y);
-  doc.text(`Kepala ${instansi.nama}`, sigColRight, y + 4);
-  doc.setFont('Helvetica', 'bold');
-  doc.text(instansi.kepala, sigColRight, y + 22);
-  doc.setFont('Helvetica', 'normal');
-  doc.text(instansi.nip, sigColRight, y + 27);
-
-  drawPageFooter(2, 2);
-
-  // Trigger browser download
-  const cleanName = sessionName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-  doc.save(`laporan_survey_gigi_${cleanName}.pdf`);
 }
 
 // 4. Export Individual Patient Referral PDF (Surat Rujukan Pasien)

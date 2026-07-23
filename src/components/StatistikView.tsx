@@ -774,6 +774,15 @@ export default function StatistikView({ respondents, currentUser, currentSession
               </button>
               <button
                 onClick={() => {
+                  handleExportPdf();
+                }}
+                className="px-4 py-2 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md"
+              >
+                <FileText className="w-4 h-4 text-pink-400" />
+                <span>Unduh File PDF</span>
+              </button>
+              <button
+                onClick={() => {
                   window.print();
                 }}
                 className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md"
