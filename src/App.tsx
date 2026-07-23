@@ -633,23 +633,23 @@ export default function App() {
     : (activeMenuObj?.label || 'DentaSync');
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300" id="app-root">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-pink-100/40 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300" id="app-root">
       
       {/* 1. Left Collapsible Sidebar (Desktop Viewport Only) */}
       <aside 
-        className={`hidden lg:flex flex-col border-r border-rose-100/80 bg-white/95 dark:bg-slate-900 dark:border-rose-950/40 h-screen sticky top-0 transition-all duration-300 z-30 shrink-0 ${sidebarCollapsed ? 'w-20' : 'w-72'}`}
+        className={`hidden lg:flex flex-col border-r border-pink-200/80 bg-pink-50/95 dark:bg-slate-900 dark:border-slate-800 h-screen sticky top-0 transition-all duration-300 z-30 shrink-0 ${sidebarCollapsed ? 'w-20' : 'w-72'}`}
         id="desktop-sidebar"
       >
         {/* Brand Area */}
-        <div className={`p-6 border-b border-rose-100/60 dark:border-slate-800 flex items-center justify-between ${sidebarCollapsed ? 'justify-center' : ''}`}>
+        <div className={`p-6 border-b border-pink-100 dark:border-slate-800 flex items-center justify-between ${sidebarCollapsed ? 'justify-center' : ''}`}>
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md shadow-rose-500/25">
+            <div className="w-10 h-10 bg-gradient-to-br from-pink-400 to-pink-500 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md shadow-pink-400/25">
               <HeartPulse className="w-5.5 h-5.5" />
             </div>
             {!sidebarCollapsed && (
               <div className="flex flex-col">
                 <span className="text-md font-extrabold text-slate-900 dark:text-white leading-none tracking-tight">DentaSync Pro</span>
-                <span className="text-[9px] text-pink-600 dark:text-pink-400 font-bold tracking-widest mt-1 uppercase">Sistem Kesehatan Gigi</span>
+                <span className="text-[9px] text-pink-500 dark:text-pink-300 font-bold tracking-widest mt-1 uppercase">Sistem Kesehatan Gigi</span>
               </div>
             )}
           </div>
@@ -664,7 +664,7 @@ export default function App() {
               setActiveSubmenu('input_survei');
               setMobileMenuOpen(false);
             }}
-            className={`w-full mb-3.5 flex items-center justify-center gap-2 py-3 px-3.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-rose-500/25 hover:shadow-lg transition-all duration-200 cursor-pointer ${
+            className={`w-full mb-3.5 flex items-center justify-center gap-2 py-3 px-3.5 bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-extrabold text-xs rounded-xl shadow-md shadow-pink-400/25 hover:shadow-lg transition-all duration-200 cursor-pointer ${
               sidebarCollapsed ? 'px-2' : ''
             }`}
             title="Mulai Pemeriksaan Baru"
@@ -685,14 +685,14 @@ export default function App() {
                   onClick={() => handleMenuClick(menu.id)}
                   className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer ${
                     isMenuActive 
-                      ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-pink-300 border border-rose-200/80 dark:border-rose-900/40 font-bold shadow-2xs' 
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-rose-50/50 dark:hover:bg-slate-800/60 hover:text-rose-900 dark:hover:text-pink-200'
+                      ? 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300 border border-pink-200/80 dark:border-pink-900/40 font-bold shadow-2xs' 
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-pink-50/50 dark:hover:bg-slate-800/60 hover:text-pink-900 dark:hover:text-pink-200'
                   } ${sidebarCollapsed ? 'justify-center' : ''}`}
                   title={menu.label}
                 >
                   <MaterialIcon 
                     name={menu.icon} 
-                    className={`text-xl shrink-0 ${isMenuActive ? 'text-rose-600 dark:text-pink-400' : 'text-slate-400 dark:text-slate-500'}`} 
+                    className={`text-xl shrink-0 ${isMenuActive ? 'text-pink-500 dark:text-pink-300' : 'text-slate-400 dark:text-slate-500'}`} 
                   />
                   {!sidebarCollapsed && <span className="truncate">{menu.label}</span>}
                   
@@ -703,13 +703,13 @@ export default function App() {
                     />
                   )}
                   {!sidebarCollapsed && !hasSub && isMenuActive && (
-                    <div className="w-1.5 h-1.5 bg-rose-600 dark:bg-pink-400 rounded-full ml-auto" />
+                    <div className="w-1.5 h-1.5 bg-pink-500 dark:bg-pink-300 rounded-full ml-auto" />
                   )}
                 </button>
 
                 {/* Submenu Accordion Container */}
                 {hasSub && isMenuExpanded && !sidebarCollapsed && (
-                  <div className="pl-6 pr-2 py-1 space-y-1 border-l border-rose-100 dark:border-slate-800 ml-6 animate-fadeIn">
+                  <div className="pl-6 pr-2 py-1 space-y-1 border-l border-pink-100 dark:border-slate-800 ml-6 animate-fadeIn">
                     {menu.submenus.map((sub) => {
                       const isSubActive = activeMenu === menu.id && activeSubmenu === sub.id;
                       
@@ -722,13 +722,13 @@ export default function App() {
                           onClick={() => handleSubmenuClick(menu.id, sub.id)}
                           className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[11px] font-medium transition-all duration-150 cursor-pointer text-left ${
                             isSubActive
-                              ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-pink-300 font-bold'
-                              : 'text-slate-500 dark:text-slate-400 hover:bg-rose-50/40 dark:hover:bg-slate-800/50 hover:text-slate-800'
+                              ? 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300 font-bold'
+                              : 'text-slate-500 dark:text-slate-400 hover:bg-pink-50/40 dark:hover:bg-slate-800/50 hover:text-slate-800'
                           }`}
                         >
                           <MaterialIcon 
                             name={sub.icon} 
-                            className={`text-md ${isSubActive ? 'text-rose-600 dark:text-pink-400' : 'text-slate-400 dark:text-slate-500'}`} 
+                            className={`text-md ${isSubActive ? 'text-pink-500 dark:text-pink-300' : 'text-slate-400 dark:text-slate-500'}`} 
                           />
                           <span className="truncate flex-1">{sub.label}</span>
                           {isRestricted && (
@@ -745,37 +745,37 @@ export default function App() {
         </nav>
 
         {/* In-Sidebar User profile & collapse toggle */}
-        <div className="p-4 border-t border-rose-100/60 dark:border-slate-800 bg-rose-50/30 dark:bg-slate-900/40">
+        <div className="p-4 border-t border-pink-100 dark:border-slate-800 bg-pink-50/20 dark:bg-slate-900/40">
           {!sidebarCollapsed ? (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-rose-100 dark:bg-rose-950 flex items-center justify-center text-rose-600 dark:text-pink-400 font-bold text-xs shrink-0 border border-rose-200 dark:border-rose-900/30">
+                <div className="w-9 h-9 rounded-full bg-pink-100 dark:bg-pink-950 flex items-center justify-center text-pink-600 dark:text-pink-300 font-bold text-xs shrink-0 border border-pink-200 dark:border-pink-900/30">
                   <UserIcon className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{currentUser.nama}</span>
-                  <span className="text-[9px] font-bold text-pink-600 dark:text-pink-400 uppercase tracking-widest mt-0.5">{currentUser.role.replace('_', ' ')}</span>
+                  <span className="text-[9px] font-bold text-pink-500 dark:text-pink-300 uppercase tracking-widest mt-0.5">{currentUser.role.replace('_', ' ')}</span>
                 </div>
               </div>
               <button
                 onClick={handleToggleDarkMode}
-                className="w-full flex items-center gap-2.5 px-3 py-2 bg-white dark:bg-slate-800 border border-rose-200/60 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-slate-750 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-semibold cursor-pointer transition shadow-xs"
+                className="w-full flex items-center gap-2.5 px-3 py-2 bg-white dark:bg-slate-800 border border-pink-200/80 dark:border-slate-700 hover:bg-pink-50 dark:hover:bg-slate-750 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-semibold cursor-pointer transition shadow-xs"
               >
                 {darkMode ? (
                   <>
-                    <Sun className="w-4 h-4 text-amber-500" />
+                    <Sun className="w-4 h-4 text-amber-400" />
                     <span>Mode Terang</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-4 h-4 text-rose-600" />
+                    <Moon className="w-4 h-4 text-pink-500" />
                     <span>Mode Gelap</span>
                   </>
                 )}
               </button>
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 dark:bg-rose-950/20 dark:border-rose-900/30 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-400 rounded-xl text-xs font-bold transition duration-150 cursor-pointer shadow-xs"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-pink-50 hover:bg-pink-100 border border-pink-200 dark:bg-pink-950/30 dark:border-pink-900/30 dark:hover:bg-pink-900/40 text-pink-700 dark:text-pink-300 rounded-xl text-xs font-bold transition duration-150 cursor-pointer shadow-xs"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Logout Sesi</span>
@@ -785,14 +785,14 @@ export default function App() {
             <div className="flex flex-col items-center gap-3">
               <button
                 onClick={handleToggleDarkMode}
-                className="p-2.5 bg-white dark:bg-slate-800 border border-rose-200/60 dark:border-slate-700 rounded-xl cursor-pointer shadow-xs text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-slate-700"
+                className="p-2.5 bg-white dark:bg-slate-800 border border-pink-200/80 dark:border-slate-700 rounded-xl cursor-pointer shadow-xs text-slate-600 dark:text-slate-300 hover:bg-pink-50 dark:hover:bg-slate-700"
                 title={darkMode ? 'Mode Terang' : 'Mode Gelap'}
               >
-                {darkMode ? <Sun className="w-4.5 h-4.5 text-amber-500" /> : <Moon className="w-4.5 h-4.5 text-rose-600" />}
+                {darkMode ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5 text-pink-500" />}
               </button>
               <button
                 onClick={handleLogout}
-                className="p-2.5 bg-rose-50 border border-rose-200/80 rounded-xl text-rose-700 hover:bg-rose-100 dark:bg-rose-950/20 dark:border-rose-900/30 cursor-pointer shadow-xs"
+                className="p-2.5 bg-pink-50 border border-pink-200 rounded-xl text-pink-700 hover:bg-pink-100 dark:bg-pink-950/30 dark:border-pink-900/30 cursor-pointer shadow-xs"
                 title="Logout Sesi"
               >
                 <LogOut className="w-4.5 h-4.5" />
@@ -803,23 +803,23 @@ export default function App() {
           {/* Sidebar Expand/Collapse handle */}
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="absolute bottom-4 -right-3 w-6.5 h-6.5 bg-white dark:bg-slate-800 border border-rose-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-slate-700 text-rose-600 rounded-full flex items-center justify-center cursor-pointer shadow-sm z-40 transition-all duration-200"
+            className="absolute bottom-4 -right-3 w-6.5 h-6.5 bg-white dark:bg-slate-800 border border-pink-200 dark:border-slate-700 hover:bg-pink-50 dark:hover:bg-slate-700 text-pink-500 rounded-full flex items-center justify-center cursor-pointer shadow-sm z-40 transition-all duration-200"
             title={sidebarCollapsed ? 'Buka Sidebar' : 'Kecilkan Sidebar'}
           >
-            {sidebarCollapsed ? <ChevronRight className="w-3.5 h-3.5 text-rose-600" /> : <ChevronLeft className="w-3.5 h-3.5 text-rose-600" />}
+            {sidebarCollapsed ? <ChevronRight className="w-3.5 h-3.5 text-pink-500" /> : <ChevronLeft className="w-3.5 h-3.5 text-pink-500" />}
           </button>
         </div>
       </aside>
 
       {/* 2. Mobile Responsive Top Header Bar (Mobile/Tablet Only) */}
-      <header className="lg:hidden bg-white/95 dark:bg-slate-900/95 border-b border-rose-100 dark:border-slate-800 px-5 py-4 flex items-center justify-between sticky top-0 z-40 shadow-xs backdrop-blur-md" id="mobile-header">
+      <header className="lg:hidden bg-pink-50/95 dark:bg-slate-900/95 border-b border-pink-200 dark:border-slate-800 px-5 py-4 flex items-center justify-between sticky top-0 z-40 shadow-xs backdrop-blur-md" id="mobile-header">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-rose-500/20">
+          <div className="w-9 h-9 bg-gradient-to-br from-pink-400 to-pink-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-pink-400/20">
             <HeartPulse className="w-5 h-5" />
           </div>
           <div>
             <h1 className="text-md font-extrabold text-slate-900 dark:text-white leading-none tracking-tight">DentaSync Pro</h1>
-            <p className="text-[9px] text-pink-600 dark:text-pink-400 font-bold uppercase tracking-widest mt-0.5">{currentTabLabel}</p>
+            <p className="text-[9px] text-pink-500 dark:text-pink-300 font-bold uppercase tracking-widest mt-0.5">{currentTabLabel}</p>
           </div>
         </div>
 
@@ -827,15 +827,15 @@ export default function App() {
           {/* Theme switcher */}
           <button
             onClick={handleToggleDarkMode}
-            className="p-2 bg-rose-50 dark:bg-slate-800 hover:bg-rose-100 text-slate-600 dark:text-slate-300 rounded-lg cursor-pointer transition-colors"
+            className="p-2 bg-pink-50 dark:bg-slate-800 hover:bg-pink-100 text-slate-600 dark:text-slate-300 rounded-lg cursor-pointer transition-colors"
           >
-            {darkMode ? <Sun className="w-4.5 h-4.5 text-amber-500" /> : <Moon className="w-4.5 h-4.5 text-rose-600" />}
+            {darkMode ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5 text-pink-500" />}
           </button>
 
           {/* Hamburger Menu Toggle Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 bg-rose-50 dark:bg-slate-800 text-rose-600 dark:text-pink-400 rounded-lg cursor-pointer transition-colors"
+            className="p-2 bg-pink-50 dark:bg-slate-800 text-pink-600 dark:text-pink-300 rounded-lg cursor-pointer transition-colors"
             aria-label="Toggle Navigation"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -853,20 +853,20 @@ export default function App() {
               onClick={() => setMobileMenuOpen(false)}
             />
             {/* Nav Drawer Body */}
-            <div className="relative flex flex-col w-4/5 max-w-xs h-full bg-white dark:bg-slate-900 p-6 shadow-2xl border-r border-rose-100 dark:border-slate-800 animate-fadeIn">
+            <div className="relative flex flex-col w-4/5 max-w-xs h-full bg-pink-50 dark:bg-slate-900 p-6 shadow-2xl border-r border-pink-200 dark:border-slate-800 animate-fadeIn">
               <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl flex items-center justify-center text-white">
+                  <div className="w-9 h-9 bg-gradient-to-br from-pink-400 to-pink-500 rounded-xl flex items-center justify-center text-white">
                     <HeartPulse className="w-5 h-5" />
                   </div>
                   <div>
                     <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">DentaSync Pro</h2>
-                    <p className="text-[9px] font-bold text-pink-600 tracking-widest uppercase">Sistem Kesehatan Gigi</p>
+                    <p className="text-[9px] font-bold text-pink-500 tracking-widest uppercase">Sistem Kesehatan Gigi</p>
                   </div>
                 </div>
                 <button 
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1.5 hover:bg-rose-50 dark:hover:bg-slate-800 rounded-lg"
+                  className="p-1.5 hover:bg-pink-50 dark:hover:bg-slate-800 rounded-lg"
                 >
                   <X className="w-5 h-5 text-slate-400" />
                 </button>
@@ -880,7 +880,7 @@ export default function App() {
                     setActiveSubmenu('input_survei');
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full mb-3 flex items-center justify-center gap-2 py-3 px-3.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-rose-500/20 transition-all cursor-pointer"
+                  className="w-full mb-3 flex items-center justify-center gap-2 py-3 px-3.5 bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-extrabold text-xs rounded-xl shadow-md shadow-pink-400/20 transition-all cursor-pointer"
                 >
                   <Plus className="w-4.5 h-4.5 shrink-0 stroke-[3]" />
                   <span>Mulai Pemeriksaan Baru</span>
@@ -897,8 +897,8 @@ export default function App() {
                         onClick={() => handleMenuClick(menu.id)}
                         className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
                           isMenuActive 
-                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-pink-300 border border-rose-200/80 dark:border-rose-900/30' 
-                            : 'text-slate-600 dark:text-slate-400 hover:bg-rose-50/50 dark:hover:bg-slate-800/60'
+                            ? 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300 border border-pink-200/80 dark:border-pink-900/30' 
+                            : 'text-slate-600 dark:text-slate-400 hover:bg-pink-50/50 dark:hover:bg-slate-800/60'
                         }`}
                       >
                         <MaterialIcon name={menu.icon} className="text-lg shrink-0" />
@@ -909,7 +909,7 @@ export default function App() {
                       </button>
 
                       {hasSub && isMenuExpanded && (
-                        <div className="pl-6 space-y-1 border-l border-rose-100 dark:border-slate-800 ml-4">
+                        <div className="pl-6 space-y-1 border-l border-pink-100 dark:border-slate-800 ml-4">
                           {menu.submenus.map((sub) => {
                             const isSubActive = activeMenu === menu.id && activeSubmenu === sub.id;
                             const isRestricted = (sub.id === 'kelola_surveyor' || sub.id === 'role_pengguna' || sub.id === 'hak_akses' || sub.id === 'audit_log') && !hasAdminAccess;
@@ -920,8 +920,8 @@ export default function App() {
                                 onClick={() => handleSubmenuClick(menu.id, sub.id)}
                                 className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-medium text-left ${
                                   isSubActive
-                                    ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-pink-300 font-bold'
-                                    : 'text-slate-500 dark:text-slate-400 hover:bg-rose-50/40'
+                                    ? 'bg-pink-50 text-pink-700 dark:bg-pink-950/30 dark:text-pink-300 font-bold'
+                                    : 'text-slate-500 dark:text-slate-400 hover:bg-pink-50/40'
                                 }`}
                               >
                                 <MaterialIcon name={sub.icon} className="text-md shrink-0 text-slate-400" />
@@ -940,19 +940,19 @@ export default function App() {
               </nav>
 
               {/* Profile Card & Logout in Drawer */}
-              <div className="pt-6 border-t border-rose-100 dark:border-slate-800 space-y-4">
+              <div className="pt-6 border-t border-pink-100 dark:border-slate-800 space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-rose-100 dark:bg-rose-950 flex items-center justify-center text-rose-600 dark:text-pink-400 font-bold text-xs shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-pink-100 dark:bg-pink-950 flex items-center justify-center text-pink-600 dark:text-pink-300 font-bold text-xs shrink-0">
                     <UserIcon className="w-4 h-4" />
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{currentUser.nama}</span>
-                    <span className="text-[9px] font-bold text-pink-600 dark:text-pink-400 uppercase tracking-widest mt-0.5">{currentUser.role.replace('_', ' ')}</span>
+                    <span className="text-[9px] font-bold text-pink-500 dark:text-pink-300 uppercase tracking-widest mt-0.5">{currentUser.role.replace('_', ' ')}</span>
                   </div>
                 </div>
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/20 dark:border-rose-900/30 dark:text-rose-400 rounded-xl text-xs font-bold transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-pink-50 hover:bg-pink-100 text-pink-700 dark:bg-pink-950/30 dark:border-pink-900/30 dark:text-pink-300 rounded-xl text-xs font-bold transition cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Logout</span>
@@ -967,24 +967,24 @@ export default function App() {
       <main className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
         
         {/* Top bar with breadcrumbs & active session status */}
-        <div className="hidden lg:flex items-center justify-between px-8 py-4.5 bg-white/90 dark:bg-slate-900/90 border-b border-rose-100/80 dark:border-slate-800/80 shadow-xs backdrop-blur-md">
+        <div className="hidden lg:flex items-center justify-between px-8 py-4.5 bg-pink-50/90 dark:bg-slate-900/90 border-b border-pink-200/80 dark:border-slate-800/80 shadow-xs backdrop-blur-md">
           {/* Breadcrumbs */}
           <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500 font-semibold animate-fadeIn" id="breadcrumbs">
             <span>DentaSync Pro</span>
             <span className="text-slate-300 dark:text-slate-700">/</span>
             {(() => {
               const menuObj = filteredNavigationConfig.find(m => m.id === activeMenu);
-              if (!menuObj) return <span className="text-rose-600 dark:text-pink-400 font-bold uppercase tracking-wider text-[10px]">Dashboard</span>;
+              if (!menuObj) return <span className="text-pink-600 dark:text-pink-300 font-bold uppercase tracking-wider text-[10px]">Dashboard</span>;
               
               const subObj = menuObj.submenus.find(s => s.id === activeSubmenu);
               
               return (
                 <>
-                  <span className={`${!subObj ? 'text-rose-600 dark:text-pink-400 font-bold uppercase tracking-wider text-[10px]' : ''}`}>{menuObj.label}</span>
+                  <span className={`${!subObj ? 'text-pink-600 dark:text-pink-300 font-bold uppercase tracking-wider text-[10px]' : ''}`}>{menuObj.label}</span>
                   {subObj && (
                     <>
                       <span className="text-slate-300 dark:text-slate-700">/</span>
-                      <span className="text-rose-600 dark:text-pink-400 font-bold uppercase tracking-wider text-[10px]">
+                      <span className="text-pink-600 dark:text-pink-300 font-bold uppercase tracking-wider text-[10px]">
                         {subObj.label}
                       </span>
                     </>
@@ -995,10 +995,10 @@ export default function App() {
           </div>
 
           {/* Current Session Indicator */}
-          <div className="flex items-center gap-2.5 px-4 py-2 bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/30 rounded-xl max-w-[320px]">
-            <Users className="w-4 h-4 text-rose-600 dark:text-pink-400 shrink-0" />
+          <div className="flex items-center gap-2.5 px-4 py-2 bg-pink-50/80 dark:bg-pink-950/30 border border-pink-200/80 dark:border-pink-900/30 rounded-xl max-w-[320px]">
+            <Users className="w-4 h-4 text-pink-500 dark:text-pink-300 shrink-0" />
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate" title={currentSessionName}>
-              Sesi Aktif: <strong className="font-bold text-rose-900 dark:text-pink-300">{currentSessionName}</strong>
+              Sesi Aktif: <strong className="font-bold text-pink-900 dark:text-pink-200">{currentSessionName}</strong>
             </span>
           </div>
         </div>
@@ -1008,10 +1008,10 @@ export default function App() {
           
           {/* Tab contents area */}
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-28 bg-white dark:bg-slate-900 border border-rose-100 dark:border-slate-800 rounded-3xl shadow-xs" id="loader-view">
+            <div className="flex flex-col items-center justify-center py-28 bg-white dark:bg-slate-900 border border-pink-100 dark:border-slate-800 rounded-3xl shadow-xs" id="loader-view">
               <div className="relative">
-                <div className="w-12 h-12 border-4 border-rose-200 border-t-rose-600 rounded-full animate-spin"></div>
-                <HeartPulse className="w-5 h-5 text-rose-600 absolute inset-0 m-auto animate-pulse" />
+                <div className="w-12 h-12 border-4 border-pink-200 border-t-pink-500 rounded-full animate-spin"></div>
+                <HeartPulse className="w-5 h-5 text-pink-500 absolute inset-0 m-auto animate-pulse" />
               </div>
               <p className="text-slate-700 dark:text-slate-300 text-xs font-bold uppercase tracking-widest mt-5 animate-pulse">Menghubungkan ke Cloud Firestore...</p>
             </div>

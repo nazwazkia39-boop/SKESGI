@@ -9,12 +9,12 @@
 
 body {
   font-family: var(--font-sans);
-  background: #fdf2f4;
-  background-image: radial-gradient(#f43f5e18 1px, transparent 1px), radial-gradient(#f43f5e18 1px, #fdf2f4 1px);
+  background: #fce7f3;
+  background-image: radial-gradient(#f472b640 1px, transparent 1px), radial-gradient(#f472b640 1px, #fce7f3 1px);
   background-size: 24px 24px;
   background-position: 0 0, 12px 12px;
   min-height: 100vh;
-  color: #1f2937;
+  color: #4c0519;
   transition: background-color 0.3s ease;
 }
 
@@ -23,18 +23,18 @@ body {
 }
 
 .dark body {
-  background: #1c1218;
-  background-image: radial-gradient(#be185d25 1px, transparent 1px), radial-gradient(#be185d25 1px, #1c1218 1px);
+  background: #0f172a;
+  background-image: radial-gradient(#ec489920 1px, transparent 1px), radial-gradient(#ec489920 1px, #0f172a 1px);
   background-size: 24px 24px;
   background-position: 0 0, 12px 12px;
   min-height: 100vh;
-  color: #fce7f3;
+  color: #f8fafc;
 }
 
 /* Ensure native select option tags adapt seamlessly to dark mode */
 .dark option {
-  background-color: #2e1a24;
-  color: #fce7f3;
+  background-color: #1e293b;
+  color: #f8fafc;
 }
 
 /* Chrome autofill dark mode fix */
@@ -47,109 +47,158 @@ body {
 .dark select:-webkit-autofill,
 .dark select:-webkit-autofill:hover,
 .dark select:-webkit-autofill:focus {
-  -webkit-text-fill-color: #fce7f3;
-  -webkit-box-shadow: 0 0 0px 1000px #1c1218 inset;
+  -webkit-text-fill-color: #f8fafc;
+  -webkit-box-shadow: 0 0 0px 1000px #1e293b inset;
   transition: background-color 5000s ease-in-out 0s;
 }
 
 /* Recharts Tooltip Dark Mode Overrides */
 .recharts-default-tooltip {
   border-radius: 12px !important;
-  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.1) !important;
+  background-color: #fff0f5 !important;
+  border-color: #fbcfe8 !important;
+  color: #831843 !important;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.15) !important;
 }
 
 .dark .recharts-default-tooltip {
-  background-color: #2e1a24 !important;
-  border-color: #701a43 !important;
-  color: #fce7f3 !important;
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
   border-radius: 12px !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
 }
 
 .dark .recharts-tooltip-item {
-  color: #fbcfe8 !important;
+  color: #f472b6 !important;
 }
 
 .dark .recharts-tooltip-label {
-  color: #fce7f3 !important;
+  color: #f8fafc !important;
   font-weight: 700 !important;
 }
 
-/* Premium Medical Cards & Panels with soft pink aesthetics */
+/* Girly Soft Pink Pastel Cards & Panels */
 .premium-card {
-  background: #ffffff;
-  border: 1px solid rgba(251, 207, 232, 0.6);
+  background: #fdf2f7;
+  border: 1.5px solid #fbcfe8;
   border-radius: 16px;
-  box-shadow: 0 4px 12px -2px rgba(225, 29, 72, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 4px 14px -2px rgba(244, 114, 182, 0.12), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .dark .premium-card {
-  background: #271720;
-  border: 1px solid rgba(131, 24, 67, 0.5);
-  box-shadow: 0 10px 20px -3px rgba(0, 0, 0, 0.3);
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  box-shadow: 0 10px 20px -3px rgba(0, 0, 0, 0.4);
 }
 
 .premium-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px -4px rgba(219, 39, 119, 0.1), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 10px 22px -4px rgba(244, 114, 182, 0.22), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
 }
 
 .dark .premium-card:hover {
-  box-shadow: 0 12px 24px -5px rgba(0, 0, 0, 0.4);
+  border-color: #475569;
+  box-shadow: 0 12px 24px -5px rgba(0, 0, 0, 0.5);
 }
 
 /* Glass-like Panel helper for overlays or high-contrast cards */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(253, 242, 247, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(251, 207, 232, 0.7);
+  border: 1.5px solid #fbcfe8;
   border-radius: 16px;
-  box-shadow: 0 4px 12px -2px rgba(219, 39, 119, 0.06);
+  box-shadow: 0 4px 12px -2px rgba(244, 114, 182, 0.15);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .dark .glass-panel {
-  background: rgba(39, 23, 32, 0.85);
-  border: 1px solid rgba(131, 24, 67, 0.5);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.4);
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid #334155;
+  color: #f8fafc;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 
-/* Premium Clinical Forms & Inputs */
+/* Premium Forms & Inputs - Soft Girly Pink Fill */
 .clinical-input {
-  background: #ffffff;
-  border: 2px solid #fbcfe8;
+  background: #fff5f8;
+  border: 1.5px solid #fbcfe8;
   border-radius: 12px;
   padding: 10px 14px;
   font-size: 14px;
   font-weight: 500;
-  color: #1f2937;
+  color: #4c0519;
   transition: all 0.2s ease;
 }
 
 .dark .clinical-input {
-  background: #1c1218;
-  border-color: #701a43;
-  color: #fce7f3;
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
 }
 
 .clinical-input:focus {
   outline: none;
-  border-color: #e11d48;
-  box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15);
+  border-color: #ec4899;
+  box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.18);
 }
 
 .dark .clinical-input:focus {
-  border-color: #f43f5e;
-  box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.25);
+  border-color: #f472b6;
+  box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.25);
+}
+
+/* Global Light/Dark Overrides for default bg-white to ensure NO STARK WHITE appears in light mode and NO BRIGHT BOXES appear in dark mode */
+@media screen {
+  :root:not(.dark) .bg-white {
+    background-color: #fdf2f7 !important;
+  }
+  :root:not(.dark) .bg-white\/95 {
+    background-color: rgba(253, 242, 247, 0.95) !important;
+  }
+  :root:not(.dark) .bg-white\/90 {
+    background-color: rgba(253, 242, 247, 0.90) !important;
+  }
+  :root:not(.dark) .bg-white\/80 {
+    background-color: rgba(253, 242, 247, 0.80) !important;
+  }
+  :root:not(.dark) .bg-white\/50 {
+    background-color: rgba(253, 242, 247, 0.50) !important;
+  }
+  :root:not(.dark) .bg-slate-50 {
+    background-color: #fce7f3 !important;
+  }
+  
+  .dark .bg-white,
+  html.dark .bg-white {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+  }
+  .dark .bg-slate-50,
+  html.dark .bg-slate-50 {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+  }
+  .dark .bg-slate-100,
+  html.dark .bg-slate-100 {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+  }
+  .dark .bg-slate-200,
+  html.dark .bg-slate-200 {
+    background-color: #334155 !important;
+    color: #f8fafc !important;
+  }
 }
 
 /* Elegant Buttons & FABs */
 .btn-primary {
-  background: #e11d48;
+  background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 700;
   border-radius: 12px;
   padding: 10px 20px;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -157,13 +206,13 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 4px 10px -1px rgba(225, 29, 72, 0.25);
+  box-shadow: 0 4px 12px -1px rgba(236, 72, 153, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #be123c;
+  background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
   transform: translateY(-1px);
-  box-shadow: 0 8px 16px -2px rgba(225, 29, 72, 0.35);
+  box-shadow: 0 8px 18px -2px rgba(236, 72, 153, 0.4);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -171,13 +220,13 @@ body {
 }
 
 .btn-primary:disabled {
-  background: #f43f5e60;
+  background: #f472b660;
   box-shadow: none;
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background: #f43f5e;
+  background: #f472b6;
   color: #ffffff;
   font-weight: 600;
   border-radius: 12px;
@@ -187,19 +236,19 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 4px 10px -1px rgba(244, 63, 94, 0.25);
+  box-shadow: 0 4px 10px -1px rgba(244, 114, 182, 0.25);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #e11d48;
+  background: #ec4899;
   transform: translateY(-1px);
-  box-shadow: 0 8px 16px -2px rgba(244, 63, 94, 0.35);
+  box-shadow: 0 8px 16px -2px rgba(236, 72, 153, 0.35);
 }
 
 .btn-outline {
   background: transparent;
-  border: 2px solid #fbcfe8;
-  color: #831843;
+  border: 1.5px solid #fbcfe8;
+  color: #db2777;
   font-weight: 600;
   border-radius: 12px;
   padding: 10px 20px;
@@ -211,19 +260,19 @@ body {
 }
 
 .dark .btn-outline {
-  border-color: #831843;
-  color: #fbcfe8;
+  border-color: #334155;
+  color: #f472b6;
 }
 
 .btn-outline:hover:not(:disabled) {
-  background: #fff1f2;
-  border-color: #f43f5e;
-  color: #9f1239;
+  background: #fdf2f8;
+  border-color: #f472b6;
+  color: #be185d;
 }
 
 .dark .btn-outline:hover:not(:disabled) {
-  background: #271720;
-  border-color: #be185d;
+  background: #334155;
+  border-color: #f472b6;
   color: #ffffff;
 }
 
@@ -302,6 +351,19 @@ body {
 .dark .premium-table tr:hover td {
   background: #0f172a;
 }
+
+/* Fallback utility rules for custom slate shades and dark mode stability */
+.bg-slate-850 { background-color: #1e293b; }
+.dark .dark\:bg-slate-850, html.dark .dark\:bg-slate-850 { background-color: #1e293b !important; }
+.dark .dark\:bg-slate-750, html.dark .dark\:bg-slate-750 { background-color: #334155 !important; }
+.text-slate-850 { color: #1e293b; }
+.dark .dark\:text-slate-850, html.dark .dark\:text-slate-850 { color: #f8fafc !important; }
+.text-slate-450 { color: #64748b; }
+.dark .dark\:text-slate-450, html.dark .dark\:text-slate-450 { color: #94a3b8 !important; }
+.text-slate-350 { color: #94a3b8; }
+.dark .dark\:text-slate-350, html.dark .dark\:text-slate-350 { color: #cbd5e1 !important; }
+.border-slate-350 { border-color: #cbd5e1; }
+.dark .dark\:border-slate-350, html.dark .dark\:border-slate-350 { border-color: #475569 !important; }
 
 /* Print Optimization - Ensures clean print out without blank pages or navigation elements */
 @media print {

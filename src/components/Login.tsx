@@ -401,21 +401,21 @@ export default function Login({ onLoginSuccess }: LoginProps) {
   }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 transition-all duration-300 dark:bg-slate-950 font-sans" id="login-container">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-pink-100/50 dark:bg-slate-950 transition-all duration-300 font-sans" id="login-container">
       {/* Background patterns */}
-      <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:20px_20px] dark:bg-[radial-gradient(#334155_1.5px,transparent_1.5px)] opacity-50 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(#f472b640_1px,transparent_1px)] [background-size:20px_20px] dark:bg-[radial-gradient(#ec489920_1.5px,transparent_1.5px)] opacity-60 pointer-events-none" />
 
       <motion.div 
         layout
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
-        className={`w-full ${isRegisterMode ? 'max-w-2xl' : 'max-w-md'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-10 shadow-2xl relative overflow-hidden transition-all duration-300`}
+        className={`w-full ${isRegisterMode ? 'max-w-2xl' : 'max-w-md'} bg-pink-50/90 dark:bg-slate-900 border border-pink-200 dark:border-slate-800 rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden transition-all duration-300`}
         id="login-card"
       >
         {/* Subtle Decorative Glows */}
-        <div className="absolute -top-10 -left-10 w-44 h-44 bg-blue-500/10 dark:bg-blue-600/5 rounded-full blur-3xl -z-10" />
-        <div className="absolute -bottom-10 -right-10 w-44 h-44 bg-emerald-500/10 dark:bg-emerald-600/5 rounded-full blur-3xl -z-10" />
+        <div className="absolute -top-10 -left-10 w-44 h-44 bg-pink-400/20 dark:bg-pink-600/10 rounded-full blur-3xl -z-10" />
+        <div className="absolute -bottom-10 -right-10 w-44 h-44 bg-rose-400/20 dark:bg-rose-600/10 rounded-full blur-3xl -z-10" />
 
         {/* Application Logo & Brand */}
         <div className="flex flex-col items-center mb-8 text-center">

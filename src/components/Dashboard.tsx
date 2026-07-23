@@ -212,17 +212,17 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
       {/* Action Cards (Action-Oriented Dashboard Header) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4" id="dashboard-action-cards">
         {/* Card 1: Mulai Pemeriksaan Baru */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-rose-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-all hover:border-rose-300">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-pink-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-all hover:border-pink-300">
           <div className="flex items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center border border-rose-100 dark:border-rose-900/40">
+              <div className="w-9 h-9 bg-pink-50 dark:bg-pink-950/50 text-pink-500 dark:text-pink-300 rounded-xl flex items-center justify-center border border-pink-100 dark:border-pink-900/40">
                 <HeartPulse className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
                   Mulai Pemeriksaan Baru
                 </h3>
-                <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-pink-500 dark:text-pink-300 uppercase tracking-wider">
                   Odontogram, OHI-S &amp; Diagnosis
                 </span>
               </div>
@@ -233,7 +233,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
               if (onStartExamination) onStartExamination();
               else if (onNavigate) onNavigate('survei_pemeriksaan', 'input_survei');
             }}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition duration-150 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-extrabold text-xs rounded-xl shadow-xs transition duration-150 cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Mulai Pemeriksaan Baru</span>
@@ -267,7 +267,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
                 placeholder="Ketik nama pasien..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-rose-500 font-semibold"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-pink-400 font-semibold"
               />
             </div>
             <button
@@ -286,7 +286,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl flex items-center justify-center border border-rose-100 dark:border-rose-900/30">
+            <div className="w-10 h-10 bg-pink-50 dark:bg-pink-950/40 text-pink-500 dark:text-pink-300 rounded-xl flex items-center justify-center border border-pink-100 dark:border-pink-900/30">
               <FileBarChart2 className="w-5 h-5" />
             </div>
             <div>
@@ -306,7 +306,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
 
             <button
               onClick={handleExportPDF}
-              className="flex items-center gap-2 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs transition duration-150 cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold rounded-xl shadow-xs transition duration-150 cursor-pointer"
             >
               <FileText className="w-4 h-4" />
               <span>Ekspor PDF</span>
@@ -323,7 +323,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
               placeholder="Cari nama responden..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-rose-500 transition"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-pink-400 transition"
             />
           </div>
 
@@ -332,7 +332,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
             <select
               value={umurFilter}
               onChange={(e) => setUmurFilter(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-rose-500 transition font-semibold"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-pink-400 transition font-semibold"
             >
               <option value="">Semua Kelompok Umur</option>
               <option value="5-10">Anak-Anak (5-10 th)</option>
@@ -347,7 +347,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
             <select
               value={genderFilter}
               onChange={(e) => setGenderFilter(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-rose-500 transition font-semibold"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-pink-400 transition font-semibold"
             >
               <option value="">Semua Gender</option>
               <option value="Laki-laki">Laki-laki</option>
@@ -360,7 +360,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
             <select
               value={surveyorFilter}
               onChange={(e) => setSurveyorFilter(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-rose-500 transition font-semibold"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-pink-400 transition font-semibold"
             >
               <option value="">Semua Surveyor</option>
               {uniqueSurveyors.map((s, i) => (
@@ -373,14 +373,14 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
             onClick={handleResetFilters}
             className="flex items-center justify-center gap-2 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-xl transition cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-rose-600" />
+            <RefreshCw className="w-3.5 h-3.5 text-pink-500" />
             <span>Reset Filter</span>
           </button>
 
           {/* Date Range Control Bar */}
           <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-xs">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-rose-500" /> Rentang Tanggal Pemeriksaan:
+              <Calendar className="w-3.5 h-3.5 text-pink-500" /> Rentang Tanggal Pemeriksaan:
             </span>
             <input 
               type="date"
@@ -404,7 +404,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
             <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Responden Aktif</span>
-            <span className="p-2.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl border border-rose-100 dark:border-rose-900/30"><Users className="w-4.5 h-4.5" /></span>
+            <span className="p-2.5 bg-pink-50 dark:bg-pink-950/40 text-pink-500 dark:text-pink-300 rounded-xl border border-pink-100 dark:border-pink-900/30"><Users className="w-4.5 h-4.5" /></span>
           </div>
           <div className="flex items-baseline gap-2 pt-1">
             <span className="text-3xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight">{stats.totalRespondents}</span>
@@ -426,21 +426,21 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
             <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Rata-Rata DMF-T</span>
-            <span className="p-2.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl border border-rose-100 dark:border-rose-900/30"><Award className="w-4.5 h-4.5" /></span>
+            <span className="p-2.5 bg-pink-50 dark:bg-pink-950/40 text-pink-500 dark:text-pink-300 rounded-xl border border-pink-100 dark:border-pink-900/30"><Award className="w-4.5 h-4.5" /></span>
           </div>
           <div className="flex flex-col gap-1 pt-1">
-            <span className="text-3xl font-extrabold text-rose-600 dark:text-rose-400 font-mono tracking-tight">{stats.indexAvg.dmft.toFixed(2)}</span>
-            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-bold font-mono tracking-wide">D:{stats.indexAvg.D.toFixed(1)} | M:{stats.indexAvg.M.toFixed(1)} | F:{stats.indexAvg.F.toFixed(1)}</span>
+            <span className="text-3xl font-extrabold text-pink-600 dark:text-pink-300 font-mono tracking-tight">{stats.indexAvg.dmft.toFixed(2)}</span>
+            <span className="text-[10px] text-pink-600 dark:text-pink-300 font-bold font-mono tracking-wide">D:{stats.indexAvg.D.toFixed(1)} | M:{stats.indexAvg.M.toFixed(1)} | F:{stats.indexAvg.F.toFixed(1)}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
             <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Tingkat Rujukan</span>
-            <span className="p-2.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-xl border border-rose-100 dark:border-rose-900/30"><AlertTriangle className="w-4.5 h-4.5" /></span>
+            <span className="p-2.5 bg-pink-50 dark:bg-pink-950/40 text-pink-500 dark:text-pink-300 rounded-xl border border-pink-100 dark:border-pink-900/30"><AlertTriangle className="w-4.5 h-4.5" /></span>
           </div>
           <div className="flex items-baseline gap-2 pt-1">
-            <span className="text-3xl font-extrabold text-rose-600 dark:text-rose-400 font-mono tracking-tight">{((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%</span>
+            <span className="text-3xl font-extrabold text-pink-600 dark:text-pink-300 font-mono tracking-tight">{((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%</span>
             <span className="text-xs font-bold text-slate-400">Pasien</span>
           </div>
         </div>
