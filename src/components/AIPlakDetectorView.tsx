@@ -426,12 +426,12 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
     <div className="space-y-8 animate-fadeIn" id="ai-plaque-detector-view">
       
       {/* View Header Banner */}
-      <div className="bg-gradient-to-br from-slate-900 via-rose-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-md border border-rose-900/30 relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-md border border-teal-900/30 relative overflow-hidden">
+        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
         
         <div className="relative z-10 space-y-3 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold border border-rose-500/30">
-            <Sparkles className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold border border-teal-500/30">
+            <Sparkles className="w-3.5 h-3.5 text-teal-400 animate-pulse" />
             <span>AI Vision &amp; Deep Learning Oral Health Classifier</span>
           </div>
           <h2 className="text-xl sm:text-3xl font-black font-display tracking-tight text-white">
@@ -452,15 +452,15 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
             
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
-                <Camera className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                <Camera className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Sumber Citra Foto Gigi</span>
               </h3>
             </div>
 
             {/* Petunjuk Ringkas Cara Penggunaan */}
-            <div className="p-4 rounded-2xl bg-rose-50/50 dark:bg-slate-800/80 border border-rose-100 dark:border-slate-700/80 space-y-2 text-xs">
+            <div className="p-4 rounded-2xl bg-teal-50/50 dark:bg-slate-800/80 border border-teal-100 dark:border-slate-700/80 space-y-2 text-xs">
               <span className="font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                <Info className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                <Info className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Petunjuk Penggunaan Kamera &amp; Unggah Citra:</span>
               </span>
               <ol className="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300 font-medium leading-relaxed text-[11px]">
@@ -480,7 +480,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 }}
                 className={`py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
                   inputMode === 'upload'
-                    ? 'bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-xs'
+                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
@@ -494,7 +494,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 }}
                 className={`py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
                   inputMode === 'camera'
-                    ? 'bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-xs'
+                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
@@ -508,7 +508,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 }}
                 className={`py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
                   inputMode === 'sample'
-                    ? 'bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-xs'
+                    ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-teal-400 shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                 }`}
               >
@@ -522,7 +522,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-rose-200 dark:border-slate-700 hover:border-rose-400 dark:hover:border-rose-500 rounded-3xl p-8 text-center cursor-pointer bg-rose-50/30 dark:bg-slate-800/30 transition group space-y-3"
+                className="border-2 border-dashed border-teal-200 dark:border-slate-700 hover:border-teal-400 dark:hover:border-teal-500 rounded-3xl p-8 text-center cursor-pointer bg-teal-50/30 dark:bg-slate-800/30 transition group space-y-3"
               >
                 <input 
                   type="file" 
@@ -531,7 +531,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                   onChange={handleFileUpload} 
                   className="hidden" 
                 />
-                <div className="w-14 h-14 bg-rose-100 dark:bg-slate-800 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center mx-auto group-hover:scale-110 transition shadow-xs">
+                <div className="w-14 h-14 bg-teal-100 dark:bg-slate-800 text-teal-600 dark:text-teal-400 rounded-2xl flex items-center justify-center mx-auto group-hover:scale-110 transition shadow-xs">
                   <Upload className="w-7 h-7" />
                 </div>
                 <div>
@@ -549,16 +549,16 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
             {inputMode === 'camera' && (
               <div className="space-y-4">
                 {cameraError ? (
-                  <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-800 dark:text-rose-200 text-xs space-y-2">
+                  <div className="p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900/50 text-teal-800 dark:text-teal-200 text-xs space-y-2">
                     <div className="flex items-center gap-2 font-bold">
-                      <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                      <AlertTriangle className="w-4 h-4 text-teal-600 shrink-0" />
                       <span>Akses Kamera Gagal</span>
                     </div>
                     <p className="leading-relaxed">{cameraError}</p>
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="px-3 py-1.5 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 transition"
+                      className="px-3 py-1.5 bg-teal-600 text-white rounded-xl text-xs font-bold hover:bg-teal-700 transition"
                     >
                       Coba Lagi
                     </button>
@@ -572,7 +572,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                       className="w-full h-full object-cover" 
                     />
                     {/* Viewfinder Guideline Overlay */}
-                    <div className="absolute inset-0 pointer-events-none flex items-center justify-center border-4 border-rose-500/30 rounded-3xl m-4">
+                    <div className="absolute inset-0 pointer-events-none flex items-center justify-center border-4 border-teal-500/30 rounded-3xl m-4">
                       <div className="w-32 h-20 border-2 border-dashed border-white/60 rounded-full flex items-center justify-center">
                         <span className="text-[10px] text-white/80 font-bold bg-black/60 px-2 py-0.5 rounded-full">Posisikan Gigi Di Sini</span>
                       </div>
@@ -582,7 +582,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                     <button
                       type="button"
                       onClick={capturePhotoFromCamera}
-                      className="absolute bottom-4 bg-rose-600 hover:bg-rose-700 text-white px-5 py-2.5 rounded-2xl font-extrabold text-xs shadow-lg transition flex items-center gap-2 cursor-pointer active:scale-95"
+                      className="absolute bottom-4 bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-2xl font-extrabold text-xs shadow-lg transition flex items-center gap-2 cursor-pointer active:scale-95"
                     >
                       <Camera className="w-4 h-4" /> Ambil Foto &amp; Analisis
                     </button>
@@ -668,7 +668,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
             
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
-                <Layers className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Hasil Segmentasi AI Canvas</span>
               </h3>
 
@@ -680,7 +680,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                     onClick={() => setDisplayMode('overlay')}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                       displayMode === 'overlay'
-                        ? 'bg-rose-600 text-white shadow-xs'
+                        ? 'bg-teal-600 text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                     }`}
                   >
@@ -691,7 +691,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                     onClick={() => setDisplayMode('heatmap')}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                       displayMode === 'heatmap'
-                        ? 'bg-rose-600 text-white shadow-xs'
+                        ? 'bg-teal-600 text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                     }`}
                   >
@@ -702,7 +702,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                     onClick={() => setDisplayMode('original')}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
                       displayMode === 'original'
-                        ? 'bg-rose-600 text-white shadow-xs'
+                        ? 'bg-teal-600 text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                     }`}
                   >
@@ -719,21 +719,21 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
               {isAnalyzing && (
                 <div className="text-center p-8 space-y-4 max-w-xs">
                   <div className="relative w-16 h-16 mx-auto">
-                    <div className="w-16 h-16 border-4 border-rose-500/20 border-t-rose-500 rounded-full animate-spin"></div>
-                    <Sparkles className="w-6 h-6 text-rose-400 absolute inset-0 m-auto animate-pulse" />
+                    <div className="w-16 h-16 border-4 border-teal-500/20 border-t-teal-500 rounded-full animate-spin"></div>
+                    <Sparkles className="w-6 h-6 text-teal-400 absolute inset-0 m-auto animate-pulse" />
                   </div>
                   <div>
                     <p className="text-xs font-black text-white uppercase tracking-wider animate-pulse">
                       Menganalisis akumulasi plak gigi...
                     </p>
-                    <p className="text-[11px] text-rose-300/80 mt-1 font-medium">
+                    <p className="text-[11px] text-teal-300/80 mt-1 font-medium">
                       {analysisStepText}
                     </p>
                   </div>
                   {/* Progress Bar */}
                   <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
                     <div 
-                      className="bg-rose-500 h-1.5 rounded-full transition-all duration-300"
+                      className="bg-teal-500 h-1.5 rounded-full transition-all duration-300"
                       style={{ width: `${analysisProgress}%` }}
                     ></div>
                   </div>
@@ -774,7 +774,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                       step="0.05"
                       value={overlayOpacity} 
                       onChange={(e) => setOverlayOpacity(parseFloat(e.target.value))}
-                      className="w-28 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-rose-600"
+                      className="w-28 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-teal-600"
                     />
                     <span className="font-extrabold text-slate-800 dark:text-slate-100 min-w-[36px]">
                       {Math.round(overlayOpacity * 100)}%
@@ -787,7 +787,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                       type="checkbox" 
                       checked={showAnnotations} 
                       onChange={(e) => setShowAnnotations(e.target.checked)}
-                      className="w-4 h-4 text-rose-600 rounded-md border-slate-300 focus:ring-rose-500 cursor-pointer"
+                      className="w-4 h-4 text-teal-600 rounded-md border-slate-300 focus:ring-teal-500 cursor-pointer"
                     />
                     <span className="text-[11px] font-bold">Tampilkan Pin Label Region</span>
                   </label>
@@ -817,7 +817,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
                   <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider font-display flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                    <Activity className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span>Hasil &amp; Skor Indeks Plak Gigi</span>
                   </h3>
                   <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -829,7 +829,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowPatientModal(true)}
-                  className="px-4 py-2 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white rounded-2xl font-extrabold text-xs shadow-xs transition flex items-center gap-2 cursor-pointer shrink-0"
+                  className="px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-2xl font-extrabold text-xs shadow-xs transition flex items-center gap-2 cursor-pointer shrink-0"
                 >
                   <UserCheck className="w-4 h-4" />
                   <span>Lampirkan ke Hasil Examination Pasien</span>
@@ -894,13 +894,13 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
               {/* Actionable Clinical Recommendations */}
               <div className="space-y-3 pt-2">
                 <h4 className="text-xs font-extrabold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                  <Info className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                  <Info className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <span>Rekomendasi Tindakan Klinis Otomatis:</span>
                 </h4>
                 <ul className="space-y-2">
                   {analysisResult.recommendations.map((rec, idx) => (
-                    <li key={idx} className="p-3 rounded-2xl bg-rose-50/50 dark:bg-slate-800/60 border border-rose-100 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                    <li key={idx} className="p-3 rounded-2xl bg-teal-50/50 dark:bg-slate-800/60 border border-teal-100 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
                       <span>{rec}</span>
                     </li>
                   ))}
@@ -921,7 +921,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
             
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
               <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider font-display flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-rose-600" />
+                <UserCheck className="w-5 h-5 text-teal-600" />
                 <span>Pilih Pasien Terdaftar</span>
               </h3>
               <button 
@@ -944,7 +944,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 placeholder="Cari nama pasien atau alamat..." 
                 value={searchPatientQuery}
                 onChange={(e) => setSearchPatientQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
             </div>
 
@@ -961,7 +961,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                     onClick={() => setSelectedPatientId(p.id || '')}
                     className={`p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between ${
                       selectedPatientId === p.id 
-                        ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100' 
+                        ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-500 text-teal-950 dark:text-teal-100' 
                         : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100'
                     }`}
                   >
@@ -975,7 +975,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                     </div>
 
                     {selectedPatientId === p.id && (
-                      <Check className="w-4 h-4 text-rose-600 font-black" />
+                      <Check className="w-4 h-4 text-teal-600 font-black" />
                     )}
                   </div>
                 ))
@@ -995,7 +995,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 type="button"
                 disabled={!selectedPatientId || isSubmittingAttachment}
                 onClick={handleAttachToSelectedPatient}
-                className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-2xl font-extrabold text-xs shadow-xs transition cursor-pointer flex items-center gap-2"
+                className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-2xl font-extrabold text-xs shadow-xs transition cursor-pointer flex items-center gap-2"
               >
                 {isSubmittingAttachment ? 'Menyimpan...' : 'Simpan ke Rekam Medis'}
               </button>

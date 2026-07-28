@@ -821,7 +821,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
     }
     if (savingStatus === 'saved_local') {
       return (
-        <span className="flex items-center gap-1.5 px-3 py-1 bg-rose-50 dark:bg-rose-950/20 text-rose-700 dark:text-pink-400 border border-rose-100 dark:border-rose-900/50 text-[10px] font-black uppercase rounded-full">
+        <span className="flex items-center gap-1.5 px-3 py-1 bg-teal-50 dark:bg-teal-950/20 text-teal-700 dark:text-teal-400 border border-teal-100 dark:border-teal-900/50 text-[10px] font-black uppercase rounded-full">
           <Check className="w-3 h-3" />
           <span>Tersimpan</span>
         </span>
@@ -849,8 +849,8 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
       {/* 1. Header with Glassmorphism and Realtime Indicators */}
       <div className="glass-panel rounded-2xl p-4.5 border border-white/20 dark:border-slate-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
         <div>
-          <h2 className="text-sm font-black text-rose-950 dark:text-pink-300 uppercase tracking-widest flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-rose-600 dark:text-pink-400 animate-pulse" />
+          <h2 className="text-sm font-black text-teal-950 dark:text-teal-300 uppercase tracking-widest flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400 animate-pulse" />
             Pemeriksaan Kesehatan Gigi &amp; Mulut
           </h2>
           <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Formulir pemeriksaan rekam kesehatan gigi pasien</p>
@@ -866,7 +866,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
         {/* Progress labels */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Penyelesaian Rekam Medis</span>
-          <span className="text-xs font-black text-rose-700 dark:text-pink-400 font-mono bg-rose-50 dark:bg-rose-950/40 px-2.5 py-0.5 rounded-full border border-rose-100/30">
+          <span className="text-xs font-black text-teal-700 dark:text-teal-400 font-mono bg-teal-50 dark:bg-teal-950/40 px-2.5 py-0.5 rounded-full border border-teal-100/30">
             {progressPercent}% Selesai
           </span>
         </div>
@@ -874,7 +874,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
         {/* Real progress track bar */}
         <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
           <div 
-            className="h-full bg-rose-600 dark:bg-rose-500 rounded-full transition-all duration-500 ease-out shadow-xs" 
+            className="h-full bg-teal-600 dark:bg-teal-500 rounded-full transition-all duration-500 ease-out shadow-xs" 
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -904,7 +904,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                 }}
                 className={`text-center py-2 px-1 rounded-xl transition duration-150 cursor-pointer ${
                   isActive 
-                    ? 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-pink-300 font-black border border-rose-200/55' 
+                    ? 'bg-teal-50 text-teal-800 dark:bg-teal-950/40 dark:text-teal-300 font-black border border-teal-200/55' 
                     : isCompleted 
                       ? 'text-emerald-700 dark:text-emerald-400 font-bold hover:bg-slate-50 dark:hover:bg-slate-800/40' 
                       : 'text-slate-400 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800/40'
@@ -936,7 +936,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
         {wizardStep === 2 && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-xs max-w-3xl mx-auto space-y-6">
             <div className="flex items-center gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
-              <Smile className="w-5 h-5 text-rose-600 dark:text-pink-400" />
+              <Smile className="w-5 h-5 text-teal-600 dark:text-teal-400" />
               <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider font-display">Identitas &amp; Demografis Responden</h3>
             </div>
 
@@ -948,7 +948,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                   required
                   value={nama}
                   onChange={(e) => setNama(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-teal-500"
                   placeholder="Ketik nama responden..."
                 />
               </div>
@@ -963,7 +963,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                     required
                     value={umur || ''}
                     onChange={(e) => handleAgeChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold font-mono focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
 
@@ -972,7 +972,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                   <select
                     value={jenisKelamin}
                     onChange={(e) => setJenisKelamin(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
                   >
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
@@ -985,7 +985,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                 <select
                   value={pendidikan}
                   onChange={(e) => setPendidikan(e.target.value as any)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
                 >
                   <option value="Tidak Sekolah">Tidak / Belum Sekolah</option>
                   <option value="SD">SD / Sederajat</option>
@@ -1003,7 +1003,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                 <select
                   value={pekerjaan}
                   onChange={(e) => setPekerjaan(e.target.value as any)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-805 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
                 >
                   <option value="TIDAK BEKERJA">Tidak Bekerja / Balita</option>
                   <option value="PELAJAR/MAHASISWA">Pelajar / Mahasiswa</option>
@@ -1022,7 +1022,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
               <button
                 type="button"
                 onClick={() => setWizardStep(3)}
-                className="flex items-center gap-1.5 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black rounded-xl shadow-xs transition duration-150 cursor-pointer"
+                className="flex items-center gap-1.5 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-black rounded-xl shadow-xs transition duration-150 cursor-pointer"
               >
                 <span>Lanjutkan ke Odontogram</span>
                 <ChevronRight className="w-4 h-4" />
@@ -1056,15 +1056,15 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                 <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl flex justify-between">
                     <span>Gigi Berlubang (d)</span>
-                    <span className="font-mono text-rose-950 dark:text-pink-300">{gigiSulung.karies}</span>
+                    <span className="font-mono text-teal-950 dark:text-teal-300">{gigiSulung.karies}</span>
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl flex justify-between">
                     <span>Dicabut Karies (e)</span>
-                    <span className="font-mono text-rose-950 dark:text-pink-300">{gigiSulung.dicabutKaries}</span>
+                    <span className="font-mono text-teal-950 dark:text-teal-300">{gigiSulung.dicabutKaries}</span>
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl flex justify-between col-span-2">
                     <span>Tumpatan Tanpa Karies (f)</span>
-                    <span className="font-mono text-rose-950 dark:text-pink-300">{gigiSulung.tumpatanTanpaKaries}</span>
+                    <span className="font-mono text-teal-950 dark:text-teal-300">{gigiSulung.tumpatanTanpaKaries}</span>
                   </div>
                 </div>
               </div>
@@ -1072,11 +1072,11 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
               {/* Permanent teeth */}
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
                 <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <h4 className="text-xs font-black text-rose-800 dark:text-pink-400 uppercase tracking-wider flex items-center gap-1.5 font-display">
+                  <h4 className="text-xs font-black text-teal-800 dark:text-teal-400 uppercase tracking-wider flex items-center gap-1.5 font-display">
                     <ShieldAlert className="w-4.5 h-4.5" />
                     Indeks Keparahan Gigi Tetap
                   </h4>
-                  <span className="bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-pink-400 text-xs font-black font-mono px-3 py-1 rounded-xl border border-rose-100/50">
+                  <span className="bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 text-xs font-black font-mono px-3 py-1 rounded-xl border border-teal-100/50">
                     DMF-T: {dmft}
                   </span>
                 </div>
@@ -1084,15 +1084,15 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                 <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-600 dark:text-slate-400">
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl flex justify-between">
                     <span>Gigi Berlubang (D)</span>
-                    <span className="font-mono text-rose-950 dark:text-pink-300">{gigiTetap.karies}</span>
+                    <span className="font-mono text-teal-950 dark:text-teal-300">{gigiTetap.karies}</span>
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl flex justify-between">
                     <span>Dicabut Karies (M)</span>
-                    <span className="font-mono text-rose-950 dark:text-pink-300">{gigiTetap.dicabutKaries}</span>
+                    <span className="font-mono text-teal-950 dark:text-teal-300">{gigiTetap.dicabutKaries}</span>
                   </div>
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl flex justify-between col-span-2">
                     <span>Tumpatan Tanpa Karies (F)</span>
-                    <span className="font-mono text-rose-950 dark:text-pink-300">{gigiTetap.tumpatanTanpaKaries}</span>
+                    <span className="font-mono text-teal-950 dark:text-teal-300">{gigiTetap.tumpatanTanpaKaries}</span>
                   </div>
                 </div>
               </div>
@@ -1111,7 +1111,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
               <button
                 type="button"
                 onClick={() => setWizardStep(4)}
-                className="flex items-center gap-1.5 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black rounded-xl shadow-xs transition duration-150 cursor-pointer"
+                className="flex items-center gap-1.5 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-black rounded-xl shadow-xs transition duration-150 cursor-pointer"
               >
                 <span>Lanjutkan ke OHI-S</span>
                 <ChevronRight className="w-4 h-4" />
@@ -1125,7 +1125,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
         {wizardStep === 4 && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-xs max-w-4xl mx-auto space-y-6">
             <div className="flex items-center gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
-              <Activity className="w-5 h-5 text-rose-600 dark:text-pink-400" />
+              <Activity className="w-5 h-5 text-teal-600 dark:text-teal-400" />
               <div>
                 <h3 className="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider font-display">Pemeriksaan Kebersihan Gigi &amp; Mulut (OHI-S)</h3>
                 <p className="text-xs text-slate-400 font-semibold mt-0.5">Masukkan skor Debris (DI-S) &amp; Calculus (CI-S) pada 6 gigi indeks standar WHO</p>
@@ -1136,7 +1136,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
             <div className="p-4 bg-slate-50 dark:bg-slate-850/80 rounded-2xl border border-slate-200/60 dark:border-slate-800 text-xs space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <span className="font-extrabold text-rose-900 dark:text-pink-400 uppercase text-[10px] tracking-wider block">Pedoman Skor Debris (DI-S)</span>
+                  <span className="font-extrabold text-teal-900 dark:text-teal-400 uppercase text-[10px] tracking-wider block">Pedoman Skor Debris (DI-S)</span>
                   <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
                     <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded font-bold text-[9px]">0</span> Tidak ada debris / pewarnaan.</div>
                     <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 rounded font-bold text-[9px]">1</span> Debris menutupi max 1/3 permukaan gigi.</div>
@@ -1145,7 +1145,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <span className="font-extrabold text-rose-900 dark:text-pink-400 uppercase text-[10px] tracking-wider block">Pedoman Skor Calculus (CI-S)</span>
+                  <span className="font-extrabold text-teal-900 dark:text-teal-400 uppercase text-[10px] tracking-wider block">Pedoman Skor Calculus (CI-S)</span>
                   <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
                     <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 rounded font-bold text-[9px]">0</span> Tidak ada karang gigi.</div>
                     <div className="flex items-center gap-1.5"><span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 rounded font-bold text-[9px]">1</span> Karang supragingival max 1/3 permukaan.</div>
@@ -1179,7 +1179,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                               onClick={() => setOhisDebris(prev => ({ ...prev, [tooth.key]: scoreVal }))}
                               className={`px-2.5 py-1 text-[10px] font-black rounded-lg transition cursor-pointer select-none ${
                                 ohisDebris[tooth.key] === scoreVal 
-                                  ? 'bg-rose-600 text-white shadow-xs' 
+                                  ? 'bg-teal-600 text-white shadow-xs' 
                                   : 'text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700'
                               }`}
                             >
@@ -1197,7 +1197,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                               onClick={() => setOhisCalculus(prev => ({ ...prev, [tooth.key]: scoreVal }))}
                               className={`px-2.5 py-1 text-[10px] font-black rounded-lg transition cursor-pointer select-none ${
                                 ohisCalculus[tooth.key] === scoreVal 
-                                  ? 'bg-rose-600 text-white shadow-xs' 
+                                  ? 'bg-teal-600 text-white shadow-xs' 
                                   : 'text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700'
                               }`}
                             >
@@ -1213,7 +1213,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
             </div>
 
             {/* OHI-S Calculated Results Display Banner */}
-            <div className="bg-rose-50/40 dark:bg-slate-850/40 border border-rose-100/50 dark:border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+            <div className="bg-teal-50/40 dark:bg-slate-850/40 border border-teal-100/50 dark:border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
               <div>
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Debris Index (DI-S)</span>
                 <span className="text-xl font-black text-slate-800 dark:text-white font-mono">{ohisCalculations.dis.toFixed(2)}</span>
@@ -1224,7 +1224,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
               </div>
               <div>
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Total Nilai OHI-S</span>
-                <span className="text-2xl font-black text-rose-600 dark:text-pink-400 font-mono">{ohisCalculations.ohisScore.toFixed(2)}</span>
+                <span className="text-2xl font-black text-teal-600 dark:text-teal-400 font-mono">{ohisCalculations.ohisScore.toFixed(2)}</span>
               </div>
               <div className="text-right sm:text-left">
                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">Kategori Kebersihan</span>
@@ -1252,7 +1252,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
               <button
                 type="button"
                 onClick={() => setWizardStep(5)}
-                className="flex items-center gap-1.5 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black rounded-xl shadow-xs transition duration-150 cursor-pointer"
+                className="flex items-center gap-1.5 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-black rounded-xl shadow-xs transition duration-150 cursor-pointer"
               >
                 <span>Lanjutkan ke Tahap Klinis</span>
                 <ChevronRight className="w-4 h-4" />
@@ -1272,7 +1272,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
               {/* Diagnosis, Tindakan, Edukasi */}
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
                 <h3 className="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
-                  <HeartPulse className="w-4.5 h-4.5 text-rose-500" />
+                  <HeartPulse className="w-4.5 h-4.5 text-teal-500" />
                   Pemeriksaan Klinis
                 </h3>
 
@@ -1284,7 +1284,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                       value={diagnosis}
                       onChange={(e) => setDiagnosis(e.target.value)}
                       placeholder="Contoh: Karies dentin meluas, gingivitis marginal..."
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-rose-500"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
 
@@ -1295,7 +1295,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                       value={tindakan}
                       onChange={(e) => setTindakan(e.target.value)}
                       placeholder="Contoh: Penumpatan resin komposit gigi 36, scaling..."
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-rose-500"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 font-bold focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                 </div>
@@ -1313,7 +1313,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                       type="checkbox"
                       checked={gusiBerdarah}
                       onChange={e => setGusiBerdarah(e.target.checked)}
-                      className="w-4 h-4 rounded text-rose-600 border-slate-300 cursor-pointer focus:ring-rose-500"
+                      className="w-4 h-4 rounded text-teal-600 border-slate-300 cursor-pointer focus:ring-teal-500"
                     />
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Gusi Berdarah (BOP)</span>
                   </label>
@@ -1323,7 +1323,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                       type="checkbox"
                       checked={lesiMukosaOral}
                       onChange={e => setLesiMukosaOral(e.target.checked)}
-                      className="w-4 h-4 rounded text-rose-600 border-slate-300 cursor-pointer focus:ring-rose-500"
+                      className="w-4 h-4 rounded text-teal-600 border-slate-300 cursor-pointer focus:ring-teal-500"
                     />
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Lesi Mukosa Oral</span>
                   </label>
@@ -1337,7 +1337,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                           setPerluDirujuk(e.target.checked);
                           if (!e.target.checked) setDirujukKe('tidak_dirujuk');
                         }}
-                        className="w-4 h-4 rounded text-rose-600 border-slate-300 cursor-pointer focus:ring-rose-500"
+                        className="w-4 h-4 rounded text-teal-600 border-slate-300 cursor-pointer focus:ring-teal-500"
                       />
                       <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Memerlukan Rujukan Klinis</span>
                     </label>
@@ -1382,12 +1382,12 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
 
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl space-y-1 border border-slate-100 dark:border-slate-800">
                     <span className="text-[9px] text-slate-400 font-black uppercase tracking-wider block">DMF-T / def-t</span>
-                    <span>Gigi Tetap: <strong className="text-rose-600 dark:text-pink-400 font-black">{dmft}</strong> | Gigi Sulung: <strong className="text-emerald-600 font-black">{deft}</strong></span>
+                    <span>Gigi Tetap: <strong className="text-teal-600 dark:text-teal-400 font-black">{dmft}</strong> | Gigi Sulung: <strong className="text-emerald-600 font-black">{deft}</strong></span>
                   </div>
 
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl space-y-1 border border-slate-100 dark:border-slate-800">
                     <span className="text-[9px] text-slate-400 font-black uppercase tracking-wider block">Nilai OHI-S</span>
-                    <span>{ohisCalculations.ohisScore.toFixed(2)} - Kategori <strong className="text-rose-600 dark:text-pink-400 font-black">{ohisCalculations.kategori}</strong></span>
+                    <span>{ohisCalculations.ohisScore.toFixed(2)} - Kategori <strong className="text-teal-600 dark:text-teal-400 font-black">{ohisCalculations.kategori}</strong></span>
                   </div>
 
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl space-y-1 border border-slate-100 dark:border-slate-800">
@@ -1401,9 +1401,9 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
               </div>
 
               {/* Controls bar */}
-              <div className="p-5 bg-rose-50/40 dark:bg-slate-900 border border-rose-100/30 dark:border-slate-800 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="p-5 bg-teal-50/40 dark:bg-slate-900 border border-teal-100/30 dark:border-slate-800 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="text-left space-y-1 self-start sm:self-auto">
-                  <h4 className="text-xs font-black text-rose-950 dark:text-pink-400 uppercase tracking-wider">Simpan Rekam Medis</h4>
+                  <h4 className="text-xs font-black text-teal-950 dark:text-teal-400 uppercase tracking-wider">Simpan Rekam Medis</h4>
                   <p className="text-[10px] text-slate-400 font-semibold">Pastikan data rekam klinis telah dievaluasi dengan benar.</p>
                 </div>
 
@@ -1430,7 +1430,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                     type="button"
                     onClick={handleSubmit}
                     disabled={saving}
-                    className="flex-2 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:bg-rose-400 text-white text-xs font-black rounded-xl shadow-md shadow-rose-600/15 cursor-pointer uppercase tracking-wider transition hover:scale-103"
+                    className="flex-2 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:bg-teal-400 text-white text-xs font-black rounded-xl shadow-md shadow-teal-600/15 cursor-pointer uppercase tracking-wider transition hover:scale-103"
                   >
                     <Save className="w-4 h-4" />
                     <span>{saving ? 'Menyimpan...' : 'Simpan Survei'}</span>
@@ -1455,12 +1455,12 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
       <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2 no-print">
         {/* Active Transcript / Feedback Popover */}
         {voiceActive && (
-          <div className="bg-slate-900/90 text-white text-xs font-bold px-3.5 py-2 rounded-2xl shadow-xl backdrop-blur-md border border-rose-500/30 max-w-xs animate-fadeIn flex items-center gap-2">
+          <div className="bg-slate-900/90 text-white text-xs font-bold px-3.5 py-2 rounded-2xl shadow-xl backdrop-blur-md border border-teal-500/30 max-w-xs animate-fadeIn flex items-center gap-2">
             <span className="flex h-2 w-2 relative shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
             </span>
-            <span className="truncate text-[11px] text-rose-200">
+            <span className="truncate text-[11px] text-teal-200">
               {transcript ? `"${transcript}"` : voiceLog[0] || 'Mendengarkan perintah suara...'}
             </span>
           </div>
@@ -1480,8 +1480,8 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
           }}
           className={`p-3.5 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center cursor-pointer border ${
             voiceActive 
-              ? 'bg-rose-600 text-white border-rose-400 ring-4 ring-rose-500/30 scale-105 animate-pulse' 
-              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-rose-500 hover:text-rose-600'
+              ? 'bg-teal-600 text-white border-teal-400 ring-4 ring-teal-500/30 scale-105 animate-pulse' 
+              : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-500 hover:text-teal-600'
           }`}
           title={voiceActive ? 'Matikan Asisten Suara' : 'Aktifkan Asisten Suara Hands-free'}
         >

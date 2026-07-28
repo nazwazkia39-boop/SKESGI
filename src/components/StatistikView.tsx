@@ -410,19 +410,19 @@ export default function StatistikView({ respondents, currentUser, currentSession
       {/* KPI Indicator Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-indicator-cards">
         {/* Card 1: Total Responden */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-teal-100/80 dark:border-slate-800 rounded-2xl flex items-center justify-between shadow-xs">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Responden</p>
             <h3 className="text-2xl font-black text-slate-900 dark:text-white font-display mt-1">{stats.total} Pasien</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">Sesuai filter terpilih</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Sesuai filter terpilih</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-rose-100/80 dark:bg-rose-950/40 text-rose-600 dark:text-pink-400 flex items-center justify-center font-bold border border-rose-200/60">
+          <div className="w-12 h-12 rounded-2xl bg-teal-100/80 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold border border-teal-200/60 dark:border-teal-900/40">
             <Users className="w-6 h-6" />
           </div>
         </div>
 
         {/* Card 2: Rata-Rata OHI-S */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-teal-100/80 dark:border-slate-800 rounded-2xl flex items-center justify-between shadow-xs">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rata-Rata OHI-S</p>
             <div className="flex items-baseline gap-2 mt-1">
@@ -435,9 +435,9 @@ export default function StatistikView({ respondents, currentUser, currentSession
                 {stats.ohis.mean <= 1.2 ? 'Baik' : stats.ohis.mean <= 3.0 ? 'Sedang' : 'Buruk'}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-0.5">Rentang: {stats.ohis.min.toFixed(1)} - {stats.ohis.max.toFixed(1)}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Rentang: {stats.ohis.min.toFixed(1)} - {stats.ohis.max.toFixed(1)}</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-pink-100/80 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400 flex items-center justify-center font-bold border border-pink-200/60">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-100/80 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold border border-emerald-200/60 dark:border-emerald-900/40">
             <Activity className="w-6 h-6" />
           </div>
         </div>
@@ -462,42 +462,42 @@ export default function StatistikView({ respondents, currentUser, currentSession
                 }
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5">def-t (Gigi Sulung): {stats.indices.meanDeft.toFixed(2)}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">def-t (Gigi Sulung): {stats.indices.meanDeft.toFixed(2)}</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold border border-rose-100 dark:border-rose-900/30">
+          <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold border border-teal-100 dark:border-teal-900/30">
             <Stethoscope className="w-6 h-6" />
           </div>
         </div>
 
         {/* Card 4: Pasien Dirujuk */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl flex items-center justify-between">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-teal-100/80 dark:border-slate-800 rounded-2xl flex items-center justify-between shadow-xs">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pasien Dirujuk</p>
-            <h3 className="text-2xl font-black text-rose-600 dark:text-pink-400 font-display mt-1">{stats.referral.totalReferred} Pasien</h3>
-            <p className="text-[11px] text-rose-600 dark:text-pink-400 font-semibold mt-0.5">{stats.referral.referredPct.toFixed(1)}% Dari Total</p>
+            <h3 className="text-2xl font-black text-teal-600 dark:text-teal-400 font-display mt-1">{stats.referral.totalReferred} Pasien</h3>
+            <p className="text-[11px] text-teal-600 dark:text-teal-400 font-semibold mt-0.5">{stats.referral.referredPct.toFixed(1)}% Dari Total</p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-rose-100/80 dark:bg-rose-950/40 text-rose-600 dark:text-pink-400 flex items-center justify-center font-bold border border-rose-200/60">
+          <div className="w-12 h-12 rounded-2xl bg-teal-100/80 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold border border-teal-200/60 dark:border-teal-900/40">
             <ShieldAlert className="w-6 h-6" />
           </div>
         </div>
       </div>
 
       {/* Concise Bullet Points Summary Box */}
-      <div className="premium-card p-5 border border-rose-200/80 dark:border-rose-900/40 bg-rose-50/50 dark:bg-rose-950/20 rounded-2xl">
+      <div className="p-5 border border-teal-200/80 dark:border-teal-900/40 bg-teal-50/50 dark:bg-teal-950/20 rounded-2xl">
         <div className="flex items-center gap-2 mb-3">
-          <FileText className="w-4.5 h-4.5 text-rose-600 dark:text-pink-400" />
-          <h3 className="text-xs font-bold text-rose-950 dark:text-pink-200 uppercase tracking-wider font-display">
+          <FileText className="w-4.5 h-4.5 text-teal-600 dark:text-teal-400" />
+          <h3 className="text-xs font-bold text-teal-950 dark:text-teal-200 uppercase tracking-wider font-display">
             Catatan Ringkasan Laporan Kesehatan
           </h3>
         </div>
 
         {stats.total === 0 ? (
-          <p className="text-xs text-slate-500">Belum ada data responden untuk ditampilkan.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Belum ada data responden untuk ditampilkan.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700 dark:text-slate-300">
             {bulletPointsSummary.map((pt, idx) => (
-              <div key={idx} className="flex items-start gap-2.5 p-3 bg-white/80 dark:bg-slate-900/80 rounded-xl border border-rose-100/80 dark:border-slate-800">
-                <CheckCircle2 className="w-4 h-4 text-rose-600 dark:text-pink-400 shrink-0 mt-0.5" />
+              <div key={idx} className="flex items-start gap-2.5 p-3 bg-white/80 dark:bg-slate-900/80 rounded-xl border border-teal-100/80 dark:border-slate-800">
+                <CheckCircle2 className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-extrabold text-slate-900 dark:text-white block mb-0.5">{pt.title}</span>
                   <span className="text-slate-600 dark:text-slate-300 leading-relaxed text-[11px] font-medium">{pt.desc}</span>
@@ -512,7 +512,7 @@ export default function StatistikView({ respondents, currentUser, currentSession
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         
         {/* Chart 1: OHI-S Donut Chart */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs">
           <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider font-display mb-3">
             Distribusi Kategori OHI-S (Kebersihan Mulut)
           </h3>
@@ -551,7 +551,7 @@ export default function StatistikView({ respondents, currentUser, currentSession
         </div>
 
         {/* Chart 2: Kelompok Umur Bar Chart */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs">
           <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider font-display mb-3">
             Distribusi Populasi Berdasarkan Kelompok Umur
           </h3>
@@ -562,14 +562,14 @@ export default function StatistikView({ respondents, currentUser, currentSession
                 <XAxis dataKey="name" stroke="#888888" fontSize={10} />
                 <YAxis allowDecimals={false} stroke="#888888" fontSize={10} />
                 <Tooltip />
-                <Bar dataKey="Jumlah" fill="#e11d48" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Jumlah" fill="#0d9488" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Chart 3: Top Diagnoses */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs">
           <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider font-display mb-3">
             Diagnosis Kesehatan Gigi Terbanyak
           </h3>
@@ -580,14 +580,14 @@ export default function StatistikView({ respondents, currentUser, currentSession
                 <XAxis type="number" allowDecimals={false} stroke="#888888" fontSize={10} />
                 <YAxis dataKey="name" type="category" width={120} stroke="#888888" fontSize={10} />
                 <Tooltip />
-                <Bar dataKey="Jumlah" fill="#ec4899" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="Jumlah" fill="#14b8a6" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Chart 4: Top Treatments */}
-        <div className="premium-card p-5 border border-rose-100 dark:border-slate-800 rounded-2xl">
+        <div className="bg-white dark:bg-slate-900 p-5 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs">
           <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider font-display mb-3">
             Tindakan &amp; Perawatan Diberikan
           </h3>
@@ -598,7 +598,7 @@ export default function StatistikView({ respondents, currentUser, currentSession
                 <XAxis type="number" allowDecimals={false} stroke="#888888" fontSize={10} />
                 <YAxis dataKey="name" type="category" width={120} stroke="#888888" fontSize={10} />
                 <Tooltip />
-                <Bar dataKey="Jumlah" fill="#f43f5e" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="Jumlah" fill="#059669" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -639,10 +639,10 @@ export default function StatistikView({ respondents, currentUser, currentSession
                   <td className="py-2.5 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400 font-mono">{stats.indices.meanF.toFixed(2)}</td>
                   <td className="py-2.5 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400 font-mono">{stats.indices.meanf.toFixed(2)}</td>
                 </tr>
-                <tr className="bg-rose-50/60 dark:bg-rose-950/30 font-bold">
-                  <td className="py-2.5 px-3 text-rose-900 dark:text-rose-200">Indeks Kumulatif Rata-Rata</td>
-                  <td className="py-2.5 px-3 text-right text-rose-700 dark:text-rose-300 font-mono text-sm">{stats.indices.meanDmft.toFixed(2)}</td>
-                  <td className="py-2.5 px-3 text-right text-rose-700 dark:text-rose-300 font-mono text-sm">{stats.indices.meanDeft.toFixed(2)}</td>
+                <tr className="bg-teal-50/60 dark:bg-teal-950/30 font-bold">
+                  <td className="py-2.5 px-3 text-teal-900 dark:text-teal-200">Indeks Kumulatif Rata-Rata</td>
+                  <td className="py-2.5 px-3 text-right text-teal-700 dark:text-teal-300 font-mono text-sm">{stats.indices.meanDmft.toFixed(2)}</td>
+                  <td className="py-2.5 px-3 text-right text-teal-700 dark:text-teal-300 font-mono text-sm">{stats.indices.meanDeft.toFixed(2)}</td>
                 </tr>
               </tbody>
             </table>
@@ -667,7 +667,7 @@ export default function StatistikView({ respondents, currentUser, currentSession
                 {Object.entries(stats.examiners).map(([ex, count]) => (
                   <tr key={ex} className="even:bg-slate-50/50 dark:even:bg-slate-800/30">
                     <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">{formatSurveyorName(ex)}</td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-rose-600 dark:text-rose-400">{count}</td>
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-teal-600 dark:text-teal-400">{count}</td>
                     <td className="py-2.5 px-3 text-right font-mono text-slate-500">{(((count as number) / stats.total) * 100).toFixed(1)}%</td>
                   </tr>
                 ))}
@@ -681,43 +681,43 @@ export default function StatistikView({ respondents, currentUser, currentSession
       {/* Print Preview Modal */}
       {showPrintPreview && (
         <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto print-modal-overlay">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-rose-100 dark:border-slate-800 p-6 sm:p-8 space-y-5 print-modal-box">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-teal-100 dark:border-slate-800 p-6 sm:p-8 space-y-5 print-modal-box">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 no-print">
               <div className="flex items-center gap-2.5">
-                <Printer className="w-5 h-5 text-rose-600 dark:text-pink-400" />
+                <Printer className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                 <h2 className="text-base font-bold text-slate-900 dark:text-white font-display">
                   Pratinjau Cetak Laporan Analisis DentaSync
                 </h2>
               </div>
               <button
                 onClick={() => setShowPrintPreview(false)}
-                className="p-1.5 rounded-full hover:bg-rose-50 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Document Content Sample */}
-            <div className="border border-rose-200 dark:border-slate-700 rounded-2xl p-6 bg-slate-50/50 dark:bg-slate-800/30 space-y-5 text-xs text-slate-800 dark:text-slate-200 font-sans" id="printable-report">
+            <div className="border border-teal-200 dark:border-slate-700 rounded-2xl p-6 bg-slate-50/50 dark:bg-slate-800/30 space-y-5 text-xs text-slate-800 dark:text-slate-200 font-sans" id="printable-report">
               
               {/* Document Banner with Institution Kop Surat */}
               {(() => {
                 const instansi = getInstansiConfig();
                 return (
-                  <div className="bg-slate-900 text-white p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-rose-500/30">
+                  <div className="bg-slate-900 text-white p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-teal-500/30">
                     <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 bg-rose-600 rounded-xl flex items-center justify-center font-black text-white text-base shadow-md shrink-0">
+                      <div className="w-12 h-12 bg-teal-600 rounded-xl flex items-center justify-center font-black text-white text-base shadow-md shrink-0">
                         DS
                       </div>
                       <div>
-                        <span className="text-[10px] font-black tracking-widest uppercase text-pink-400 block">{instansi.nama}</span>
+                        <span className="text-[10px] font-black tracking-widest uppercase text-teal-400 block">{instansi.nama}</span>
                         <h3 className="text-sm font-black font-display uppercase tracking-wider text-white">LAPORAN ANALISIS EVALUASI KESEHATAN GIGI</h3>
                         <p className="text-[10px] text-slate-300 mt-0.5">{instansi.alamat} • Telp: {instansi.telepon}</p>
                       </div>
                     </div>
-                    <div className="sm:text-right text-[10px] text-rose-200 font-medium shrink-0 border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0 w-full sm:w-auto">
+                    <div className="sm:text-right text-[10px] text-teal-200 font-medium shrink-0 border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0 w-full sm:w-auto">
                       <p>Sesi: <strong className="text-white">{currentSessionName}</strong></p>
                       <p>Tanggal Cetak: {new Date().toLocaleDateString('id-ID')}</p>
                       <p>Penanggung Jawab: {instansi.kepala}</p>
@@ -728,11 +728,11 @@ export default function StatistikView({ respondents, currentUser, currentSession
 
               {/* Bullet Points */}
               <div>
-                <h4 className="font-extrabold text-xs uppercase tracking-wider text-rose-700 dark:text-pink-400 mb-2">I. Ringkasan Eksekutif</h4>
-                <div className="space-y-2 bg-white dark:bg-slate-900 p-4 rounded-xl border border-rose-100 dark:border-slate-700">
+                <h4 className="font-extrabold text-xs uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">I. Ringkasan Eksekutif</h4>
+                <div className="space-y-2 bg-white dark:bg-slate-900 p-4 rounded-xl border border-teal-100 dark:border-slate-700">
                   {bulletPointsSummary.map((pt, idx) => (
                     <div key={idx} className="flex items-start gap-2">
-                      <span className="font-bold text-rose-600">•</span>
+                      <span className="font-bold text-teal-600">•</span>
                       <p><strong className="text-slate-900 dark:text-white">{pt.title}:</strong> {pt.desc}</p>
                     </div>
                   ))}
@@ -741,7 +741,7 @@ export default function StatistikView({ respondents, currentUser, currentSession
 
               {/* Metrics Grid */}
               <div>
-                <h4 className="font-extrabold text-xs uppercase tracking-wider text-rose-700 dark:text-pink-400 mb-2">II. Metrik Kunci</h4>
+                <h4 className="font-extrabold text-xs uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">II. Metrik Kunci</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                   <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
                     <p className="text-[10px] text-slate-500 font-bold uppercase">Total Responden</p>
@@ -749,15 +749,15 @@ export default function StatistikView({ respondents, currentUser, currentSession
                   </div>
                   <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
                     <p className="text-[10px] text-slate-500 font-bold uppercase">Rata-Rata OHI-S</p>
-                    <p className="text-base font-black text-rose-600 dark:text-pink-400 mt-0.5">{stats.ohis.mean.toFixed(2)}</p>
+                    <p className="text-base font-black text-teal-600 dark:text-teal-400 mt-0.5">{stats.ohis.mean.toFixed(2)}</p>
                   </div>
                   <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
                     <p className="text-[10px] text-slate-500 font-bold uppercase">DMF-T (Tetap)</p>
-                    <p className="text-base font-black text-purple-600 dark:text-purple-400 mt-0.5">{stats.indices.meanDmft.toFixed(2)}</p>
+                    <p className="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{stats.indices.meanDmft.toFixed(2)}</p>
                   </div>
                   <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
                     <p className="text-[10px] text-slate-500 font-bold uppercase">Pasien Rujukan</p>
-                    <p className="text-base font-black text-rose-600 dark:text-pink-400 mt-0.5">{stats.referral.totalReferred}</p>
+                    <p className="text-base font-black text-teal-600 dark:text-teal-400 mt-0.5">{stats.referral.totalReferred}</p>
                   </div>
                 </div>
               </div>
@@ -778,14 +778,14 @@ export default function StatistikView({ respondents, currentUser, currentSession
                 }}
                 className="px-4 py-2 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md"
               >
-                <FileText className="w-4 h-4 text-pink-400" />
+                <FileText className="w-4 h-4 text-teal-400" />
                 <span>Unduh File PDF</span>
               </button>
               <button
                 onClick={() => {
                   window.print();
                 }}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md"
+                className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md"
               >
                 <Printer className="w-4 h-4" />
                 <span>Cetak Sekarang (Print)</span>

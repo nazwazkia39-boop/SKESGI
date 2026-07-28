@@ -56,6 +56,7 @@ import RespondentHistory from './components/RespondentHistory';
 import StatistikView from './components/StatistikView';
 import BivariateAnalysisView from './components/BivariateAnalysisView';
 import AIPlakDetectorView from './components/AIPlakDetectorView';
+import NormalityTestView from './components/NormalityTestView';
 
 // Extra Views for Restructured Menus
 import {
@@ -111,7 +112,13 @@ const navigationConfig = [
     id: 'laporan_analitik',
     label: 'Laporan & Ekspor',
     icon: 'query_stats',
-    submenus: []
+    submenus: [
+      { id: 'analisis_deskriptif', label: 'Analisis Deskriptif', icon: 'analytics' },
+      { id: 'analisis_bivariat', label: 'Analisis Bivariat', icon: 'compare_arrows' },
+      { id: 'uji_normalitas', label: 'Uji Normalitas Data', icon: 'area_chart' },
+      { id: 'laporan', label: 'Laporan Detail', icon: 'assessment' },
+      { id: 'ekspor_data', label: 'Ekspor Data', icon: 'file_download' }
+    ]
   },
   {
     id: 'pengaturan_layanan',
@@ -1189,6 +1196,16 @@ export default function App() {
                       <GitCompare className="w-4 h-4" /> Analisis Bivariat
                     </button>
                     <button
+                      onClick={() => setActiveSubmenu('uji_normalitas')}
+                      className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
+                        activeSubmenu === 'uji_normalitas'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
+                      }`}
+                    >
+                      <Activity className="w-4 h-4" /> Uji Normalitas
+                    </button>
+                    <button
                       onClick={() => setActiveSubmenu('laporan')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'laporan'
@@ -1220,6 +1237,13 @@ export default function App() {
                   )}
                   {activeSubmenu === 'analisis_bivariat' && (
                     <BivariateAnalysisView
+                      respondents={respondents}
+                      currentUser={currentUser}
+                      currentSessionName={currentSessionName}
+                    />
+                  )}
+                  {activeSubmenu === 'uji_normalitas' && (
+                    <NormalityTestView
                       respondents={respondents}
                       currentUser={currentUser}
                       currentSessionName={currentSessionName}

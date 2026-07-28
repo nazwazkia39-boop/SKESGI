@@ -188,12 +188,12 @@ export default function BivariateAnalysisView({
 
   // Color Palette for Y Categories
   const categoryColors = [
-    '#e11d48', // rose-600
+    '#0d9488', // teal-600
+    '#10b981', // emerald-500
     '#0284c7', // sky-600
-    '#059669', // emerald-600
     '#d97706', // amber-600
     '#7c3aed', // violet-600
-    '#db2777'  // pink-600
+    '#0f766e'  // teal-700
   ];
 
   // 1. Filtered Data
@@ -476,11 +476,11 @@ export default function BivariateAnalysisView({
     <div className="space-y-8 animate-fadeIn" id="bivariate-analysis-view">
       
       {/* View Header Banner */}
-      <div className="bg-gradient-to-br from-slate-900 via-rose-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-md border border-rose-900/30 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+      <div className="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-md border border-teal-900/30 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-rose-500/20 border border-rose-500/30 rounded-full text-rose-300 text-[11px] font-bold tracking-wider uppercase">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-teal-500/20 border border-teal-500/30 rounded-full text-teal-300 text-[11px] font-bold tracking-wider uppercase">
               <GitCompare className="w-3.5 h-3.5" />
               <span>Modul Mixed-Methods: Analisis Kuantitatif &amp; Kualitatif</span>
             </div>
@@ -517,26 +517,26 @@ export default function BivariateAnalysisView({
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
           <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
-            <Filter className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+            <Filter className="w-4 h-4 text-teal-600 dark:text-teal-400" />
             <span>Konfigurasi Variabel &amp; Saringan Data</span>
           </h3>
           <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-            Teranalisis: <strong className="text-rose-600 dark:text-rose-400 font-extrabold">{bivariateResult.grandTotal}</strong> Pasien
+            Teranalisis: <strong className="text-teal-600 dark:text-teal-400 font-extrabold">{bivariateResult.grandTotal}</strong> Pasien
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           
           {/* Variable X Selector - Highlighted */}
-          <div className="space-y-2 p-3.5 bg-rose-50/60 dark:bg-rose-950/20 border-2 border-rose-300 dark:border-rose-800/80 rounded-2xl transition shadow-xs">
-            <label className="text-[11px] font-black uppercase tracking-wider text-rose-800 dark:text-rose-300 flex items-center justify-between">
+          <div className="space-y-2 p-3.5 bg-teal-50/60 dark:bg-teal-950/20 border-2 border-teal-300 dark:border-teal-800/80 rounded-2xl transition shadow-xs">
+            <label className="text-[11px] font-black uppercase tracking-wider text-teal-800 dark:text-teal-300 flex items-center justify-between">
               <span>Variabel Independen (X)</span>
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
             </label>
             <select
               value={varX}
               onChange={(e) => setVarX(e.target.value as VarXType)}
-              className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-rose-200 dark:border-slate-700 rounded-xl text-xs font-extrabold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500 transition cursor-pointer"
+              className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-teal-200 dark:border-slate-700 rounded-xl text-xs font-extrabold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 transition cursor-pointer"
             >
               <option value="kelompokUmur">Kelompok Umur Pasien</option>
               <option value="gender">Jenis Kelamin / Gender</option>
@@ -545,15 +545,15 @@ export default function BivariateAnalysisView({
           </div>
 
           {/* Variable Y Selector - Highlighted */}
-          <div className="space-y-2 p-3.5 bg-rose-50/60 dark:bg-rose-950/20 border-2 border-rose-300 dark:border-rose-800/80 rounded-2xl transition shadow-xs">
-            <label className="text-[11px] font-black uppercase tracking-wider text-rose-800 dark:text-rose-300 flex items-center justify-between">
+          <div className="space-y-2 p-3.5 bg-teal-50/60 dark:bg-teal-950/20 border-2 border-teal-300 dark:border-teal-800/80 rounded-2xl transition shadow-xs">
+            <label className="text-[11px] font-black uppercase tracking-wider text-teal-800 dark:text-teal-300 flex items-center justify-between">
               <span>Variabel Dependen / Hasil (Y)</span>
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
             </label>
             <select
               value={varY}
               onChange={(e) => setVarY(e.target.value as VarYType)}
-              className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-rose-200 dark:border-slate-700 rounded-xl text-xs font-extrabold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500 transition cursor-pointer"
+              className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-teal-200 dark:border-slate-700 rounded-xl text-xs font-extrabold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500 transition cursor-pointer"
             >
               <option value="statusRujukan">Status Rujukan (Rujuk vs Mandiri)</option>
               <option value="kategoriDmft">Kategori Keparahan DMF-T</option>
@@ -569,7 +569,7 @@ export default function BivariateAnalysisView({
             <select
               value={genderFilter}
               onChange={(e) => setGenderFilter(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-rose-500 transition cursor-pointer"
+              className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-teal-500 transition cursor-pointer"
             >
               <option value="all">Semua Jenis Kelamin</option>
               <option value="Laki-laki">Laki-laki</option>
@@ -585,7 +585,7 @@ export default function BivariateAnalysisView({
             <select
               value={ageFilter}
               onChange={(e) => setAgeFilter(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-rose-500 transition cursor-pointer"
+              className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-teal-500 transition cursor-pointer"
             >
               <option value="all">Semua Kelompok Umur</option>
               <option value="5-10">5 - 10 Tahun</option>
@@ -601,18 +601,18 @@ export default function BivariateAnalysisView({
       {/* Prominent Sub-Header: "Membandingkan: [Variabel X] VS [Variabel Y]" */}
       <div className="bg-slate-900 text-white rounded-2xl p-4 sm:px-6 shadow-xs border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-black shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center font-black shrink-0">
             <GitCompare className="w-4 h-4" />
           </div>
           <div>
             <span className="text-[10px] uppercase font-black tracking-widest text-slate-400 block">Fokus Komparasi Bivariat</span>
             <h3 className="text-xs sm:text-sm font-black text-white">
-              Membandingkan: <span className="text-rose-400 font-black">{varXLabels[varX]}</span> <span className="text-slate-400 font-semibold px-1">VS</span> <span className="text-rose-400 font-black">{varYLabels[varY]}</span>
+              Membandingkan: <span className="text-teal-400 font-black">{varXLabels[varX]}</span> <span className="text-slate-400 font-semibold px-1">VS</span> <span className="text-teal-400 font-black">{varYLabels[varY]}</span>
             </h3>
           </div>
         </div>
         <span className="text-xs font-bold text-slate-300 bg-slate-800 px-3 py-1 rounded-full border border-slate-700 shrink-0">
-          Total Teranalisis: <strong className="text-rose-400 font-extrabold">{bivariateResult.grandTotal}</strong> Responden
+          Total Teranalisis: <strong className="text-teal-400 font-extrabold">{bivariateResult.grandTotal}</strong> Responden
         </span>
       </div>
 
@@ -698,7 +698,7 @@ export default function BivariateAnalysisView({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
-                  <FileSpreadsheet className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                  <FileSpreadsheet className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <span>Tabel Kontingensi Tabulasi Silang (Cross-Tabulation)</span>
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -706,9 +706,9 @@ export default function BivariateAnalysisView({
                 </p>
               </div>
 
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 rounded-xl text-[11px] font-extrabold text-rose-700 dark:text-rose-300">
-                <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                <span>Highlight Soft Pink Badge = Persentase Tertinggi Baris</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-900/60 rounded-xl text-[11px] font-extrabold text-teal-700 dark:text-teal-300">
+                <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+                <span>Highlight Soft Teal Badge = Persentase Tertinggi Baris</span>
               </div>
             </div>
 
@@ -725,7 +725,7 @@ export default function BivariateAnalysisView({
                         <span className="text-[9px] font-semibold text-slate-400 lowercase block mt-0.5">Frekuensi (n) &amp; (%)</span>
                       </th>
                     ))}
-                    <th className="p-4 text-center bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 font-extrabold min-w-[140px]">
+                    <th className="p-4 text-center bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200 font-extrabold min-w-[140px]">
                       Total Baris
                     </th>
                   </tr>
@@ -736,7 +736,7 @@ export default function BivariateAnalysisView({
                     const maxRowValue = Math.max(...bivariateResult.yCategories.map(y => bivariateResult.matrix[x][y] || 0));
 
                     return (
-                      <tr key={x} className="hover:bg-rose-50/30 dark:hover:bg-slate-800/60 transition">
+                      <tr key={x} className="hover:bg-teal-50/30 dark:hover:bg-slate-800/60 transition">
                         <td className="p-4 font-extrabold text-slate-800 dark:text-slate-100 border-r border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-850">
                           {x}
                         </td>
@@ -750,17 +750,17 @@ export default function BivariateAnalysisView({
                               key={y} 
                               className={`p-4 text-center border-r border-slate-200/70 dark:border-slate-800 transition-colors ${
                                 isHighestCell 
-                                  ? 'bg-rose-50/90 dark:bg-rose-950/50' 
+                                  ? 'bg-teal-50/90 dark:bg-teal-950/50' 
                                   : ''
                               }`}
                             >
-                              <span className={`block text-base ${isHighestCell ? 'font-black text-rose-700 dark:text-rose-300' : 'font-bold text-slate-800 dark:text-slate-100'}`}>
+                              <span className={`block text-base ${isHighestCell ? 'font-black text-teal-700 dark:text-teal-300' : 'font-bold text-slate-800 dark:text-slate-100'}`}>
                                 {count}
                               </span>
                               <span 
                                 className={`inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold transition ${
                                   isHighestCell 
-                                    ? 'bg-rose-600 text-white shadow-xs ring-2 ring-rose-300 dark:ring-rose-800' 
+                                    ? 'bg-teal-600 text-white shadow-xs ring-2 ring-teal-300 dark:ring-teal-800' 
                                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                                 }`}
                               >
@@ -770,9 +770,9 @@ export default function BivariateAnalysisView({
                             </td>
                           );
                         })}
-                        <td className="p-4 text-center bg-rose-50/40 dark:bg-rose-950/20 font-extrabold text-slate-800 dark:text-slate-100">
+                        <td className="p-4 text-center bg-teal-50/40 dark:bg-teal-950/20 font-extrabold text-slate-800 dark:text-slate-100">
                           <span className="block text-base font-black">{rowTotal}</span>
-                          <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100/70 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-100/70 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300">
                             {((rowTotal / bivariateResult.grandTotal) * 100).toFixed(1)}%
                           </span>
                         </td>
@@ -797,9 +797,9 @@ export default function BivariateAnalysisView({
                         </td>
                       );
                     })}
-                    <td className="p-4 text-center bg-rose-100 dark:bg-rose-900/50 text-rose-900 dark:text-rose-100 font-black">
+                    <td className="p-4 text-center bg-teal-100 dark:bg-teal-900/50 text-teal-900 dark:text-teal-100 font-black">
                       <span className="block text-base font-black">{bivariateResult.grandTotal}</span>
-                      <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-600 text-white">
+                      <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-teal-600 text-white">
                         100%
                       </span>
                     </td>
@@ -814,7 +814,7 @@ export default function BivariateAnalysisView({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
-                  <BarChart2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                  <BarChart2 className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <span>Visualisasi Grafik Distribusi Perbandingan</span>
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -828,7 +828,7 @@ export default function BivariateAnalysisView({
                   onClick={() => setChartMode('grouped')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                     chartMode === 'grouped'
-                      ? 'bg-rose-600 text-white shadow-xs'
+                      ? 'bg-teal-600 text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -839,7 +839,7 @@ export default function BivariateAnalysisView({
                   onClick={() => setChartMode('stacked')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                     chartMode === 'stacked'
-                      ? 'bg-rose-600 text-white shadow-xs'
+                      ? 'bg-teal-600 text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -850,7 +850,7 @@ export default function BivariateAnalysisView({
                   onClick={() => setChartMode('percent')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                     chartMode === 'percent'
-                      ? 'bg-rose-600 text-white shadow-xs'
+                      ? 'bg-teal-600 text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -924,7 +924,7 @@ export default function BivariateAnalysisView({
           {/* URUTAN 4: CARD DESKRIPSI ANALISIS KUANTITATIF & KUALITATIF (SIMPULAN / SINTESIS AKHIR) */}
           <div className="space-y-8 border-t-2 border-dashed border-slate-200 dark:border-slate-800 pt-8">
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-slate-900 dark:bg-rose-950 text-white dark:text-rose-200 font-extrabold text-[11px] uppercase tracking-wider rounded-full">
+              <span className="px-3 py-1 bg-slate-900 dark:bg-teal-950 text-white dark:text-teal-200 font-extrabold text-[11px] uppercase tracking-wider rounded-full">
                 Simpulan &amp; Sintesis Akhir
               </span>
               <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 font-display">
@@ -937,7 +937,7 @@ export default function BivariateAnalysisView({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
                   <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                    <TrendingUp className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span>Deskripsi Analisis Kuantitatif Bivariat</span>
                   </h3>
                   <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -947,7 +947,7 @@ export default function BivariateAnalysisView({
               </div>
 
               {/* Quantitative Narrative Paragraph */}
-              <div className="p-5 rounded-2xl bg-rose-50/30 dark:bg-slate-800/40 border border-rose-100/80 dark:border-slate-700/80 text-xs leading-relaxed text-slate-700 dark:text-slate-300 space-y-3 font-medium">
+              <div className="p-5 rounded-2xl bg-teal-50/30 dark:bg-slate-800/40 border border-teal-100/80 dark:border-slate-700/80 text-xs leading-relaxed text-slate-700 dark:text-slate-300 space-y-3 font-medium">
                 <p>
                   <strong>1. Distribusi Frekuensi &amp; Proporsi Dominan:</strong> Dari total sampel sebesar <strong>N = {bivariateResult.grandTotal}</strong> responden, proporsi tertinggi ditemukan pada kelompok <strong>{bivariateResult.highestGroupX}</strong> dengan kategori <strong>{bivariateResult.highestGroupY}</strong> yaitu sebesar <strong>{bivariateResult.highestPercentage}%</strong> dari total responden pada kelompok tersebut.
                 </p>
@@ -969,7 +969,7 @@ export default function BivariateAnalysisView({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
                   <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
-                    <MessageSquareQuote className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                    <MessageSquareQuote className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span>Deskripsi Analisis Kualitatif &amp; Kuesioner Persepsi Subjektif Responden</span>
                   </h3>
                   <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -981,7 +981,7 @@ export default function BivariateAnalysisView({
                 <button
                   type="button"
                   onClick={() => setShowQuestionnaireModal(true)}
-                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl font-extrabold text-xs shadow-xs transition flex items-center gap-2 cursor-pointer shrink-0"
+                  className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-2xl font-extrabold text-xs shadow-xs transition flex items-center gap-2 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   <span>+ Input Pendapat Kuesioner Baru</span>
@@ -1011,7 +1011,7 @@ export default function BivariateAnalysisView({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-extrabold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                    <ClipboardList className="w-4 h-4 text-rose-600" />
+                    <ClipboardList className="w-4 h-4 text-teal-600" />
                     <span>Kutipan Pendapat Subjektif &amp; Hasil Anamnesis Responden ({customSubjectiveFeedback.length} Responden):</span>
                   </h4>
                   <span className="text-[10px] font-bold text-slate-400 italic">
@@ -1028,7 +1028,7 @@ export default function BivariateAnalysisView({
                           <span className="font-extrabold text-slate-800 dark:text-slate-100 text-xs">
                             {fb.respondentName}
                           </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-bold">
+                          <span className="px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[10px] font-bold">
                             Grup: {fb.varXCategory}
                           </span>
                         </div>
@@ -1072,7 +1072,7 @@ export default function BivariateAnalysisView({
           >
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider font-display flex items-center gap-2">
-                <MessageSquareQuote className="w-5 h-5 text-rose-600" />
+                <MessageSquareQuote className="w-5 h-5 text-teal-600" />
                 <span>Input Pendapat Kuesioner Responden</span>
               </h3>
               <button 
@@ -1166,7 +1166,7 @@ export default function BivariateAnalysisView({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs rounded-xl shadow-xs"
+                className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs rounded-xl shadow-xs"
               >
                 Simpan Pendapat Kualitatif
               </button>

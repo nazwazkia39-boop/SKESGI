@@ -212,17 +212,17 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
       {/* Action Cards (Action-Oriented Dashboard Header) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4" id="dashboard-action-cards">
         {/* Card 1: Mulai Pemeriksaan Baru */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-pink-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-all hover:border-pink-300">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-teal-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-all hover:border-teal-300">
           <div className="flex items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 bg-pink-50 dark:bg-pink-950/50 text-pink-500 dark:text-pink-300 rounded-xl flex items-center justify-center border border-pink-100 dark:border-pink-900/40">
+              <div className="w-9 h-9 bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-300 rounded-xl flex items-center justify-center border border-teal-100 dark:border-teal-900/40">
                 <HeartPulse className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
                   Mulai Pemeriksaan Baru
                 </h3>
-                <span className="text-[10px] font-bold text-pink-500 dark:text-pink-300 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
                   Odontogram, OHI-S &amp; Diagnosis
                 </span>
               </div>
@@ -233,7 +233,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
               if (onStartExamination) onStartExamination();
               else if (onNavigate) onNavigate('survei_pemeriksaan', 'input_survei');
             }}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-extrabold text-xs rounded-xl shadow-xs transition duration-150 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-xs transition duration-150 cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Mulai Pemeriksaan Baru</span>
@@ -252,7 +252,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-white tracking-tight">
                   Cari Data Pasien
                 </h3>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                   Cari Nama / Status Pemeriksaan
                 </span>
               </div>
@@ -267,7 +267,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
                 placeholder="Ketik nama pasien..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-pink-400 font-semibold"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-teal-500 font-semibold"
               />
             </div>
             <button
@@ -286,7 +286,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-pink-50 dark:bg-pink-950/40 text-pink-500 dark:text-pink-300 rounded-xl flex items-center justify-center border border-pink-100 dark:border-pink-900/30">
+            <div className="w-10 h-10 bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-300 rounded-xl flex items-center justify-center border border-teal-100 dark:border-teal-900/30">
               <FileBarChart2 className="w-5 h-5" />
             </div>
             <div>
@@ -306,7 +306,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
 
             <button
               onClick={handleExportPDF}
-              className="flex items-center gap-2 px-3.5 py-2 bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold rounded-xl shadow-xs transition duration-150 cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-xs transition duration-150 cursor-pointer"
             >
               <FileText className="w-4 h-4" />
               <span>Ekspor PDF</span>
@@ -323,7 +323,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
               placeholder="Cari nama responden..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-pink-400 transition"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-teal-500 transition"
             />
           </div>
 
@@ -332,7 +332,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
             <select
               value={umurFilter}
               onChange={(e) => setUmurFilter(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-pink-400 transition font-semibold"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-teal-500 transition font-semibold"
             >
               <option value="">Semua Kelompok Umur</option>
               <option value="5-10">Anak-Anak (5-10 th)</option>
@@ -347,7 +347,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
             <select
               value={genderFilter}
               onChange={(e) => setGenderFilter(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-pink-400 transition font-semibold"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-teal-500 transition font-semibold"
             >
               <option value="">Semua Gender</option>
               <option value="Laki-laki">Laki-laki</option>
@@ -360,7 +360,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
             <select
               value={surveyorFilter}
               onChange={(e) => setSurveyorFilter(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-pink-400 transition font-semibold"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 cursor-pointer focus:outline-none focus:border-teal-500 transition font-semibold"
             >
               <option value="">Semua Surveyor</option>
               {uniqueSurveyors.map((s, i) => (
@@ -373,14 +373,14 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
             onClick={handleResetFilters}
             className="flex items-center justify-center gap-2 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-xl transition cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-pink-500" />
+            <RefreshCw className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
             <span>Reset Filter</span>
           </button>
 
           {/* Date Range Control Bar */}
           <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-xs">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0 flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-pink-500" /> Rentang Tanggal Pemeriksaan:
+              <Calendar className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" /> Rentang Tanggal Pemeriksaan:
             </span>
             <input 
               type="date"
@@ -404,7 +404,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
             <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Responden Aktif</span>
-            <span className="p-2.5 bg-pink-50 dark:bg-pink-950/40 text-pink-500 dark:text-pink-300 rounded-xl border border-pink-100 dark:border-pink-900/30"><Users className="w-4.5 h-4.5" /></span>
+            <span className="p-2.5 bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-300 rounded-xl border border-teal-100 dark:border-teal-900/30"><Users className="w-4.5 h-4.5" /></span>
           </div>
           <div className="flex items-baseline gap-2 pt-1">
             <span className="text-3xl font-extrabold text-slate-900 dark:text-white font-mono tracking-tight">{stats.totalRespondents}</span>
@@ -426,21 +426,21 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
             <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Rata-Rata DMF-T</span>
-            <span className="p-2.5 bg-pink-50 dark:bg-pink-950/40 text-pink-500 dark:text-pink-300 rounded-xl border border-pink-100 dark:border-pink-900/30"><Award className="w-4.5 h-4.5" /></span>
+            <span className="p-2.5 bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-300 rounded-xl border border-teal-100 dark:border-teal-900/30"><Award className="w-4.5 h-4.5" /></span>
           </div>
           <div className="flex flex-col gap-1 pt-1">
-            <span className="text-3xl font-extrabold text-pink-600 dark:text-pink-300 font-mono tracking-tight">{stats.indexAvg.dmft.toFixed(2)}</span>
-            <span className="text-[10px] text-pink-600 dark:text-pink-300 font-bold font-mono tracking-wide">D:{stats.indexAvg.D.toFixed(1)} | M:{stats.indexAvg.M.toFixed(1)} | F:{stats.indexAvg.F.toFixed(1)}</span>
+            <span className="text-3xl font-extrabold text-teal-600 dark:text-teal-300 font-mono tracking-tight">{stats.indexAvg.dmft.toFixed(2)}</span>
+            <span className="text-[10px] text-teal-600 dark:text-teal-300 font-bold font-mono tracking-wide">D:{stats.indexAvg.D.toFixed(1)} | M:{stats.indexAvg.M.toFixed(1)} | F:{stats.indexAvg.F.toFixed(1)}</span>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800 space-y-3">
           <div className="flex justify-between items-start">
             <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">Tingkat Rujukan</span>
-            <span className="p-2.5 bg-pink-50 dark:bg-pink-950/40 text-pink-500 dark:text-pink-300 rounded-xl border border-pink-100 dark:border-pink-900/30"><AlertTriangle className="w-4.5 h-4.5" /></span>
+            <span className="p-2.5 bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-300 rounded-xl border border-teal-100 dark:border-teal-900/30"><AlertTriangle className="w-4.5 h-4.5" /></span>
           </div>
           <div className="flex items-baseline gap-2 pt-1">
-            <span className="text-3xl font-extrabold text-pink-600 dark:text-pink-300 font-mono tracking-tight">{((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%</span>
+            <span className="text-3xl font-extrabold text-teal-600 dark:text-teal-300 font-mono tracking-tight">{((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%</span>
             <span className="text-xs font-bold text-slate-400">Pasien</span>
           </div>
         </div>
@@ -449,10 +449,10 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
       {/* 3. Main Analysis Tabular Block */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Gigi Sulung & Tetap comparative table */}
-        <div className="premium-card rounded-2xl p-6 shadow-xs space-y-4 lg:col-span-2 border border-slate-200 dark:border-slate-800" id="teeth-state-table-container">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs space-y-4 lg:col-span-2 border border-slate-200 dark:border-slate-800" id="teeth-state-table-container">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider font-display">I. Temuan Klinis Gigi &amp; Mulut Komprehensif</h3>
-            <span className="text-[9px] bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-pink-400 px-2.5 py-1 rounded-full uppercase tracking-wider font-black border border-rose-100 dark:border-rose-900/30">Indeks Komparatif</span>
+            <span className="text-[9px] bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 px-2.5 py-1 rounded-full uppercase tracking-wider font-black border border-teal-100 dark:border-teal-900/30">Indeks Komparatif</span>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-800/40">
@@ -558,22 +558,22 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
       {/* 4. Demographics Visualization (Custom SVG Charts) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Gender Breakdown (Donut SVG Chart) */}
-        <div className="premium-card rounded-2xl p-6 shadow-xs space-y-4 border border-slate-200 dark:border-slate-800" id="gender-chart-container">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs space-y-4 border border-slate-200 dark:border-slate-800" id="gender-chart-container">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-1.5 font-display">
-            <span className="w-1.5 h-3.5 bg-rose-600 rounded-full" /> Karakteristik Jenis Kelamin
+            <span className="w-1.5 h-3.5 bg-teal-600 rounded-full" /> Karakteristik Jenis Kelamin
           </h4>
           
           <div className="flex items-center justify-around py-2">
-            {/* Custom SVG Donut using Rose and Emerald */}
+            {/* Custom SVG Donut using Teal and Emerald */}
             <div className="relative w-28 h-28 shrink-0">
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                 <circle cx="18" cy="18" r="15.915" fill="none" stroke="#e2e8f0" strokeWidth="4.5" className="dark:stroke-slate-800" />
                 {stats.genderFilledCount > 0 && (
                   <>
-                    {/* Laki-laki segment in Rose */}
+                    {/* Laki-laki segment in Teal */}
                     <circle
                       cx="18" cy="18" r="15.915" fill="none"
-                      stroke="#e11d48" strokeWidth="4.5"
+                      stroke="#0d9488" strokeWidth="4.5"
                       strokeDasharray={`${(stats.genderBreakdown['Laki-laki'] / stats.genderFilledCount) * 100} ${100 - ((stats.genderBreakdown['Laki-laki'] / stats.genderFilledCount) * 100)}`}
                       strokeDashoffset="0"
                       strokeLinecap="round"
@@ -590,14 +590,14 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
                 )}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-[9px] uppercase font-bold text-slate-450 tracking-wider">Total</span>
+                <span className="text-[9px] uppercase font-bold text-slate-400 tracking-wider">Total</span>
                 <span className="text-base font-extrabold text-slate-800 dark:text-white font-mono">{stats.genderFilledCount}</span>
               </div>
             </div>
 
             <div className="space-y-3 pl-4">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-rose-600 rounded-full shrink-0" />
+                <div className="w-3 h-3 bg-teal-600 rounded-full shrink-0" />
                 <div className="text-[11px] sm:text-xs font-bold">
                   <span className="text-slate-400 block font-semibold">Laki-laki</span>
                   <strong className="text-slate-700 dark:text-slate-200 font-extrabold font-mono">{stats.genderBreakdown['Laki-laki']} org ({stats.genderFilledCount ? ((stats.genderBreakdown['Laki-laki'] / stats.genderFilledCount) * 100).toFixed(0) : 0}%)</strong>
@@ -615,9 +615,9 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
         </div>
 
         {/* Age Group Breakdown */}
-        <div className="premium-card rounded-2xl p-6 shadow-xs space-y-4 border border-slate-200 dark:border-slate-800" id="age-chart-container">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs space-y-4 border border-slate-200 dark:border-slate-800" id="age-chart-container">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-1.5 font-display">
-            <span className="w-1.5 h-3.5 bg-rose-600 rounded-full" /> Distribusi Kelompok Umur
+            <span className="w-1.5 h-3.5 bg-teal-600 rounded-full" /> Distribusi Kelompok Umur
           </h4>
 
           <div className="space-y-3.5 py-1">
@@ -625,13 +625,13 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
               label="5-10 tahun (anak-anak)"
               count={stats.ageGroupBreakdown['5-10']}
               pct={stats.ageGroupFilledCount ? (stats.ageGroupBreakdown['5-10'] / stats.ageGroupFilledCount) * 100 : 0}
-              colorClass="bg-pink-500"
+              colorClass="bg-teal-500"
             />
             <ProgressBar
               label="10-18 tahun (remaja)"
               count={stats.ageGroupBreakdown['10-18']}
               pct={stats.ageGroupFilledCount ? (stats.ageGroupBreakdown['10-18'] / stats.ageGroupFilledCount) * 100 : 0}
-              colorClass="bg-rose-600"
+              colorClass="bg-teal-600"
             />
             <ProgressBar
               label="18-60 tahun (produktif)"
@@ -643,21 +643,21 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
               label="60 tahun ke atas (lansia)"
               count={stats.ageGroupBreakdown['60+']}
               pct={stats.ageGroupFilledCount ? (stats.ageGroupBreakdown['60+'] / stats.ageGroupFilledCount) * 100 : 0}
-              colorClass="bg-amber-500"
+              colorClass="bg-teal-700"
             />
           </div>
         </div>
 
         {/* RTL & Referral Distribution */}
-        <div className="premium-card rounded-2xl p-6 shadow-xs space-y-4 border border-slate-200 dark:border-slate-800" id="rtl-chart-container">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs space-y-4 border border-slate-200 dark:border-slate-800" id="rtl-chart-container">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-1.5 font-display">
-            <span className="w-1.5 h-3.5 bg-rose-500 rounded-full" /> Rencana Tindak Lanjut (RTL)
+            <span className="w-1.5 h-3.5 bg-teal-600 rounded-full" /> Rencana Tindak Lanjut (RTL)
           </h4>
 
           <div className="space-y-3 text-xs font-bold text-slate-600 dark:text-slate-300">
             <div className="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800">
               <span className="text-slate-500 dark:text-slate-400">Perawatan Segera</span>
-              <strong className="font-mono text-rose-600 dark:text-rose-400 font-black">{((stats.tindakLanjutPct.perluPerawatanSegera || 0) * 100).toFixed(1)}%</strong>
+              <strong className="font-mono text-teal-600 dark:text-teal-400 font-black">{((stats.tindakLanjutPct.perluPerawatanSegera || 0) * 100).toFixed(1)}%</strong>
             </div>
             <div className="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800">
               <span className="text-slate-500 dark:text-slate-400">Perawatan Tidak Segera</span>
@@ -665,7 +665,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
             </div>
             <div className="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800">
               <span className="text-slate-500 dark:text-slate-400">Membutuhkan Rujukan</span>
-              <strong className="font-mono text-rose-600 dark:text-rose-400 font-black">{((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%</strong>
+              <strong className="font-mono text-emerald-600 dark:text-emerald-400 font-black">{((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%</strong>
             </div>
 
             {stats.tindakLanjutPct.perluDirujuk > 0 && (
@@ -698,9 +698,9 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
       {/* 5. Demographics Breakdown lists */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Pendidikan List */}
-        <div className="premium-card rounded-2xl p-6 shadow-xs space-y-4 border border-slate-200 dark:border-slate-800" id="education-chart-container">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-xs space-y-4 border border-slate-200 dark:border-slate-800" id="education-chart-container">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-1.5 font-display">
-            <BookOpen className="w-4 h-4 text-rose-600" /> Pendidikan Terakhir / Orang Tua
+            <BookOpen className="w-4 h-4 text-teal-600" /> Pendidikan Terakhir / Orang Tua
           </h4>
           <div className="space-y-3.5">
             {sortedEdu.length === 0 ? (
@@ -712,7 +712,7 @@ export default function Dashboard({ respondents, onStartExamination, onNavigate 
                   label={eduName}
                   count={count}
                   pct={stats.pendidikanFilledCount ? (count / stats.pendidikanFilledCount) * 100 : 0}
-                  colorClass="bg-rose-600"
+                  colorClass="bg-teal-600"
                 />
               ))
             )}
