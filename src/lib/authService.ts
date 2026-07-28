@@ -77,8 +77,10 @@ export async function seedSuperAdmin(): Promise<void> {
       console.log('Super Admin already seeded in Firebase Auth.');
     } else if (error.code === 'auth/operation-not-allowed' || error.message?.includes('operation-not-allowed')) {
       console.warn('Authentication methods disabled in console. Operating in beautiful Demo Mode with local fallback!');
+    } else if (error.code === 'auth/network-request-failed' || error.message?.includes('network-request-failed')) {
+      console.warn('Firebase Auth network request failed during Super Admin seeding, operating with local fallback.');
     } else {
-      console.error('Error seeding Super Admin:', error);
+      console.warn('Super Admin seeding fallback:', error?.message || error);
     }
   }
 }

@@ -134,10 +134,10 @@ export default function SessionManager({
   };
 
   const handleLoadMock = () => {
-    if (confirm('Apakah Anda ingin memuat 77 data pemeriksaan gigi dari Stan Pemeriksaan Gigi 30 Oktober 2025 ke dalam sesi ini? Data yang ada tidak akan terhapus.')) {
+    if (confirm('Apakah Anda ingin memuat 100 data pemeriksaan gigi sampel ke dalam sesi ini? Data yang ada tidak akan terhapus.')) {
       const mock = generateMockRespondents();
       onLoadMockData(mock);
-      setSuccessMsg('77 Data survey simulasi 30 Oktober 2025 berhasil diunggah ke Cloud!');
+      setSuccessMsg('100 Data survei sampel berhasil diunggah ke Cloud!');
       setTimeout(() => setSuccessMsg(''), 4000);
     }
   };

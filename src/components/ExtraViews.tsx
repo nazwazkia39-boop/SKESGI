@@ -601,41 +601,65 @@ export function LaporanDetail({ respondents, currentSessionName = 'Survei Keseha
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
-        <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-          <MaterialIcon name="description" className="text-rose-600 dark:text-pink-400 text-2xl" />
-          Laporan Rekap Data Pasien &amp; Pusat Unduhan
-        </h2>
-        <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold mt-1">
-          Tabel rekap data pemeriksaan gigi, status kebersihan OHI-S pasien, serta fasilitas ekspor berkas laporan.
-        </p>
+      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            <MaterialIcon name="description" className="text-rose-600 dark:text-pink-400 text-2xl" />
+            Laporan Rekap Data Pasien
+          </h2>
+          <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold">
+            Tabel rekap data pemeriksaan gigi, status kebersihan OHI-S pasien, dan status rujukan klinis.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => exportToExcel(respondents, currentSessionName)}
+            disabled={respondents.length === 0}
+            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-40"
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>Ekspor Excel</span>
+          </button>
+          <button
+            onClick={() => exportToPdf(respondents, currentSessionName)}
+            disabled={respondents.length === 0}
+            className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-40"
+          >
+            <FileDown className="w-4 h-4" />
+            <span>Ekspor PDF</span>
+          </button>
+        </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
-        <div className="mb-4">
+      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <input
             type="text"
             placeholder="Cari berdasarkan nama responden..."
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            className="w-full max-w-sm px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-rose-500 font-semibold"
+            className="w-full sm:w-80 px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-rose-500 font-semibold"
           />
+          <span className="text-xs font-bold text-slate-500">
+            Total Rekam Medis: <strong className="text-rose-600 dark:text-rose-400 font-extrabold">{filtered.length}</strong> / {respondents.length}
+          </span>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-100 dark:border-slate-800">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-850 text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-slate-100 dark:border-slate-800">
-                <th className="p-4">No</th>
-                <th className="p-4">Nama Responden</th>
-                <th className="p-4">Umur</th>
-                <th className="p-4">L/P</th>
-                <th className="p-4">DMF-T (Gigi Tetap)</th>
-                <th className="p-4">OHI-S (Hygiene)</th>
-                <th className="p-4">Status Rujukan</th>
+              <tr className="bg-slate-100/70 dark:bg-slate-850 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-extrabold border-b border-slate-200 dark:border-slate-800">
+                <th className="px-3.5 py-3">No</th>
+                <th className="px-3.5 py-3">Nama Responden</th>
+                <th className="px-3.5 py-3">Umur</th>
+                <th className="px-3.5 py-3">L/P</th>
+                <th className="px-3.5 py-3">DMF-T (Gigi Tetap)</th>
+                <th className="px-3.5 py-3">OHI-S (Hygiene)</th>
+                <th className="px-3.5 py-3">Status Rujukan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-semibold">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-medium text-slate-700 dark:text-slate-300">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-slate-400 italic">
@@ -648,24 +672,31 @@ export function LaporanDetail({ respondents, currentSessionName = 'Survei Keseha
                   const ohisVal = r.ohis?.ohisScore || 0;
                   const ohisLabel = ohisVal <= 1.2 ? 'Baik' : ohisVal <= 3.0 ? 'Sedang' : 'Buruk';
                   return (
-                    <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-850/40 text-slate-700 dark:text-slate-300">
-                      <td className="p-4 font-mono font-bold text-slate-400">{i + 1}</td>
-                      <td className="p-4 font-extrabold text-slate-900 dark:text-white">{r.nama}</td>
-                      <td className="p-4 font-mono">{r.umur} Thn</td>
-                      <td className="p-4">{r.jenisKelamin === 'Laki-laki' ? 'L' : 'P'}</td>
-                      <td className="p-4 font-mono">{dmf} (D:{r.gigiTetap?.karies || 0} M:{r.gigiTetap?.dicabutKaries || 0} F:{r.gigiTetap?.tumpatanKaries || 0})</td>
-                      <td className="p-4">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
-                          ohisLabel === 'Baik' ? 'bg-emerald-500/10 text-emerald-500' : ohisLabel === 'Sedang' ? 'bg-blue-500/10 text-blue-500' : 'bg-rose-500/10 text-rose-500'
+                    <tr key={i} className="hover:bg-rose-50/30 dark:hover:bg-slate-850/60 transition-colors">
+                      <td className="px-3.5 py-2.5 font-mono font-bold text-slate-400 text-[11px]">{i + 1}</td>
+                      <td className="px-3.5 py-2.5 font-extrabold text-slate-900 dark:text-white">{r.nama}</td>
+                      <td className="px-3.5 py-2.5 font-mono">{r.umur} thn</td>
+                      <td className="px-3.5 py-2.5 font-bold">{r.jenisKelamin === 'Laki-laki' ? 'L' : 'P'}</td>
+                      <td className="px-3.5 py-2.5 font-mono text-[11px]">
+                        <span className="font-extrabold text-slate-900 dark:text-slate-100">{dmf}</span>
+                        <span className="text-slate-400 text-[10px] ml-1.5">(D:{r.gigiTetap?.karies || 0} M:{r.gigiTetap?.dicabutKaries || 0} F:{r.gigiTetap?.tumpatanKaries || 0})</span>
+                      </td>
+                      <td className="px-3.5 py-2.5">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${
+                          ohisLabel === 'Baik' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : ohisLabel === 'Sedang' ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300' : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
                         }`}>
                           {ohisVal.toFixed(2)} ({ohisLabel})
                         </span>
                       </td>
-                      <td className="p-4">
+                      <td className="px-3.5 py-2.5">
                         {r.tindakLanjut?.perluDirujuk ? (
-                          <span className="text-rose-500 flex items-center gap-1 font-extrabold"><MaterialIcon name="warning" className="text-sm" /> Rujuk ke {formatReferralTarget(r.tindakLanjut.dirujukKe)}</span>
+                          <span className="text-rose-600 dark:text-rose-400 inline-flex items-center gap-1 font-extrabold text-[11px]">
+                            <MaterialIcon name="warning" className="text-xs" /> Rujuk ({formatReferralTarget(r.tindakLanjut.dirujukKe)})
+                          </span>
                         ) : (
-                          <span className="text-emerald-500 font-extrabold">Rawat Mandiri</span>
+                          <span className="text-emerald-600 dark:text-emerald-400 font-extrabold text-[11px]">
+                            Rawat Mandiri
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -676,9 +707,6 @@ export function LaporanDetail({ respondents, currentSessionName = 'Survei Keseha
           </table>
         </div>
       </div>
-
-      {/* Ekspor Data Hub integrated at the bottom of Laporan Detail */}
-      <EksporDataHub respondents={respondents} currentSessionName={currentSessionName} />
     </div>
   );
 }

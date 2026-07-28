@@ -30,15 +30,16 @@ import {
   HeartPulse,
   Activity,
   ClipboardList,
-  FolderLock
+  FolderLock,
+  GitCompare
 } from 'lucide-react';
 import { collection, doc, addDoc, onSnapshot, query, deleteDoc, getDocs, writeBatch, setDoc, updateDoc } from 'firebase/firestore';
 import { db, auth, handleFirestoreError, OperationType } from './lib/firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { RespondentData, UserProfile } from './types';
+import { RespondentData, UserProfile, PlaqueAnalysisResult } from './types';
 import { motion, AnimatePresence } from 'motion/react';
 import { exportToExcel, exportToPdf, generateMockRespondents } from './lib/surveyEngine';
-import { DUMMY_RESPONDENTS_20 } from './data/dummyRespondents';
+import { DUMMY_RESPONDENTS_100 } from './data/dummyRespondents';
 import { seedSuperAdmin, getUserProfile } from './lib/authService';
 import { logActivity } from './lib/auditService';
 
@@ -53,6 +54,8 @@ import AuditLogViewer from './components/AuditLogViewer';
 import ReferralSystem from './components/ReferralSystem';
 import RespondentHistory from './components/RespondentHistory';
 import StatistikView from './components/StatistikView';
+import BivariateAnalysisView from './components/BivariateAnalysisView';
+import AIPlakDetectorView from './components/AIPlakDetectorView';
 
 // Extra Views for Restructured Menus
 import {
@@ -90,6 +93,12 @@ const navigationConfig = [
     id: 'survei_pemeriksaan',
     label: 'Form Pemeriksaan',
     icon: 'assignment',
+    submenus: []
+  },
+  {
+    id: 'deteksi_plak',
+    label: 'AI Plak Detektor',
+    icon: 'center_focus_strong',
     submenus: []
   },
   {
@@ -373,17 +382,21 @@ export default function App() {
       // Auto-seed dummy respondents if snapshot is empty
       if (snapshot.empty) {
         try {
-          const batch = writeBatch(db);
-          DUMMY_RESPONDENTS_20.forEach((item) => {
-            const newDocRef = doc(colRef);
-            const { id, ...payload } = item;
-            batch.set(newDocRef, {
-              ...payload,
-              createdAt: new Date().toISOString(),
-              createdBy: 'nazwazkia39@gmail.com'
+          const chunkSize = 40;
+          for (let i = 0; i < DUMMY_RESPONDENTS_100.length; i += chunkSize) {
+            const chunk = DUMMY_RESPONDENTS_100.slice(i, i + chunkSize);
+            const batch = writeBatch(db);
+            chunk.forEach((item) => {
+              const newDocRef = doc(colRef);
+              const { id, ...payload } = item;
+              batch.set(newDocRef, {
+                ...payload,
+                createdAt: new Date().toISOString(),
+                createdBy: 'nazwazkia39@gmail.com'
+              });
             });
-          });
-          await batch.commit();
+            await batch.commit();
+          }
         } catch (seedErr) {
           console.warn("Auto-seed dummy data skipped:", seedErr);
         }
@@ -422,7 +435,7 @@ export default function App() {
   };
 
   const handleSeed20Respondents = async () => {
-    await handleLoadMockData(DUMMY_RESPONDENTS_20);
+    await handleLoadMockData(DUMMY_RESPONDENTS_100);
   };
 
   const handleDeleteRespondent = async (id: string) => {
@@ -437,24 +450,41 @@ export default function App() {
     }
   };
 
+  const handleAttachPlaqueAnalysis = async (respondentId: string, plaqueAnalysis: PlaqueAnalysisResult) => {
+    const path = `sessions/${currentSessionId}/respondents/${respondentId}`;
+    try {
+      const docRef = doc(db, 'sessions', currentSessionId, 'respondents', respondentId);
+      await updateDoc(docRef, {
+        plaqueAnalysis: plaqueAnalysis
+      });
+      setRespondents(prev => prev.map(r => r.id === respondentId ? { ...r, plaqueAnalysis } : r));
+      await logActivity(currentUser, 'edit_data', `Melampirkan analisis plak AI untuk responden ID ${respondentId}`, 'berhasil');
+    } catch (err) {
+      console.error("Gagal melampirkan analisis plak:", err);
+      handleFirestoreError(err, OperationType.UPDATE, path);
+    }
+  };
+
   const handleLoadMockData = async (mockData: RespondentData[]) => {
     setLoading(true);
     const path = `sessions/${currentSessionId}/respondents`;
     try {
-      const batch = writeBatch(db);
       const colRef = collection(db, 'sessions', currentSessionId, 'respondents');
-      
-      mockData.forEach((item) => {
-        const newDocRef = doc(colRef); // Auto-generate ID in subcollection
-        const { id, ...payload } = item;
-        batch.set(newDocRef, {
-          ...payload,
-          createdAt: new Date().toISOString(),
-          createdBy: currentUser?.email || 'nazwazkia39@gmail.com'
+      const chunkSize = 40;
+      for (let i = 0; i < mockData.length; i += chunkSize) {
+        const chunk = mockData.slice(i, i + chunkSize);
+        const batch = writeBatch(db);
+        chunk.forEach((item) => {
+          const newDocRef = doc(colRef);
+          const { id, ...payload } = item;
+          batch.set(newDocRef, {
+            ...payload,
+            createdAt: new Date().toISOString(),
+            createdBy: currentUser?.email || 'nazwazkia39@gmail.com'
+          });
         });
-      });
-      
-      await batch.commit();
+        await batch.commit();
+      }
       await logActivity(currentUser, 'impor_data', `Mengimpor ${mockData.length} sampel responden simulasi ke dalam sesi ${currentSessionName}`, 'berhasil');
     } catch (err) {
       console.error("Gagal mengunggah data kustom:", err);
@@ -560,11 +590,11 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950" id="auth-loader">
-        <div className="w-14 h-14 bg-rose-600/10 rounded-2xl flex items-center justify-center text-rose-600 border border-rose-500/20 shadow-md animate-pulse">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100" id="auth-loader">
+        <div className="w-14 h-14 bg-teal-600/10 rounded-2xl flex items-center justify-center text-teal-600 dark:text-teal-400 border border-teal-500/20 shadow-md animate-pulse">
           <HeartPulse className="w-8 h-8 animate-bounce" />
         </div>
-        <p className="text-slate-600 dark:text-slate-400 text-sm mt-5 font-bold uppercase tracking-widest">Inisialisasi DentaSync Enterprise...</p>
+        <p className="text-slate-700 dark:text-slate-300 text-sm mt-5 font-bold uppercase tracking-widest">Inisialisasi DentaSync Enterprise...</p>
       </div>
     );
   }
@@ -613,11 +643,11 @@ export default function App() {
 
   // Navigation Items setup with Icons and text
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard Analitis', icon: TrendingUp, color: 'text-rose-600 dark:text-pink-400' },
-    { id: 'input', label: 'Kuesioner Baru', icon: PlusCircle, color: 'text-rose-600 dark:text-pink-400' },
-    { id: 'data', label: 'Data Responden', icon: TableProperties, color: 'text-rose-600 dark:text-pink-400' },
-    { id: 'referrals', label: 'Sistem Rujukan', icon: FileSignature, color: 'text-rose-600 dark:text-pink-400' },
-    { id: 'history', label: 'Riwayat Pemeriksaan', icon: History, color: 'text-pink-600 dark:text-pink-400' },
+    { id: 'dashboard', label: 'Dashboard Analitis', icon: TrendingUp, color: 'text-teal-600 dark:text-teal-400' },
+    { id: 'input', label: 'Kuesioner Baru', icon: PlusCircle, color: 'text-teal-600 dark:text-teal-400' },
+    { id: 'data', label: 'Data Responden', icon: TableProperties, color: 'text-teal-600 dark:text-teal-400' },
+    { id: 'referrals', label: 'Sistem Rujukan', icon: FileSignature, color: 'text-teal-600 dark:text-teal-400' },
+    { id: 'history', label: 'Riwayat Pemeriksaan', icon: History, color: 'text-teal-600 dark:text-teal-400' },
   ];
 
   if (hasAdminAccess) {
@@ -633,23 +663,23 @@ export default function App() {
     : (activeMenuObj?.label || 'DentaSync');
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-pink-100/40 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300" id="app-root">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300" id="app-root">
       
       {/* 1. Left Collapsible Sidebar (Desktop Viewport Only) */}
       <aside 
-        className={`hidden lg:flex flex-col border-r border-pink-200/80 bg-pink-50/95 dark:bg-slate-900 dark:border-slate-800 h-screen sticky top-0 transition-all duration-300 z-30 shrink-0 ${sidebarCollapsed ? 'w-20' : 'w-72'}`}
+        className={`hidden lg:flex flex-col border-r border-slate-200/80 bg-white/95 dark:bg-slate-900 dark:border-slate-800 h-screen sticky top-0 transition-all duration-300 z-30 shrink-0 ${sidebarCollapsed ? 'w-20' : 'w-72'}`}
         id="desktop-sidebar"
       >
         {/* Brand Area */}
-        <div className={`p-6 border-b border-pink-100 dark:border-slate-800 flex items-center justify-between ${sidebarCollapsed ? 'justify-center' : ''}`}>
+        <div className={`p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between ${sidebarCollapsed ? 'justify-center' : ''}`}>
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-10 h-10 bg-gradient-to-br from-pink-400 to-pink-500 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md shadow-pink-400/25">
+            <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md shadow-teal-500/20">
               <HeartPulse className="w-5.5 h-5.5" />
             </div>
             {!sidebarCollapsed && (
               <div className="flex flex-col">
-                <span className="text-md font-extrabold text-slate-900 dark:text-white leading-none tracking-tight">DentaSync Pro</span>
-                <span className="text-[9px] text-pink-500 dark:text-pink-300 font-bold tracking-widest mt-1 uppercase">Sistem Kesehatan Gigi</span>
+                <span className="text-md font-black text-slate-900 dark:text-white leading-none tracking-tight">DentaSync Pro</span>
+                <span className="text-[9px] text-teal-600 dark:text-teal-400 font-extrabold tracking-widest mt-1 uppercase">Sistem Kesehatan Gigi</span>
               </div>
             )}
           </div>
@@ -664,7 +694,7 @@ export default function App() {
               setActiveSubmenu('input_survei');
               setMobileMenuOpen(false);
             }}
-            className={`w-full mb-3.5 flex items-center justify-center gap-2 py-3 px-3.5 bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-extrabold text-xs rounded-xl shadow-md shadow-pink-400/25 hover:shadow-lg transition-all duration-200 cursor-pointer ${
+            className={`w-full mb-3.5 flex items-center justify-center gap-2 py-3 px-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-teal-600/20 hover:shadow-lg transition-all duration-200 cursor-pointer ${
               sidebarCollapsed ? 'px-2' : ''
             }`}
             title="Mulai Pemeriksaan Baru"
@@ -683,16 +713,16 @@ export default function App() {
                 {/* Main Menu Button */}
                 <button
                   onClick={() => handleMenuClick(menu.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                  className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
                     isMenuActive 
-                      ? 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300 border border-pink-200/80 dark:border-pink-900/40 font-bold shadow-2xs' 
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-pink-50/50 dark:hover:bg-slate-800/60 hover:text-pink-900 dark:hover:text-pink-200'
+                      ? 'bg-teal-50 text-teal-900 dark:bg-teal-950/40 dark:text-teal-300 border border-teal-200/80 dark:border-teal-900/40 font-extrabold shadow-2xs' 
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
                   } ${sidebarCollapsed ? 'justify-center' : ''}`}
                   title={menu.label}
                 >
                   <MaterialIcon 
                     name={menu.icon} 
-                    className={`text-xl shrink-0 ${isMenuActive ? 'text-pink-500 dark:text-pink-300' : 'text-slate-400 dark:text-slate-500'}`} 
+                    className={`text-xl shrink-0 ${isMenuActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400 dark:text-slate-500'}`} 
                   />
                   {!sidebarCollapsed && <span className="truncate">{menu.label}</span>}
                   
@@ -703,13 +733,13 @@ export default function App() {
                     />
                   )}
                   {!sidebarCollapsed && !hasSub && isMenuActive && (
-                    <div className="w-1.5 h-1.5 bg-pink-500 dark:bg-pink-300 rounded-full ml-auto" />
+                    <div className="w-1.5 h-1.5 bg-teal-600 dark:bg-teal-400 rounded-full ml-auto" />
                   )}
                 </button>
 
                 {/* Submenu Accordion Container */}
                 {hasSub && isMenuExpanded && !sidebarCollapsed && (
-                  <div className="pl-6 pr-2 py-1 space-y-1 border-l border-pink-100 dark:border-slate-800 ml-6 animate-fadeIn">
+                  <div className="pl-6 pr-2 py-1 space-y-1 border-l border-slate-200 dark:border-slate-800 ml-6 animate-fadeIn">
                     {menu.submenus.map((sub) => {
                       const isSubActive = activeMenu === menu.id && activeSubmenu === sub.id;
                       
@@ -720,15 +750,15 @@ export default function App() {
                         <button
                           key={sub.id}
                           onClick={() => handleSubmenuClick(menu.id, sub.id)}
-                          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[11px] font-medium transition-all duration-150 cursor-pointer text-left ${
+                          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[11px] font-semibold transition-all duration-150 cursor-pointer text-left ${
                             isSubActive
-                              ? 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300 font-bold'
-                              : 'text-slate-500 dark:text-slate-400 hover:bg-pink-50/40 dark:hover:bg-slate-800/50 hover:text-slate-800'
+                              ? 'bg-teal-50 text-teal-900 dark:bg-teal-950/40 dark:text-teal-300 font-extrabold'
+                              : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-100'
                           }`}
                         >
                           <MaterialIcon 
                             name={sub.icon} 
-                            className={`text-md ${isSubActive ? 'text-pink-500 dark:text-pink-300' : 'text-slate-400 dark:text-slate-500'}`} 
+                            className={`text-md ${isSubActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400 dark:text-slate-500'}`} 
                           />
                           <span className="truncate flex-1">{sub.label}</span>
                           {isRestricted && (
@@ -745,21 +775,21 @@ export default function App() {
         </nav>
 
         {/* In-Sidebar User profile & collapse toggle */}
-        <div className="p-4 border-t border-pink-100 dark:border-slate-800 bg-pink-50/20 dark:bg-slate-900/40">
+        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 relative">
           {!sidebarCollapsed ? (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-pink-100 dark:bg-pink-950 flex items-center justify-center text-pink-600 dark:text-pink-300 font-bold text-xs shrink-0 border border-pink-200 dark:border-pink-900/30">
+                <div className="w-9 h-9 rounded-full bg-teal-100 dark:bg-teal-950 flex items-center justify-center text-teal-700 dark:text-teal-300 font-bold text-xs shrink-0 border border-teal-200 dark:border-teal-900/30">
                   <UserIcon className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{currentUser.nama}</span>
-                  <span className="text-[9px] font-bold text-pink-500 dark:text-pink-300 uppercase tracking-widest mt-0.5">{currentUser.role.replace('_', ' ')}</span>
+                  <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200 truncate">{currentUser.nama}</span>
+                  <span className="text-[9px] font-black text-teal-600 dark:text-teal-400 uppercase tracking-widest mt-0.5">{currentUser.role.replace('_', ' ')}</span>
                 </div>
               </div>
               <button
                 onClick={handleToggleDarkMode}
-                className="w-full flex items-center gap-2.5 px-3 py-2 bg-white dark:bg-slate-800 border border-pink-200/80 dark:border-slate-700 hover:bg-pink-50 dark:hover:bg-slate-750 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-semibold cursor-pointer transition shadow-xs"
+                className="w-full flex items-center gap-2.5 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold cursor-pointer transition shadow-xs"
               >
                 {darkMode ? (
                   <>
@@ -768,14 +798,14 @@ export default function App() {
                   </>
                 ) : (
                   <>
-                    <Moon className="w-4 h-4 text-pink-500" />
+                    <Moon className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span>Mode Gelap</span>
                   </>
                 )}
               </button>
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-pink-50 hover:bg-pink-100 border border-pink-200 dark:bg-pink-950/30 dark:border-pink-900/30 dark:hover:bg-pink-900/40 text-pink-700 dark:text-pink-300 rounded-xl text-xs font-bold transition duration-150 cursor-pointer shadow-xs"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900/30 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 rounded-xl text-xs font-bold transition duration-150 cursor-pointer shadow-xs"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Logout Sesi</span>
@@ -785,14 +815,14 @@ export default function App() {
             <div className="flex flex-col items-center gap-3">
               <button
                 onClick={handleToggleDarkMode}
-                className="p-2.5 bg-white dark:bg-slate-800 border border-pink-200/80 dark:border-slate-700 rounded-xl cursor-pointer shadow-xs text-slate-600 dark:text-slate-300 hover:bg-pink-50 dark:hover:bg-slate-700"
+                className="p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer shadow-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
                 title={darkMode ? 'Mode Terang' : 'Mode Gelap'}
               >
-                {darkMode ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5 text-pink-500" />}
+                {darkMode ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5 text-teal-600" />}
               </button>
               <button
                 onClick={handleLogout}
-                className="p-2.5 bg-pink-50 border border-pink-200 rounded-xl text-pink-700 hover:bg-pink-100 dark:bg-pink-950/30 dark:border-pink-900/30 cursor-pointer shadow-xs"
+                className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 hover:bg-rose-100 dark:bg-rose-950/30 dark:border-rose-900/30 cursor-pointer shadow-xs"
                 title="Logout Sesi"
               >
                 <LogOut className="w-4.5 h-4.5" />
@@ -803,23 +833,23 @@ export default function App() {
           {/* Sidebar Expand/Collapse handle */}
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="absolute bottom-4 -right-3 w-6.5 h-6.5 bg-white dark:bg-slate-800 border border-pink-200 dark:border-slate-700 hover:bg-pink-50 dark:hover:bg-slate-700 text-pink-500 rounded-full flex items-center justify-center cursor-pointer shadow-sm z-40 transition-all duration-200"
+            className="absolute bottom-4 -right-3 w-6.5 h-6.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-teal-600 dark:text-teal-400 rounded-full flex items-center justify-center cursor-pointer shadow-sm z-40 transition-all duration-200"
             title={sidebarCollapsed ? 'Buka Sidebar' : 'Kecilkan Sidebar'}
           >
-            {sidebarCollapsed ? <ChevronRight className="w-3.5 h-3.5 text-pink-500" /> : <ChevronLeft className="w-3.5 h-3.5 text-pink-500" />}
+            {sidebarCollapsed ? <ChevronRight className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" /> : <ChevronLeft className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />}
           </button>
         </div>
       </aside>
 
       {/* 2. Mobile Responsive Top Header Bar (Mobile/Tablet Only) */}
-      <header className="lg:hidden bg-pink-50/95 dark:bg-slate-900/95 border-b border-pink-200 dark:border-slate-800 px-5 py-4 flex items-center justify-between sticky top-0 z-40 shadow-xs backdrop-blur-md" id="mobile-header">
+      <header className="lg:hidden bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 px-5 py-4 flex items-center justify-between sticky top-0 z-40 shadow-xs backdrop-blur-md" id="mobile-header">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 bg-gradient-to-br from-pink-400 to-pink-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-pink-400/20">
+          <div className="w-9 h-9 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-teal-500/20">
             <HeartPulse className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-md font-extrabold text-slate-900 dark:text-white leading-none tracking-tight">DentaSync Pro</h1>
-            <p className="text-[9px] text-pink-500 dark:text-pink-300 font-bold uppercase tracking-widest mt-0.5">{currentTabLabel}</p>
+            <h1 className="text-md font-black text-slate-900 dark:text-white leading-none tracking-tight">DentaSync Pro</h1>
+            <p className="text-[9px] text-teal-600 dark:text-teal-400 font-extrabold uppercase tracking-widest mt-0.5">{currentTabLabel}</p>
           </div>
         </div>
 
@@ -827,15 +857,15 @@ export default function App() {
           {/* Theme switcher */}
           <button
             onClick={handleToggleDarkMode}
-            className="p-2 bg-pink-50 dark:bg-slate-800 hover:bg-pink-100 text-slate-600 dark:text-slate-300 rounded-lg cursor-pointer transition-colors"
+            className="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-lg cursor-pointer transition-colors"
           >
-            {darkMode ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5 text-pink-500" />}
+            {darkMode ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5 text-teal-600" />}
           </button>
 
           {/* Hamburger Menu Toggle Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 bg-pink-50 dark:bg-slate-800 text-pink-600 dark:text-pink-300 rounded-lg cursor-pointer transition-colors"
+            className="p-2 bg-slate-100 dark:bg-slate-800 text-teal-600 dark:text-teal-400 rounded-lg cursor-pointer transition-colors"
             aria-label="Toggle Navigation"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -853,20 +883,20 @@ export default function App() {
               onClick={() => setMobileMenuOpen(false)}
             />
             {/* Nav Drawer Body */}
-            <div className="relative flex flex-col w-4/5 max-w-xs h-full bg-pink-50 dark:bg-slate-900 p-6 shadow-2xl border-r border-pink-200 dark:border-slate-800 animate-fadeIn">
+            <div className="relative flex flex-col w-4/5 max-w-xs h-full bg-white dark:bg-slate-900 p-6 shadow-2xl border-r border-slate-200 dark:border-slate-800 animate-fadeIn">
               <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 bg-gradient-to-br from-pink-400 to-pink-500 rounded-xl flex items-center justify-center text-white">
+                  <div className="w-9 h-9 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-xl flex items-center justify-center text-white">
                     <HeartPulse className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">DentaSync Pro</h2>
-                    <p className="text-[9px] font-bold text-pink-500 tracking-widest uppercase">Sistem Kesehatan Gigi</p>
+                    <h2 className="text-sm font-black text-slate-900 dark:text-white">DentaSync Pro</h2>
+                    <p className="text-[9px] font-extrabold text-teal-600 dark:text-teal-400 tracking-widest uppercase">Sistem Kesehatan Gigi</p>
                   </div>
                 </div>
                 <button 
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1.5 hover:bg-pink-50 dark:hover:bg-slate-800 rounded-lg"
+                  className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
                 >
                   <X className="w-5 h-5 text-slate-400" />
                 </button>
@@ -880,7 +910,7 @@ export default function App() {
                     setActiveSubmenu('input_survei');
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full mb-3 flex items-center justify-center gap-2 py-3 px-3.5 bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-extrabold text-xs rounded-xl shadow-md shadow-pink-400/20 transition-all cursor-pointer"
+                  className="w-full mb-3 flex items-center justify-center gap-2 py-3 px-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-teal-600/20 transition-all cursor-pointer"
                 >
                   <Plus className="w-4.5 h-4.5 shrink-0 stroke-[3]" />
                   <span>Mulai Pemeriksaan Baru</span>
@@ -895,10 +925,10 @@ export default function App() {
                     <div key={menu.id} className="space-y-1">
                       <button
                         onClick={() => handleMenuClick(menu.id)}
-                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
+                        className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${
                           isMenuActive 
-                            ? 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300 border border-pink-200/80 dark:border-pink-900/30' 
-                            : 'text-slate-600 dark:text-slate-400 hover:bg-pink-50/50 dark:hover:bg-slate-800/60'
+                            ? 'bg-teal-50 text-teal-900 dark:bg-teal-950/40 dark:text-teal-300 border border-teal-200/80 dark:border-teal-900/30' 
+                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/50 dark:hover:bg-slate-800/60'
                         }`}
                       >
                         <MaterialIcon name={menu.icon} className="text-lg shrink-0" />
@@ -909,7 +939,7 @@ export default function App() {
                       </button>
 
                       {hasSub && isMenuExpanded && (
-                        <div className="pl-6 space-y-1 border-l border-pink-100 dark:border-slate-800 ml-4">
+                        <div className="pl-6 space-y-1 border-l border-slate-200 dark:border-slate-800 ml-4">
                           {menu.submenus.map((sub) => {
                             const isSubActive = activeMenu === menu.id && activeSubmenu === sub.id;
                             const isRestricted = (sub.id === 'kelola_surveyor' || sub.id === 'role_pengguna' || sub.id === 'hak_akses' || sub.id === 'audit_log') && !hasAdminAccess;
@@ -918,10 +948,10 @@ export default function App() {
                               <button
                                 key={sub.id}
                                 onClick={() => handleSubmenuClick(menu.id, sub.id)}
-                                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-medium text-left ${
+                                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-semibold text-left ${
                                   isSubActive
-                                    ? 'bg-pink-50 text-pink-700 dark:bg-pink-950/30 dark:text-pink-300 font-bold'
-                                    : 'text-slate-500 dark:text-slate-400 hover:bg-pink-50/40'
+                                    ? 'bg-teal-50 text-teal-900 dark:bg-teal-950/30 dark:text-teal-300 font-extrabold'
+                                    : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100/40'
                                 }`}
                               >
                                 <MaterialIcon name={sub.icon} className="text-md shrink-0 text-slate-400" />
@@ -940,19 +970,19 @@ export default function App() {
               </nav>
 
               {/* Profile Card & Logout in Drawer */}
-              <div className="pt-6 border-t border-pink-100 dark:border-slate-800 space-y-4">
+              <div className="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-pink-100 dark:bg-pink-950 flex items-center justify-center text-pink-600 dark:text-pink-300 font-bold text-xs shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-teal-100 dark:bg-teal-950 flex items-center justify-center text-teal-700 dark:text-teal-300 font-bold text-xs shrink-0">
                     <UserIcon className="w-4 h-4" />
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{currentUser.nama}</span>
-                    <span className="text-[9px] font-bold text-pink-500 dark:text-pink-300 uppercase tracking-widest mt-0.5">{currentUser.role.replace('_', ' ')}</span>
+                    <span className="text-[9px] font-black text-teal-600 dark:text-teal-400 uppercase tracking-widest mt-0.5">{currentUser.role.replace('_', ' ')}</span>
                   </div>
                 </div>
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-pink-50 hover:bg-pink-100 text-pink-700 dark:bg-pink-950/30 dark:border-pink-900/30 dark:text-pink-300 rounded-xl text-xs font-bold transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:border-rose-900/30 dark:text-rose-300 rounded-xl text-xs font-bold transition cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Logout</span>
@@ -967,24 +997,24 @@ export default function App() {
       <main className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
         
         {/* Top bar with breadcrumbs & active session status */}
-        <div className="hidden lg:flex items-center justify-between px-8 py-4.5 bg-pink-50/90 dark:bg-slate-900/90 border-b border-pink-200/80 dark:border-slate-800/80 shadow-xs backdrop-blur-md">
+        <div className="hidden lg:flex items-center justify-between px-8 py-4.5 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs backdrop-blur-md">
           {/* Breadcrumbs */}
-          <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500 font-semibold animate-fadeIn" id="breadcrumbs">
+          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-bold animate-fadeIn" id="breadcrumbs">
             <span>DentaSync Pro</span>
             <span className="text-slate-300 dark:text-slate-700">/</span>
             {(() => {
               const menuObj = filteredNavigationConfig.find(m => m.id === activeMenu);
-              if (!menuObj) return <span className="text-pink-600 dark:text-pink-300 font-bold uppercase tracking-wider text-[10px]">Dashboard</span>;
+              if (!menuObj) return <span className="text-teal-700 dark:text-teal-300 font-black uppercase tracking-wider text-[10px]">Dashboard</span>;
               
               const subObj = menuObj.submenus.find(s => s.id === activeSubmenu);
               
               return (
                 <>
-                  <span className={`${!subObj ? 'text-pink-600 dark:text-pink-300 font-bold uppercase tracking-wider text-[10px]' : ''}`}>{menuObj.label}</span>
+                  <span className={`${!subObj ? 'text-teal-700 dark:text-teal-300 font-black uppercase tracking-wider text-[10px]' : ''}`}>{menuObj.label}</span>
                   {subObj && (
                     <>
                       <span className="text-slate-300 dark:text-slate-700">/</span>
-                      <span className="text-pink-600 dark:text-pink-300 font-bold uppercase tracking-wider text-[10px]">
+                      <span className="text-teal-700 dark:text-teal-300 font-black uppercase tracking-wider text-[10px]">
                         {subObj.label}
                       </span>
                     </>
@@ -995,10 +1025,10 @@ export default function App() {
           </div>
 
           {/* Current Session Indicator */}
-          <div className="flex items-center gap-2.5 px-4 py-2 bg-pink-50/80 dark:bg-pink-950/30 border border-pink-200/80 dark:border-pink-900/30 rounded-xl max-w-[320px]">
-            <Users className="w-4 h-4 text-pink-500 dark:text-pink-300 shrink-0" />
+          <div className="flex items-center gap-2.5 px-4 py-2 bg-teal-50/80 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-900/30 rounded-xl max-w-[320px]">
+            <Users className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate" title={currentSessionName}>
-              Sesi Aktif: <strong className="font-bold text-pink-900 dark:text-pink-200">{currentSessionName}</strong>
+              Sesi Aktif: <strong className="font-bold text-teal-900 dark:text-teal-200">{currentSessionName}</strong>
             </span>
           </div>
         </div>
@@ -1008,10 +1038,10 @@ export default function App() {
           
           {/* Tab contents area */}
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-28 bg-white dark:bg-slate-900 border border-pink-100 dark:border-slate-800 rounded-3xl shadow-xs" id="loader-view">
+            <div className="flex flex-col items-center justify-center py-28 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs" id="loader-view">
               <div className="relative">
-                <div className="w-12 h-12 border-4 border-pink-200 border-t-pink-500 rounded-full animate-spin"></div>
-                <HeartPulse className="w-5 h-5 text-pink-500 absolute inset-0 m-auto animate-pulse" />
+                <div className="w-12 h-12 border-4 border-teal-200 border-t-teal-600 rounded-full animate-spin"></div>
+                <HeartPulse className="w-5 h-5 text-teal-600 absolute inset-0 m-auto animate-pulse" />
               </div>
               <p className="text-slate-700 dark:text-slate-300 text-xs font-bold uppercase tracking-widest mt-5 animate-pulse">Menghubungkan ke Cloud Firestore...</p>
             </div>
@@ -1040,17 +1070,31 @@ export default function App() {
                 />
               )}
 
+              {/* 2.5. AI Plak Detektor View */}
+              {activeMenu === 'deteksi_plak' && (
+                <AIPlakDetectorView 
+                  respondents={respondents}
+                  onAttachToPatient={handleAttachPlaqueAnalysis}
+                  currentUser={currentUser}
+                  currentSessionName={currentSessionName}
+                  onNavigateToForm={() => {
+                    setActiveMenu('survei_pemeriksaan');
+                    setActiveSubmenu('input_survei');
+                  }}
+                />
+              )}
+
               {/* 3. Data Pasien & Riwayat */}
               {(activeMenu === 'data_pasien' || activeMenu === 'data_responden' || activeMenu === 'rujukan_pasien') && (
                 <div className="space-y-6">
                   {/* Internal Sub-menu Header Tabs */}
-                  <div className="flex items-center gap-2 border-b border-rose-200/60 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-none">
+                  <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-none">
                     <button
                       onClick={() => setActiveSubmenu('daftar_responden')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'daftar_responden' || activeSubmenu === ''
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
                       <Users className="w-4 h-4" /> Daftar Pasien
@@ -1059,8 +1103,8 @@ export default function App() {
                       onClick={() => setActiveSubmenu('tambah_responden')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'tambah_responden'
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
                       <UserPlus className="w-4 h-4" /> Tambah Pasien Baru
@@ -1069,8 +1113,8 @@ export default function App() {
                       onClick={() => setActiveSubmenu('riwayat_pemeriksaan')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'riwayat_pemeriksaan'
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
                       <History className="w-4 h-4" /> Riwayat Rekam Medis
@@ -1079,8 +1123,8 @@ export default function App() {
                       onClick={() => setActiveSubmenu('daftar_rujukan')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'daftar_rujukan' || activeSubmenu === 'rujukan_baru'
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
                       <FileText className="w-4 h-4" /> Surat &amp; Data Rujukan
@@ -1123,23 +1167,33 @@ export default function App() {
               {activeMenu === 'laporan_analitik' && (
                 <div className="space-y-6">
                   {/* Internal Sub-menu Header Tabs */}
-                  <div className="flex items-center gap-2 border-b border-rose-200/60 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-none">
+                  <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-none">
                     <button
                       onClick={() => setActiveSubmenu('analisis_deskriptif')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'analisis_deskriptif' || activeSubmenu === ''
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
                       <TrendingUp className="w-4 h-4" /> Ringkasan &amp; Grafik
                     </button>
                     <button
+                      onClick={() => setActiveSubmenu('analisis_bivariat')}
+                      className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
+                        activeSubmenu === 'analisis_bivariat'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
+                      }`}
+                    >
+                      <GitCompare className="w-4 h-4" /> Analisis Bivariat
+                    </button>
+                    <button
                       onClick={() => setActiveSubmenu('laporan')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'laporan'
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
                       <FileSpreadsheet className="w-4 h-4" /> Laporan Detail
@@ -1148,8 +1202,8 @@ export default function App() {
                       onClick={() => setActiveSubmenu('ekspor_data')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'ekspor_data'
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
                       <Download className="w-4 h-4" /> Unduh &amp; Ekspor Data
@@ -1159,6 +1213,13 @@ export default function App() {
                   {/* Submenu Views */}
                   {(activeSubmenu === 'analisis_deskriptif' || activeSubmenu === '') && (
                     <StatistikView
+                      respondents={respondents}
+                      currentUser={currentUser}
+                      currentSessionName={currentSessionName}
+                    />
+                  )}
+                  {activeSubmenu === 'analisis_bivariat' && (
+                    <BivariateAnalysisView
                       respondents={respondents}
                       currentUser={currentUser}
                       currentSessionName={currentSessionName}
@@ -1177,14 +1238,14 @@ export default function App() {
               {(activeMenu === 'pengaturan_layanan' || activeMenu === 'manajemen_pengguna' || activeMenu === 'data_sistem' || activeMenu === 'pengaturan') && (
                 <div className="space-y-6">
                   {/* Internal Sub-menu Header Tabs */}
-                  <div className="flex items-center gap-2 border-b border-rose-200/60 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-none">
+                  <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-none">
                     {hasAdminAccess && (
                       <button
                         onClick={() => setActiveSubmenu('kelola_surveyor')}
                         className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                           activeSubmenu === 'kelola_surveyor' || (hasAdminAccess && activeSubmenu === '')
-                            ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                            ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                         }`}
                       >
                         <UserCheck className="w-4 h-4" /> Daftar Petugas
@@ -1194,8 +1255,8 @@ export default function App() {
                       onClick={() => setActiveSubmenu('pengaturan_sistem')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'pengaturan_sistem' || (!hasAdminAccess && activeSubmenu === '')
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
                       <Settings className="w-4 h-4" /> Pengaturan Sistem
@@ -1204,8 +1265,8 @@ export default function App() {
                       onClick={() => setActiveSubmenu('panduan')}
                       className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
                         activeSubmenu === 'panduan'
-                          ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-rose-100 dark:border-slate-700 hover:bg-rose-50/50'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
                       <HelpCircle className="w-4 h-4" /> Panduan &amp; FAQ
@@ -1230,12 +1291,12 @@ export default function App() {
         </div>
 
         {/* Global footer */}
-        <footer className="mt-auto px-8 py-3.5 border-t border-rose-100/60 dark:border-slate-800/60 bg-white/50 dark:bg-slate-900/50 text-center flex items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500 font-medium" id="app-footer">
+        <footer className="mt-auto px-8 py-3.5 border-t border-slate-200 dark:border-slate-800/80 bg-white/50 dark:bg-slate-900/50 text-center flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium" id="app-footer">
           <div className="flex items-center gap-1.5">
-            <HeartPulse className="w-3.5 h-3.5 text-rose-600 dark:text-pink-400" />
-            <span className="font-semibold text-slate-600 dark:text-slate-400">DentaSync Pro</span>
+            <HeartPulse className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+            <span className="font-extrabold text-slate-700 dark:text-slate-300">DentaSync Pro</span>
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
             Sistem Kesehatan Gigi &amp; Mulut
           </div>
         </footer>

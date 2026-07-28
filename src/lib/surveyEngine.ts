@@ -1,5 +1,5 @@
 import { RespondentData } from '../types';
-import { DUMMY_RESPONDENTS_20 } from '../data/dummyRespondents';
+import { DUMMY_RESPONDENTS_100 } from '../data/dummyRespondents';
 import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
 
@@ -533,14 +533,14 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     const stats = calculateSurveyStats(safeRespondents);
     const doc = new jsPDF();
     
-    // Color Palette Constants
-    const NAVY = [15, 23, 42] as const;        // #0F172A
-    const SLATE = [30, 41, 59] as const;       // #1E293B
-    const ROSE = [225, 29, 72] as const;       // #E11D48
-    const LIGHT_BG = [248, 250, 252] as const;  // #F8FAFC
-    const SECTION_BG = [241, 245, 249] as const;// #F1F5F9
+    // Color Palette Constants matching App Theme (Slate Navy + Rose + Emerald)
+    const NAVY = [15, 23, 42] as const;        // #0F172A Slate 900
+    const SLATE = [30, 41, 59] as const;       // #1E293B Slate 800
+    const ROSE = [225, 29, 72] as const;       // #E11D48 Rose 600
+    const LIGHT_BG = [248, 250, 252] as const;  // #F8FAFC Slate 50
+    const SECTION_BG = [241, 245, 249] as const;// #F1F5F9 Slate 100
     const TEXT_DARK = [15, 23, 42] as const;    // #0F172A
-    const TEXT_MUTED = [71, 85, 105] as const;  // #475569
+    const TEXT_MUTED = [71, 85, 105] as const;  // #475569 Slate 600
 
     // Helper for Section Headers
     const drawSectionHeader = (title: string, yPos: number) => {
@@ -549,7 +549,7 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
       doc.setFillColor(...ROSE);
       doc.rect(14, yPos - 5, 2.5, 7.5, 'F');
       doc.setFont('Helvetica', 'bold');
-      doc.setFontSize(10);
+      doc.setFontSize(9.5);
       doc.setTextColor(...TEXT_DARK);
       doc.text(title, 19, yPos);
       return yPos + 8.5;
@@ -564,7 +564,7 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
       doc.setFont('Helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(...TEXT_MUTED);
-      doc.text('DentaSync Pro — Sistem Informasi Survey Kesehatan Gigi & Mulut', 14, 288);
+      doc.text('DentaSync Pro — Sistem Informasi Survei Kesehatan Gigi & Mulut', 14, 288);
       doc.text(`Halaman ${pageNum} dari ${totalPages}`, 196, 288, { align: 'right' });
     };
 
@@ -589,15 +589,16 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
 
     // Letterhead Title & Institution
     doc.setTextColor(255, 255, 255);
-    doc.setFontSize(13);
+    doc.setFontSize(12);
     doc.setFont('Helvetica', 'bold');
-    doc.text('LAPORAN HASIL EVALUASI KESEHATAN GIGI DAN MULUT', 44, 14);
+    doc.text('LAPORAN HASIL ANALISIS DESKRIPTIF KESEHATAN GIGI', 44, 14);
     
-    doc.setFontSize(8.5);
+    doc.setFontSize(8);
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(226, 232, 240);
-    doc.text(`${instansi.nama.toUpperCase()} — ${instansi.alamat}`, 44, 20);
-    doc.text(`Sesi Survei: ${safeSessionName}  |  Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}  |  Total: ${stats.totalRespondents} Pasien`, 44, 26);
+    const instansiNameFormatted = instansi.nama.length > 50 ? `${instansi.nama.substring(0, 48)}...` : instansi.nama.toUpperCase();
+    doc.text(`${instansiNameFormatted} — ${instansi.alamat}`, 44, 20);
+    doc.text(`Sesi: ${safeSessionName}  |  Tanggal: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}  |  Total: ${stats.totalRespondents} Responden`, 44, 26);
     doc.text(`Penanggung Jawab: ${instansi.kepala} (${instansi.nip})`, 44, 31);
     
     let y = 46;
@@ -605,15 +606,15 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     // I. KARAKTERISTIK DEMOGRAFI RESPONDEN
     y = drawSectionHeader('I. KARAKTERISTIK DEMOGRAFI RESPONDEN', y);
     
-    doc.setFontSize(8.5);
+    doc.setFontSize(8);
     doc.setTextColor(...TEXT_MUTED);
 
     const totalFilledAge = stats.ageGroupFilledCount || stats.totalRespondents || 1;
     const totalFilledGender = stats.genderFilledCount || stats.totalRespondents || 1;
     const totalFilledEdu = stats.pendidikanFilledCount || stats.totalRespondents || 1;
 
-    // Column positions
-    const c1 = 16, c2 = 66, c3 = 114, c4 = 158;
+    // Column positions carefully spaced across 182mm (x=14 to x=196)
+    const c1 = 14, c2 = 55, c3 = 96, c4 = 144;
 
     // Header sub-labels
     doc.setFont('Helvetica', 'bold');
@@ -621,7 +622,7 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     doc.text('Kelompok Umur', c1, y);
     doc.text('Jenis Kelamin', c2, y);
     doc.text('Pendidikan Terakhir', c3, y);
-    doc.text('Pekerjaan (Top)', c4, y);
+    doc.text('Pekerjaan Responden', c4, y);
 
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(...TEXT_MUTED);
@@ -652,36 +653,39 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     const maxDemoRows = Math.max(ageItems.length, genderItems.length, Math.min(4, eduSorted.length), Math.min(4, jobSorted.length));
 
     for (let i = 0; i < maxDemoRows; i++) {
-      const rowY = y + 5 + (i * 4.5);
+      const rowY = y + 4.5 + (i * 4.2);
       if (ageItems[i]) doc.text(ageItems[i], c1, rowY);
       if (genderItems[i]) doc.text(genderItems[i], c2, rowY);
       if (eduSorted[i]) {
         const pct = ((eduSorted[i][1] / totalFilledEdu) * 100).toFixed(1);
-        doc.text(`${i + 1}. ${eduSorted[i][0]}: ${eduSorted[i][1]} (${pct}%)`, c3, rowY);
+        const label = eduSorted[i][0].length > 15 ? `${eduSorted[i][0].substring(0, 14)}..` : eduSorted[i][0];
+        doc.text(`${i + 1}. ${label}: ${eduSorted[i][1]} (${pct}%)`, c3, rowY);
       }
       if (jobSorted[i]) {
         const totalJob = stats.pekerjaanFilledCount || stats.totalRespondents || 1;
         const pct = ((jobSorted[i][1] / totalJob) * 100).toFixed(1);
-        doc.text(`${i + 1}. ${jobSorted[i][0]}: ${jobSorted[i][1]} (${pct}%)`, c4, rowY);
+        const cleanJobLabel = formatPekerjaan(jobSorted[i][0]);
+        const label = cleanJobLabel.length > 17 ? `${cleanJobLabel.substring(0, 16)}..` : cleanJobLabel;
+        doc.text(`${i + 1}. ${label}: ${jobSorted[i][1]} (${pct}%)`, c4, rowY);
       }
     }
 
-    y += 6 + (maxDemoRows * 4.5) + 4;
+    y += 5 + (maxDemoRows * 4.2) + 3;
 
     // II. ANALISIS KEADAAN GIGI (RATA-RATA PER RESPONDEN)
     y = drawSectionHeader('II. ANALISIS KEADAAN GIGI (RATA-RATA PER RESPONDEN)', y);
 
     // Table Header Box
     doc.setFillColor(...SLATE);
-    doc.rect(14, y - 4, 182, 6.5, 'F');
+    doc.rect(14, y - 4, 182, 6, 'F');
     doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8);
     doc.setTextColor(255, 255, 255);
-    doc.text('Parameter Keadaan Gigi', 18, y + 0.5);
-    doc.text('Gigi Sulung (d/e/f)', 135, y + 0.5, { align: 'right' });
-    doc.text('Gigi Tetap (D/M/F)', 185, y + 0.5, { align: 'right' });
+    doc.text('Parameter Keadaan Gigi', 18, y + 0.2);
+    doc.text('Gigi Sulung (d/e/f)', 135, y + 0.2, { align: 'right' });
+    doc.text('Gigi Tetap (D/M/F)', 185, y + 0.2, { align: 'right' });
 
-    y += 7;
+    y += 6.5;
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(...TEXT_DARK);
 
@@ -699,38 +703,38 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     toothRows.forEach((row, idx) => {
       if (idx % 2 === 1) {
         doc.setFillColor(...LIGHT_BG);
-        doc.rect(14, y - 3.5, 182, 5, 'F');
+        doc.rect(14, y - 3.2, 182, 4.6, 'F');
       }
       doc.text(row.label, 18, y);
       doc.text((row.sulung || 0).toFixed(2), 135, y, { align: 'right' });
       doc.text((row.tetap || 0).toFixed(2), 185, y, { align: 'right' });
-      y += 5;
+      y += 4.6;
     });
 
-    y += 4;
+    y += 3;
 
     // III. INDEKS PENGALAMAN KARIES (WHO CRITERIA)
     y = drawSectionHeader('III. INDEKS PENGALAMAN KARIES (STANDAR WHO)', y);
 
     // Box 1: Gigi Sulung (def-t)
     doc.setFillColor(...LIGHT_BG);
-    doc.rect(14, y - 3, 88, 22, 'F');
+    doc.rect(14, y - 3, 88, 21, 'F');
     doc.setDrawColor(226, 232, 240);
-    doc.rect(14, y - 3, 88, 22, 'S');
+    doc.rect(14, y - 3, 88, 21, 'S');
 
     doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(9);
+    doc.setFontSize(8.5);
     doc.setTextColor(...ROSE);
-    doc.text('Indeks def-t (Gigi Sulung)', 18, y + 2);
+    doc.text('Indeks def-t (Gigi Sulung)', 18, y + 1.5);
 
-    doc.setFontSize(13);
+    doc.setFontSize(12);
     doc.setTextColor(...NAVY);
-    doc.text((stats.indexAvg.deft || 0).toFixed(2), 18, y + 9);
+    doc.text((stats.indexAvg.deft || 0).toFixed(2), 18, y + 8);
 
     doc.setFontSize(7.5);
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(...TEXT_MUTED);
-    doc.text(`d = ${(stats.indexAvg.d || 0).toFixed(2)} | e = ${(stats.indexAvg.e || 0).toFixed(2)} | f = ${(stats.indexAvg.f || 0).toFixed(2)}`, 18, y + 14);
+    doc.text(`d = ${(stats.indexAvg.d || 0).toFixed(2)} | e = ${(stats.indexAvg.e || 0).toFixed(2)} | f = ${(stats.indexAvg.f || 0).toFixed(2)}`, 18, y + 12.5);
 
     let deftCategory = 'Sangat Rendah (< 1.2)';
     if (stats.indexAvg.deft >= 1.2 && stats.indexAvg.deft < 2.7) deftCategory = 'Rendah (1.2 - 2.6)';
@@ -739,26 +743,26 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     else if (stats.indexAvg.deft >= 6.6) deftCategory = 'Sangat Tinggi (≥ 6.6)';
 
     doc.setFont('Helvetica', 'bold');
-    doc.text(`Kategori: ${deftCategory}`, 18, y + 18);
+    doc.text(`Kategori: ${deftCategory}`, 18, y + 16.5);
 
     // Box 2: Gigi Tetap (DMF-T)
     doc.setFillColor(...LIGHT_BG);
-    doc.rect(108, y - 3, 88, 22, 'F');
-    doc.rect(108, y - 3, 88, 22, 'S');
+    doc.rect(108, y - 3, 88, 21, 'F');
+    doc.rect(108, y - 3, 88, 21, 'S');
 
     doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(9);
+    doc.setFontSize(8.5);
     doc.setTextColor(...ROSE);
-    doc.text('Indeks DMF-T (Gigi Tetap)', 112, y + 2);
+    doc.text('Indeks DMF-T (Gigi Tetap)', 112, y + 1.5);
 
-    doc.setFontSize(13);
+    doc.setFontSize(12);
     doc.setTextColor(...NAVY);
-    doc.text((stats.indexAvg.dmft || 0).toFixed(2), 112, y + 9);
+    doc.text((stats.indexAvg.dmft || 0).toFixed(2), 112, y + 8);
 
     doc.setFontSize(7.5);
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(...TEXT_MUTED);
-    doc.text(`D = ${(stats.indexAvg.D || 0).toFixed(2)} | M = ${(stats.indexAvg.M || 0).toFixed(2)} | F = ${(stats.indexAvg.F || 0).toFixed(2)}`, 112, y + 14);
+    doc.text(`D = ${(stats.indexAvg.D || 0).toFixed(2)} | M = ${(stats.indexAvg.M || 0).toFixed(2)} | F = ${(stats.indexAvg.F || 0).toFixed(2)}`, 112, y + 12.5);
 
     let dmftCategory = 'Sangat Rendah (< 1.2)';
     if (stats.indexAvg.dmft >= 1.2 && stats.indexAvg.dmft < 2.7) dmftCategory = 'Rendah (1.2 - 2.6)';
@@ -767,20 +771,20 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     else if (stats.indexAvg.dmft >= 6.6) dmftCategory = 'Sangat Tinggi (≥ 6.6)';
 
     doc.setFont('Helvetica', 'bold');
-    doc.text(`Kategori: ${dmftCategory}`, 112, y + 18);
+    doc.text(`Kategori: ${dmftCategory}`, 112, y + 16.5);
 
-    y += 24;
+    y += 22;
 
     // Prevalensi Summary Box
     doc.setFillColor(254, 242, 242);
-    doc.rect(14, y, 182, 8, 'F');
+    doc.rect(14, y, 182, 7.5, 'F');
     doc.setFont('Helvetica', 'bold');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8);
     doc.setTextColor(...ROSE);
-    doc.text('Prevalensi Karies Populasional:', 18, y + 5);
+    doc.text('Prevalensi Karies Populasional:', 18, y + 4.8);
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(...TEXT_DARK);
-    doc.text(`Karies Aktif (d+D > 0): ${stats.prevalence.hasCariesCount} orang (${((stats.prevalence.hasCariesPct || 0) * 100).toFixed(1)}%)   |   Bebas Karies (Caries Free): ${stats.prevalence.cariesFreeCount} orang (${((stats.prevalence.cariesFreePct || 0) * 100).toFixed(1)}%)`, 68, y + 5);
+    doc.text(`Karies Aktif (d+D > 0): ${stats.prevalence.hasCariesCount} orang (${((stats.prevalence.hasCariesPct || 0) * 100).toFixed(1)}%)   |   Bebas Karies (Caries Free): ${stats.prevalence.cariesFreeCount} orang (${((stats.prevalence.cariesFreePct || 0) * 100).toFixed(1)}%)`, 66, y + 4.8);
 
     drawPageFooter(1, 2);
 
@@ -789,57 +793,58 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
 
     // Header Banner Page 2
     doc.setFillColor(...NAVY);
-    doc.rect(0, 0, 210, 22, 'F');
+    doc.rect(0, 0, 210, 20, 'F');
     doc.setFillColor(...ROSE);
-    doc.rect(0, 20, 210, 2, 'F');
+    doc.rect(0, 18, 210, 2, 'F');
 
     doc.setTextColor(255, 255, 255);
-    doc.setFontSize(11);
+    doc.setFontSize(10.5);
     doc.setFont('Helvetica', 'bold');
-    doc.text('LAPORAN HASIL SURVEY KESEHATAN GIGI DAN MULUT (Sambungan)', 14, 13);
+    doc.text('LAPORAN HASIL ANALISIS DESKRIPTIF KESEHATAN GIGI (Lanjutan)', 14, 12);
 
-    y = 30;
+    y = 28;
 
     // IV. KEADAAN MUKOSA ORAL, GUSI & INDEKS KEBERSIHAN MULUT (OHI-S)
     y = drawSectionHeader('IV. MUKOSA ORAL, GUSI & INDEKS KEBERSIHAN MULUT (OHI-S)', y);
 
-    doc.setFontSize(8.5);
+    doc.setFontSize(8);
 
     // OHI-S Card
     doc.setFillColor(...LIGHT_BG);
-    doc.rect(14, y - 3, 182, 20, 'F');
+    doc.rect(14, y - 3, 182, 19, 'F');
     doc.setDrawColor(226, 232, 240);
-    doc.rect(14, y - 3, 182, 20, 'S');
+    doc.rect(14, y - 3, 182, 19, 'S');
 
     doc.setFont('Helvetica', 'bold');
     doc.setTextColor(...ROSE);
     doc.text('Rata-Rata Indeks Kebersihan Mulut (OHI-S):', 18, y + 2);
-    doc.setFontSize(12);
+    doc.setFontSize(11);
     doc.setTextColor(...NAVY);
-    doc.text((stats.ohisStats.meanOhis || 0).toFixed(2), 85, y + 2);
+    doc.text((stats.ohisStats.meanOhis || 0).toFixed(2), 82, y + 2);
 
-    doc.setFontSize(8);
+    doc.setFontSize(7.5);
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(...TEXT_MUTED);
-    doc.text(`(Debris Index / DI-S = ${(stats.ohisStats.meanDis || 0).toFixed(2)}  |  Calculus Index / CI-S = ${(stats.ohisStats.meanCis || 0).toFixed(2)})`, 102, y + 2);
+    doc.text(`(Debris Index / DI-S = ${(stats.ohisStats.meanDis || 0).toFixed(2)}  |  Calculus Index / CI-S = ${(stats.ohisStats.meanCis || 0).toFixed(2)})`, 96, y + 2);
 
     doc.setFont('Helvetica', 'bold');
     doc.setTextColor(...TEXT_DARK);
-    doc.text('Distribusi Kebersihan Mulut:', 18, y + 10);
+    doc.setFontSize(8);
+    doc.text('Distribusi Kebersihan Mulut:', 18, y + 9.5);
     doc.setFont('Helvetica', 'normal');
-    doc.text(`• Baik (0.0 - 1.2): ${stats.ohisStats.baikCount} org (${((stats.ohisStats.baikPct || 0) * 100).toFixed(1)}%)`, 65, y + 10);
-    doc.text(`• Sedang (1.3 - 3.0): ${stats.ohisStats.sedangCount} org (${((stats.ohisStats.sedangPct || 0) * 100).toFixed(1)}%)`, 108, y + 10);
-    doc.text(`• Buruk (3.1 - 6.0): ${stats.ohisStats.burukCount} org (${((stats.ohisStats.burukPct || 0) * 100).toFixed(1)}%)`, 152, y + 10);
+    doc.text(`• Baik (0.0 - 1.2): ${stats.ohisStats.baikCount} org (${((stats.ohisStats.baikPct || 0) * 100).toFixed(1)}%)`, 62, y + 9.5);
+    doc.text(`• Sedang (1.3 - 3.0): ${stats.ohisStats.sedangCount} org (${((stats.ohisStats.sedangPct || 0) * 100).toFixed(1)}%)`, 104, y + 9.5);
+    doc.text(`• Buruk (3.1 - 6.0): ${stats.ohisStats.burukCount} org (${((stats.ohisStats.burukPct || 0) * 100).toFixed(1)}%)`, 148, y + 9.5);
 
-    y += 22;
+    y += 20;
 
     // Mukosa & Gusi Row
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(...TEXT_DARK);
     doc.text(`• Persentase Gusi Berdarah (Bleeding on Probing): ${((stats.mukosaPct.gusiBerdarah || 0) * 100).toFixed(2)}%`, 18, y);
-    doc.text(`• Persentase Lesi Mukosa Oral (Oral Mucosal Lesion): ${((stats.mukosaPct.lesiMukosaOral || 0) * 100).toFixed(2)}%`, 110, y);
+    doc.text(`• Persentase Lesi Mukosa Oral (Oral Mucosal Lesion): ${((stats.mukosaPct.lesiMukosaOral || 0) * 100).toFixed(2)}%`, 112, y);
 
-    y += 10;
+    y += 9;
 
     // V. RENCANA TINDAK LANJUT & SISTEM RUJUKAN
     y = drawSectionHeader('V. RENCANA TINDAK LANJUT & SISTEM RUJUKAN', y);
@@ -849,22 +854,22 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     doc.text('A. Kebutuhan Perawatan Gigi:', 18, y);
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(...TEXT_MUTED);
-    doc.text(`• Perlu Perawatan Segera: ${((stats.tindakLanjutPct.perluPerawatanSegera || 0) * 100).toFixed(1)}%`, 18, y + 5);
-    doc.text(`• Perlu Perawatan Tidak Segera: ${((stats.tindakLanjutPct.perluPerawatanTidakSegera || 0) * 100).toFixed(1)}%`, 18, y + 10);
-    doc.text(`• Memerlukan Rujukan Faskes Lanjutan: ${((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%`, 18, y + 15);
+    doc.text(`• Perlu Perawatan Segera: ${((stats.tindakLanjutPct.perluPerawatanSegera || 0) * 100).toFixed(1)}%`, 18, y + 4.5);
+    doc.text(`• Perlu Perawatan Tidak Segera: ${((stats.tindakLanjutPct.perluPerawatanTidakSegera || 0) * 100).toFixed(1)}%`, 18, y + 9);
+    doc.text(`• Memerlukan Rujukan Lanjutan: ${((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}%`, 18, y + 13.5);
 
     doc.setFont('Helvetica', 'bold');
     doc.setTextColor(...TEXT_DARK);
     doc.text('B. Distribusi Tujuan Rujukan:', 110, y);
     doc.setFont('Helvetica', 'normal');
     doc.setTextColor(...TEXT_MUTED);
-    doc.text(`• Puskesmas: ${((stats.tindakLanjutPct.dirujukKePuskesmas || 0) * 100).toFixed(1)}%`, 110, y + 5);
-    doc.text(`• RS Umum: ${((stats.tindakLanjutPct.dirujukKeRSUmum || 0) * 100).toFixed(1)}%`, 110, y + 10);
-    doc.text(`• RSGM / RS Gigi & Mulut: ${((stats.tindakLanjutPct.dirujukKeRSGM || 0) * 100).toFixed(1)}%`, 110, y + 15);
-    doc.text(`• Klinik Pratama: ${((stats.tindakLanjutPct.dirujukKeKlinikPratama || 0) * 100).toFixed(1)}%`, 110, y + 20);
-    doc.text(`• Klinik Utama: ${((stats.tindakLanjutPct.dirujukKeKlinikUtama || 0) * 100).toFixed(1)}%`, 110, y + 25);
+    doc.text(`• Puskesmas: ${((stats.tindakLanjutPct.dirujukKePuskesmas || 0) * 100).toFixed(1)}%`, 110, y + 4.5);
+    doc.text(`• RS Umum: ${((stats.tindakLanjutPct.dirujukKeRSUmum || 0) * 100).toFixed(1)}%`, 110, y + 9);
+    doc.text(`• RSGM / RSKGM: ${((stats.tindakLanjutPct.dirujukKeRSGM || 0) * 100).toFixed(1)}%`, 110, y + 13.5);
+    doc.text(`• Klinik Pratama: ${((stats.tindakLanjutPct.dirujukKeKlinikPratama || 0) * 100).toFixed(1)}%`, 110, y + 18);
+    doc.text(`• Klinik Utama: ${((stats.tindakLanjutPct.dirujukKeKlinikUtama || 0) * 100).toFixed(1)}%`, 110, y + 22.5);
 
-    y += 32;
+    y += 28;
 
     // VI. REKOMENDASI & PENGESAHAN
     y = drawSectionHeader('VI. REKOMENDASI KLINIS & LEMBAR PENGESAHAN', y);
@@ -879,16 +884,21 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     const rec2 = `2. Pelayanan Intervensi Dini & Penambalan: Lakukan tumpatan/fissure sealant pada ${((stats.prevalence.hasCariesPct || 0) * 100).toFixed(1)}% responden dengan karies aktif sebelum keparahan meningkat.`;
     const rec3 = `3. Pemantauan Periodik & Rujukan: Jadwalkan pemeriksaan berkala 6 bulan sekali dan fasilitasi rujukan bagi ${((stats.tindakLanjutPct.perluDirujuk || 0) * 100).toFixed(1)}% responden yang butuh faskes lanjutan.`;
 
-    const lines1 = doc.splitTextToSize(rec1, 178);
-    const lines2 = doc.splitTextToSize(rec2, 178);
-    const lines3 = doc.splitTextToSize(rec3, 178);
+    const lines1 = doc.splitTextToSize(rec1, 176);
+    const lines2 = doc.splitTextToSize(rec2, 176);
+    const lines3 = doc.splitTextToSize(rec3, 176);
 
-    doc.text(lines1, 18, y + 5);
-    y += lines1.length * 4 + 4;
+    doc.text(lines1, 18, y + 4.5);
+    y += lines1.length * 3.8 + 3.5;
     doc.text(lines2, 18, y);
-    y += lines2.length * 4 + 4;
+    y += lines2.length * 3.8 + 3.5;
     doc.text(lines3, 18, y);
-    y += lines3.length * 4 + 10;
+    y += lines3.length * 3.8 + 8;
+
+    // Ensure signature block starts safely above footer (max y = 242)
+    if (y > 242) {
+      y = 242;
+    }
 
     // Signature Block
     doc.setFont('Helvetica', 'normal');
@@ -898,25 +908,25 @@ export function exportToPdf(respondents: RespondentData[] = [], sessionName: str
     const sigColRight = 125;
 
     doc.text('Mengetahui,', sigColLeft, y);
-    doc.text('Pemeriksa / Koordinator Survey', sigColLeft, y + 4);
+    doc.text('Pemeriksa / Koordinator Survei', sigColLeft, y + 4);
     doc.setFont('Helvetica', 'bold');
     const surveyorName = formatSurveyorName(safeRespondents.length > 0 ? safeRespondents[0]?.createdBy : undefined);
-    doc.text(surveyorName, sigColLeft, y + 22);
+    doc.text(surveyorName, sigColLeft, y + 20);
     doc.setFont('Helvetica', 'normal');
-    doc.text('SIP / NIP Terapis Gigi', sigColLeft, y + 27);
+    doc.text('SIP / NIP Terapis Gigi', sigColLeft, y + 24.5);
 
     doc.text('Disetujui oleh,', sigColRight, y);
-    doc.text(`Kepala ${instansi.nama}`, sigColRight, y + 4);
+    doc.text(`Kepala ${instansi.nama.length > 30 ? instansi.nama.substring(0, 28) + '..' : instansi.nama}`, sigColRight, y + 4);
     doc.setFont('Helvetica', 'bold');
-    doc.text(instansi.kepala, sigColRight, y + 22);
+    doc.text(instansi.kepala, sigColRight, y + 20);
     doc.setFont('Helvetica', 'normal');
-    doc.text(instansi.nip, sigColRight, y + 27);
+    doc.text(instansi.nip, sigColRight, y + 24.5);
 
     drawPageFooter(2, 2);
 
-    // Trigger browser download
+    // Trigger browser download with requested filename format: laporan_hasil_analisis_deskriptif
     const cleanName = safeSessionName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-    doc.save(`laporan_survey_gigi_${cleanName}.pdf`);
+    doc.save(`laporan_hasil_analisis_deskriptif_${cleanName}.pdf`);
   } catch (err: any) {
     console.error('Gagal mengekspor PDF:', err);
     alert('Gagal mengunduh Laporan PDF: ' + (err.message || 'Terjadi kesalahan sistem'));
@@ -1102,7 +1112,7 @@ export function exportReferralPdf(respondent: RespondentData) {
   doc.save(`Surat_Rujukan_${respondent.nama.replace(/[^a-z0-9]/gi, '_')}.pdf`);
 }
 
-// 5. Generate Indonesian Dentists' Survey Sample (20 Realistic Respondents)
+// 5. Generate Indonesian Dentists' Survey Sample (100 Realistic Respondents)
 export function generateMockRespondents(): RespondentData[] {
-  return [...DUMMY_RESPONDENTS_20];
+  return [...DUMMY_RESPONDENTS_100];
 }

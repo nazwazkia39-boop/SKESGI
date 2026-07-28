@@ -401,21 +401,21 @@ export default function Login({ onLoginSuccess }: LoginProps) {
   }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-pink-100/50 dark:bg-slate-950 transition-all duration-300 font-sans" id="login-container">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950 transition-all duration-300 font-sans" id="login-container">
       {/* Background patterns */}
-      <div className="absolute inset-0 bg-[radial-gradient(#f472b640_1px,transparent_1px)] [background-size:20px_20px] dark:bg-[radial-gradient(#ec489920_1.5px,transparent_1.5px)] opacity-60 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(#0d948830_1px,transparent_1px)] [background-size:20px_20px] dark:bg-[radial-gradient(#14b8a620_1.5px,transparent_1.5px)] opacity-60 pointer-events-none" />
 
       <motion.div 
         layout
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
-        className={`w-full ${isRegisterMode ? 'max-w-2xl' : 'max-w-md'} bg-pink-50/90 dark:bg-slate-900 border border-pink-200 dark:border-slate-800 rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden transition-all duration-300`}
+        className={`w-full ${isRegisterMode ? 'max-w-2xl' : 'max-w-md'} bg-white/95 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden transition-all duration-300`}
         id="login-card"
       >
         {/* Subtle Decorative Glows */}
-        <div className="absolute -top-10 -left-10 w-44 h-44 bg-pink-400/20 dark:bg-pink-600/10 rounded-full blur-3xl -z-10" />
-        <div className="absolute -bottom-10 -right-10 w-44 h-44 bg-rose-400/20 dark:bg-rose-600/10 rounded-full blur-3xl -z-10" />
+        <div className="absolute -top-10 -left-10 w-44 h-44 bg-teal-500/10 dark:bg-teal-500/10 rounded-full blur-3xl -z-10" />
+        <div className="absolute -bottom-10 -right-10 w-44 h-44 bg-emerald-500/10 dark:bg-emerald-500/10 rounded-full blur-3xl -z-10" />
 
         {/* Application Logo & Brand */}
         <div className="flex flex-col items-center mb-8 text-center">
@@ -423,13 +423,13 @@ export default function Login({ onLoginSuccess }: LoginProps) {
             initial={{ scale: 0.8 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.1, type: 'spring' }}
-            className="w-16 h-16 bg-gradient-to-tr from-rose-500 to-pink-400 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-rose-500/20 mb-4 border border-rose-300/30"
+            className="w-16 h-16 bg-gradient-to-br from-teal-500 to-emerald-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-teal-500/20 mb-4 border border-teal-400/30"
           >
             <HeartPulse className="w-9 h-9 text-white" />
           </motion.div>
-          <h2 className="text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-none font-display">DentaSync Pro</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-bold tracking-wider mt-2 uppercase">Aplikasi Survey &amp; Rekam Medis Kesehatan Gigi</p>
-          <div className="w-20 h-1 bg-gradient-to-r from-rose-400 to-pink-300 rounded-full mt-3.5" />
+          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none font-display">DentaSync Pro</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-extrabold tracking-wider mt-2 uppercase">Aplikasi Survey &amp; Rekam Medis Kesehatan Gigi</p>
+          <div className="w-20 h-1 bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full mt-3.5" />
         </div>
 
         {errorMessage && (
@@ -500,7 +500,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                       placeholder="nama@instansi.id"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-rose-500 transition placeholder-slate-400 font-medium"
+                      className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-teal-500 transition placeholder-slate-400 font-medium"
                       required
                     />
                   </div>
@@ -517,7 +517,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                         setErrorMessage('');
                         setSuccessMessage('');
                       }}
-                      className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline transition cursor-pointer"
+                      className="text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline transition cursor-pointer"
                     >
                       Lupa Password?
                     </button>
@@ -531,7 +531,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                       placeholder="Masukkan kata sandi Anda"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-11 pr-11 py-3 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-rose-500 transition placeholder-slate-400 font-medium"
+                      className="w-full pl-11 pr-11 py-3 bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-teal-500 transition placeholder-slate-400 font-medium"
                       required
                     />
                     <button
@@ -561,7 +561,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                   
                   <div className="flex items-center gap-3">
                     {/* CAPTCHA display card */}
-                    <div className="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 rounded-xl px-4 py-2.5 font-mono text-xl font-extrabold tracking-widest text-rose-800 dark:text-rose-300 select-none flex items-center shadow-xs italic relative overflow-hidden w-36 justify-center">
+                    <div className="bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800/60 rounded-xl px-4 py-2.5 font-mono text-xl font-extrabold tracking-widest text-teal-800 dark:text-teal-300 select-none flex items-center shadow-xs italic relative overflow-hidden w-36 justify-center">
                       <span className="relative z-10">{captchaText}</span>
                     </div>
                     
@@ -571,7 +571,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                       placeholder="CAPTCHA"
                       value={userCaptcha}
                       onChange={(e) => setUserCaptcha(e.target.value)}
-                      className="flex-1 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-rose-500 transition placeholder-slate-400 font-extrabold text-center tracking-widest uppercase"
+                      className="flex-1 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:border-teal-500 transition placeholder-slate-400 font-extrabold text-center tracking-widest uppercase"
                       maxLength={6}
                       required
                     />
@@ -586,7 +586,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                     className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold cursor-pointer transition select-none"
                   >
                     {rememberMe ? (
-                      <CheckSquare className="w-4.5 h-4.5 text-blue-600" />
+                      <CheckSquare className="w-4.5 h-4.5 text-teal-600 dark:text-teal-400" />
                     ) : (
                       <Square className="w-4.5 h-4.5 text-slate-400 dark:text-slate-600" />
                     )}
@@ -598,7 +598,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 disabled:opacity-50 text-white font-extrabold text-xs py-3.5 rounded-xl transition duration-200 shadow-md shadow-rose-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed uppercase tracking-wider mt-3"
+                  className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 disabled:opacity-50 text-white font-extrabold text-xs py-3.5 rounded-xl transition duration-200 shadow-md shadow-teal-600/20 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed uppercase tracking-wider mt-3"
                   id="btn-login-submit"
                 >
                   {loading ? (
@@ -608,7 +608,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4.5 h-4.5 text-pink-100" />
+                      <Sparkles className="w-4.5 h-4.5 text-teal-100" />
                       <span>Masuk ke Aplikasi</span>
                     </>
                   )}
@@ -623,9 +623,9 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                       setErrorMessage('');
                       setSuccessMessage('');
                     }}
-                    className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline transition cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
+                    className="text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline transition cursor-pointer flex items-center justify-center gap-1.5 mx-auto"
                   >
-                    <UserCheck className="w-4 h-4 text-rose-500" />
+                    <UserCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     Belum punya akun? Daftar Akun Baru
                   </button>
                 </div>

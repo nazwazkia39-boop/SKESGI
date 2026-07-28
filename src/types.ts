@@ -36,6 +36,20 @@ export interface TindakLanjutState {
   dirujukKe: 'puskesmas' | 'rs_umum' | 'rsgm_rskgm' | 'klinik_pratama' | 'klinik_utama' | 'tidak_dirujuk';
 }
 
+export interface PlaqueAnalysisResult {
+  imageUrl?: string;
+  plaqueCoveragePercent: number; // e.g., 35.4
+  plaqueCategory: 'Baik' | 'Sedang' | 'Buruk';
+  statusOHIS: string; // e.g. "Sedang (20% - 50%)"
+  analysisTimestamp: string; // ISO string
+  detectedAreasCount: number;
+  debrisIndex?: number;
+  calculusIndex?: number;
+  recommendations: string[];
+  notes?: string;
+  attachedToPatientName?: string;
+}
+
 export interface RespondentData {
   id?: string;
   nama: string;
@@ -99,6 +113,9 @@ export interface RespondentData {
   diagnosis?: string;
   tindakan?: string;
   edukasi?: string;
+
+  // AI Plaque Detection Result
+  plaqueAnalysis?: PlaqueAnalysisResult;
 
   // Metadata
   createdBy: string; // User email or "Anonim"

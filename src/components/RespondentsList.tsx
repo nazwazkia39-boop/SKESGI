@@ -19,9 +19,14 @@ import Odontogram from './Odontogram';
 interface RespondentsListProps {
   respondents: RespondentData[];
   onDeleteRespondent?: (id: string) => Promise<void>;
+  onLoadMockData?: () => Promise<void>;
+  onClearAllData?: () => Promise<void>;
 }
 
-export default function RespondentsList({ respondents, onDeleteRespondent }: RespondentsListProps) {
+export default function RespondentsList({ 
+  respondents, 
+  onDeleteRespondent
+}: RespondentsListProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [genderFilter, setGenderFilter] = useState('all');
   const [ageGroupFilter, setAgeGroupFilter] = useState('all');
@@ -81,25 +86,30 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
       {/* Filtering Header Card */}
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xs border border-slate-200/80 dark:border-slate-800" id="filters-container">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
-            Pencarian &amp; Saringan Data Responden Pasien ({filtered.length} Pasien)
-          </h3>
-          {(startDate || endDate || genderFilter !== 'all' || ageGroupFilter !== 'all' || referralFilter !== 'all' || searchTerm) && (
-            <button
-              onClick={() => {
-                setSearchTerm('');
-                setGenderFilter('all');
-                setAgeGroupFilter('all');
-                setReferralFilter('all');
-                setStartDate('');
-                setEndDate('');
-                setCurrentPage(1);
-              }}
-              className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
-            >
-              Reset Semua Filter
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-widest font-display flex items-center gap-2">
+              Daftar Pasien Responden ({filtered.length} Pasien dari {respondents.length} Total)
+            </h3>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {(startDate || endDate || genderFilter !== 'all' || ageGroupFilter !== 'all' || referralFilter !== 'all' || searchTerm) && (
+              <button
+                onClick={() => {
+                  setSearchTerm('');
+                  setGenderFilter('all');
+                  setAgeGroupFilter('all');
+                  setReferralFilter('all');
+                  setStartDate('');
+                  setEndDate('');
+                  setCurrentPage(1);
+                }}
+                className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+              >
+                Reset Filter
+              </button>
+            )}
+          </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -455,6 +465,44 @@ export default function RespondentsList({ respondents, onDeleteRespondent }: Res
                   </div>
                 </div>
               </div>
+
+              {/* AI Plaque Analysis Result (If Attached) */}
+              {selectedRespondent.plaqueAnalysis && (
+                <div className="border border-rose-200/50 dark:border-rose-900/40 bg-gradient-to-r from-rose-50/40 to-pink-50/20 dark:from-rose-950/20 dark:to-slate-900 p-4 rounded-2xl space-y-3">
+                  <div className="flex items-center justify-between border-b border-rose-200/30 pb-2">
+                    <span className="font-extrabold text-rose-900 dark:text-rose-300 text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-rose-600" /> Hasil AI Plak Detektor
+                    </span>
+                    <span className="bg-rose-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full">
+                      Cakupan: {selectedRespondent.plaqueAnalysis.plaqueCoveragePercent}%
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-400 font-bold uppercase block">Kategori OHI-S</span>
+                      <strong className="text-slate-800 dark:text-slate-100 font-black">
+                        {selectedRespondent.plaqueAnalysis.plaqueCategory} ({selectedRespondent.plaqueAnalysis.statusOHIS})
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 font-bold uppercase block">Region Terdeteksi</span>
+                      <strong className="text-slate-800 dark:text-slate-100 font-black">
+                        {selectedRespondent.plaqueAnalysis.detectedAreasCount} Area Plak
+                      </strong>
+                    </div>
+                  </div>
+
+                  {selectedRespondent.plaqueAnalysis.recommendations && selectedRespondent.plaqueAnalysis.recommendations.length > 0 && (
+                    <div className="space-y-1 text-xs pt-1">
+                      <span className="text-[10px] text-slate-500 font-bold uppercase block">Rekomendasi Utama:</span>
+                      <p className="text-slate-700 dark:text-slate-300 font-semibold bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-700">
+                        {selectedRespondent.plaqueAnalysis.recommendations[0]}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Modal Footer */}
