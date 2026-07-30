@@ -99,6 +99,15 @@ export interface RespondentData {
     kategori: 'Baik' | 'Sedang' | 'Buruk';
   };
 
+  // Quigley-Hein Plaque Index (Turesky et al. modification)
+  plaqueIndexQuigleyHein?: {
+    scores: Record<string, number>;
+    totalScore: number;
+    examinedSurfacesCount: number;
+    plaqueIndexScore: number;
+    kategori: 'Bersih / Baik' | 'Kurang Bersih / Perlu Ditingkatkan';
+  };
+
   // Informed Consent State
   consent?: {
     approved: boolean;

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { FileSignature, Trash2, CheckCircle2, ShieldAlert, Printer, Download, ArrowRight } from 'lucide-react';
+import { FileSignature, Trash2, CheckCircle2, ShieldAlert, Printer, Download, ArrowRight, AlertCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { jsPDF } from 'jspdf';
 
@@ -143,22 +143,10 @@ export default function InformedConsent({
   };
 
   const handleApplyConsent = () => {
-    if (!approved) {
-      alert("Anda harus menyetujui lembar informed consent dengan mencentang kotak persetujuan.");
-      return;
-    }
-    if (!approvedName.trim()) {
-      alert("Harap isi nama responden atau wali yang memberikan persetujuan.");
-      return;
-    }
-    if (!signatureSaved && !initialData?.signatureBase64) {
-      alert("Harap tanda tangan pada area digital pad lalu klik 'Simpan Tanda Tangan'.");
-      return;
-    }
-
+    // Non-blocking optional consent submission
     onConsentSave({
-      approved: true,
-      approvedName: approvedName.trim(),
+      approved: approved,
+      approvedName: approvedName.trim() || respondentNameDefault || 'Belum Diisi',
       relationship,
       examinerName: examinerName.trim() || 'Terapis Gigi',
       timestamp: initialData?.timestamp || new Date().toLocaleString('id-ID'),
@@ -258,6 +246,14 @@ export default function InformedConsent({
           <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold">Lembar persetujuan tindakan medis dan keikutsertaan survei dental</p>
         </div>
       </div>
+
+      {/* Optional Status Badge Banner */}
+      {(!approved || !signatureImg) && (
+        <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-900/40 rounded-2xl text-xs font-semibold shadow-2xs">
+          <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+          <span>Informed Consent: Belum Ditandatangani (Dapat Diisi Belakangan)</span>
+        </div>
+      )}
 
       {/* Information Box */}
       <div className="bg-rose-50/40 dark:bg-slate-800/40 border border-rose-100/50 dark:border-slate-800 rounded-2xl p-4.5 text-xs text-slate-600 dark:text-slate-300 space-y-3 leading-relaxed">
@@ -422,9 +418,9 @@ export default function InformedConsent({
           <button
             type="button"
             onClick={handleApplyConsent}
-            className="flex items-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-md shadow-rose-600/20 hover:scale-103 transition cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-md shadow-teal-600/20 hover:scale-103 transition cursor-pointer"
           >
-            <span>Setujui &amp; Mulai Pemeriksaan</span>
+            <span>Lanjutkan ke Identitas</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         )}

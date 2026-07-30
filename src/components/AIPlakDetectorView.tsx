@@ -22,6 +22,7 @@ import {
   Sparkle
 } from 'lucide-react';
 import { RespondentData, PlaqueAnalysisResult, UserProfile } from '../types';
+import QuigleyHeinPlaqueIndexView from './QuigleyHeinPlaqueIndexView';
 
 interface AIPlakDetectorViewProps {
   respondents: RespondentData[];
@@ -38,6 +39,9 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
   currentSessionName,
   onNavigateToForm
 }) => {
+  // Main view tab (AI Scanning vs Manual Quigley-Hein Plaque Index)
+  const [mainTab, setMainTab] = useState<'ai' | 'quigley_hein'>('ai');
+
   // Input mode
   const [inputMode, setInputMode] = useState<'upload' | 'camera' | 'sample'>('upload');
   
@@ -438,12 +442,62 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
             AI Plak Detektor (Analisis Kebersihan Mulut)
           </h2>
           <p className="text-slate-300 text-xs sm:text-sm leading-relaxed font-medium">
-            Deteksi otomatis akumulasi plak, kalkulus, dan kotoran debris pada permukaan gigi menggunakan segmentasi citra digital untuk menghitung skor persentase plak dan klasifikasi status OHI-S.
+            Deteksi otomatis akumulasi plak, kalkulus, dan kotoran debris pada permukaan gigi menggunakan segmentasi citra digital atau gunakan modul kalkulator Indeks Plak Quigley-Hein.
           </p>
+
+          {/* Mode Navigation Tabs */}
+          <div className="flex items-center gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setMainTab('ai')}
+              className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold transition cursor-pointer flex items-center gap-2 ${
+                mainTab === 'ai'
+                  ? 'bg-white text-teal-950 shadow-md font-black'
+                  : 'bg-teal-950/60 text-teal-200 hover:bg-teal-900/80 border border-teal-800/40'
+              }`}
+            >
+              <Sparkles className="w-4 h-4 text-teal-400" />
+              <span>Pindai Foto AI (Otomatis)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMainTab('quigley_hein')}
+              className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold transition cursor-pointer flex items-center gap-2 ${
+                mainTab === 'quigley_hein'
+                  ? 'bg-white text-teal-950 shadow-md font-black'
+                  : 'bg-teal-950/60 text-teal-200 hover:bg-teal-900/80 border border-teal-800/40'
+              }`}
+            >
+              <FileText className="w-4 h-4 text-emerald-400" />
+              <span>Pengukuran Indeks Plak (Quigley-Hein)</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Main Grid: Left Controls & Input / Right Visualization & Results */}
+      {mainTab === 'quigley_hein' ? (
+        <QuigleyHeinPlaqueIndexView 
+          respondents={respondents}
+          onAttachToPatient={async (resId, data) => {
+            if (onAttachToPatient) {
+              await onAttachToPatient(resId, {
+                plaqueCoveragePercent: Number((data.plaqueIndexScore * 20).toFixed(1)),
+                plaqueCategory: data.plaqueIndexScore < 2.0 ? 'Baik' : 'Buruk',
+                statusOHIS: data.kategori,
+                analysisTimestamp: new Date().toISOString(),
+                detectedAreasCount: data.totalScore,
+                recommendations: [
+                  data.plaqueIndexScore < 2.0 
+                    ? 'Kebersihan gigi baik (Skor < 2). Pertahankan menyikat gigi teratur 2x sehari.'
+                    : 'Skor plak tinggi (Skor ≥ 2). Disarankan pembersihan plak/scaling dan menyikat gigi lebih cermat.'
+                ]
+              });
+            }
+          }}
+          currentUser={currentUser}
+        />
+      ) : (
+      /* Main Grid: Left Controls & Input / Right Visualization & Results */
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* Left Column: Image Source Selection & Capture (5 Cols) */}
@@ -913,6 +967,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
         </div>
 
       </div>
+      )}
 
       {/* Modal: Attach to Patient Record */}
       {showPatientModal && (

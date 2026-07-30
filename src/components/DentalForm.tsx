@@ -716,11 +716,6 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!consent?.approved) {
-      alert("Informed Consent harus disetujui terlebih dahulu di Step 1.");
-      setWizardStep(1);
-      return;
-    }
     if (!nama.trim()) {
       alert("Harap isi nama responden di Step 2.");
       setWizardStep(2);
@@ -729,6 +724,15 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
 
     setSaving(true);
     try {
+      const consentPayload = consent || {
+        approved: false,
+        approvedName: nama.trim() || 'Belum Ditandatangani',
+        relationship: 'Diri Sendiri',
+        examinerName: auth.currentUser?.displayName || 'Terapis Gigi',
+        timestamp: new Date().toLocaleString('id-ID'),
+        signatureBase64: ''
+      };
+
       const respondentPayload: Omit<RespondentData, 'id' | 'createdAt' | 'createdBy'> = {
         nama: nama.trim(),
         tanggalInput: new Date().toISOString().split('T')[0],
@@ -774,14 +778,7 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
           ohisScore: ohisCalculations.ohisScore,
           kategori: ohisCalculations.kategori
         },
-        consent: {
-          approved: consent.approved,
-          approvedName: consent.approvedName,
-          relationship: consent.relationship,
-          examinerName: consent.examinerName,
-          timestamp: consent.timestamp,
-          signatureBase64: consent.signatureBase64
-        },
+        consent: consentPayload,
         diagnosis: diagnosis.trim() || 'Karies terhenti / kavitasi minimal.',
         tindakan: tindakan.trim() || (perluPerawatanSegera ? 'Rencana penumpatan fusi karies.' : 'Dental prophylaxis / scaling.'),
         edukasi: edukasi.trim() || 'Edukasi teknik sikat gigi 2x sehari dan pembatasan makanan kariogenik.'
@@ -895,11 +892,6 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
                 key={item.step}
                 type="button"
                 onClick={() => {
-                  // Prevent skipping past consent unless approved
-                  if (item.step > 1 && !consent?.approved) {
-                    alert("Harap lengkapi dan setujui Informed Consent terlebih dahulu.");
-                    return;
-                  }
                   setWizardStep(item.step);
                 }}
                 className={`text-center py-2 px-1 rounded-xl transition duration-150 cursor-pointer ${
@@ -1392,10 +1384,17 @@ export default function DentalForm({ onSaveRespondent, nextRespondentNumber }: D
 
                   <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-xl space-y-1 border border-slate-100 dark:border-slate-800">
                     <span className="text-[9px] text-slate-400 font-black uppercase tracking-wider block">Informed Consent</span>
-                    <span className="text-emerald-600 flex items-center gap-1.5 uppercase text-[10px] font-black">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                      Clear &amp; Approved
-                    </span>
+                    {consent?.approved && (consent.signatureBase64 || consent.approvedName) ? (
+                      <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 uppercase text-[10px] font-black">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        Disetujui ({consent.approvedName})
+                      </span>
+                    ) : (
+                      <span className="text-amber-700 dark:text-amber-400 flex items-center gap-1 text-[10px] font-bold">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-500" />
+                        Informed Consent: Belum Ditandatangani (Dapat Diisi Belakangan)
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
