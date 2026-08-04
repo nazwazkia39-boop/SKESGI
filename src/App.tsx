@@ -57,6 +57,7 @@ import StatistikView from './components/StatistikView';
 import BivariateAnalysisView from './components/BivariateAnalysisView';
 import AIPlakDetectorView from './components/AIPlakDetectorView';
 import NormalityTestView from './components/NormalityTestView';
+import MultivariateAnalysisView from './components/MultivariateAnalysisView';
 
 // Extra Views for Restructured Menus
 import {
@@ -110,14 +111,13 @@ const navigationConfig = [
   },
   {
     id: 'laporan_analitik',
-    label: 'Laporan & Ekspor',
+    label: 'Analisis Statistik & Biostatistik',
     icon: 'query_stats',
     submenus: [
-      { id: 'analisis_deskriptif', label: 'Analisis Deskriptif', icon: 'analytics' },
-      { id: 'analisis_bivariat', label: 'Analisis Bivariat', icon: 'compare_arrows' },
-      { id: 'uji_normalitas', label: 'Uji Normalitas Data', icon: 'area_chart' },
-      { id: 'laporan', label: 'Laporan Detail', icon: 'assessment' },
-      { id: 'ekspor_data', label: 'Ekspor Data', icon: 'file_download' }
+      { id: 'analisis_deskriptif', label: '1. Univariat', icon: 'analytics' },
+      { id: 'uji_normalitas', label: '2. Uji Asumsi', icon: 'area_chart' },
+      { id: 'analisis_bivariat', label: '3. Analisis Bivariat', icon: 'compare_arrows' },
+      { id: 'laporan', label: '4. Laporan Detail', icon: 'assessment' }
     ]
   },
   {
@@ -1183,17 +1183,7 @@ export default function App() {
                           : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
-                      <TrendingUp className="w-4 h-4" /> Ringkasan &amp; Grafik
-                    </button>
-                    <button
-                      onClick={() => setActiveSubmenu('analisis_bivariat')}
-                      className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
-                        activeSubmenu === 'analisis_bivariat'
-                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
-                      }`}
-                    >
-                      <GitCompare className="w-4 h-4" /> Analisis Bivariat
+                      <TrendingUp className="w-4 h-4" /> 1. Univariat
                     </button>
                     <button
                       onClick={() => setActiveSubmenu('uji_normalitas')}
@@ -1203,7 +1193,17 @@ export default function App() {
                           : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
-                      <Activity className="w-4 h-4" /> Uji Normalitas
+                      <Activity className="w-4 h-4" /> 2. Uji Asumsi
+                    </button>
+                    <button
+                      onClick={() => setActiveSubmenu('analisis_bivariat')}
+                      className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
+                        activeSubmenu === 'analisis_bivariat'
+                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
+                      }`}
+                    >
+                      <GitCompare className="w-4 h-4" /> 3. Analisis Bivariat
                     </button>
                     <button
                       onClick={() => setActiveSubmenu('laporan')}
@@ -1213,30 +1213,13 @@ export default function App() {
                           : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
                       }`}
                     >
-                      <FileSpreadsheet className="w-4 h-4" /> Laporan Detail
-                    </button>
-                    <button
-                      onClick={() => setActiveSubmenu('ekspor_data')}
-                      className={`px-4 py-2 text-xs font-bold rounded-xl transition cursor-pointer flex items-center gap-2 shrink-0 ${
-                        activeSubmenu === 'ekspor_data'
-                          ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-teal-50/50'
-                      }`}
-                    >
-                      <Download className="w-4 h-4" /> Unduh &amp; Ekspor Data
+                      <FileSpreadsheet className="w-4 h-4" /> 4. Laporan Detail
                     </button>
                   </div>
 
                   {/* Submenu Views */}
                   {(activeSubmenu === 'analisis_deskriptif' || activeSubmenu === '') && (
                     <StatistikView
-                      respondents={respondents}
-                      currentUser={currentUser}
-                      currentSessionName={currentSessionName}
-                    />
-                  )}
-                  {activeSubmenu === 'analisis_bivariat' && (
-                    <BivariateAnalysisView
                       respondents={respondents}
                       currentUser={currentUser}
                       currentSessionName={currentSessionName}
@@ -1249,11 +1232,15 @@ export default function App() {
                       currentSessionName={currentSessionName}
                     />
                   )}
-                  {activeSubmenu === 'laporan' && (
-                    <LaporanDetail respondents={respondents} />
+                  {activeSubmenu === 'analisis_bivariat' && (
+                    <BivariateAnalysisView
+                      respondents={respondents}
+                      currentUser={currentUser}
+                      currentSessionName={currentSessionName}
+                    />
                   )}
-                  {activeSubmenu === 'ekspor_data' && (
-                    <EksporDataHub respondents={respondents} currentSessionName={currentSessionName} />
+                  {activeSubmenu === 'laporan' && (
+                    <LaporanDetail respondents={respondents} currentSessionName={currentSessionName} />
                   )}
                 </div>
               )}

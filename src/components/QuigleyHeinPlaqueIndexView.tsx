@@ -84,8 +84,8 @@ const SCORE_GUIDES = [
     score: 5,
     title: 'Skor 5 - Plak >2/3 Gigi',
     description: 'Plak kotoran menutupi lebih dari 2/3 permukaan gigi (hampir seluruh gigi).',
-    color: 'rose',
-    badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border-rose-300',
+    color: 'red',
+    badgeClass: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 border-red-300',
     barFill: 'w-full',
     illustration: '🔴 >2/3 Bagian Gigi'
   }

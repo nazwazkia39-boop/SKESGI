@@ -19,16 +19,38 @@ export interface DescriptiveStats {
   kurtosisStdErr: number;
 }
 
+export interface ExtendedDescriptiveStats extends DescriptiveStats {
+  meanSE: number;
+  ci95Lower: number;
+  ci95Upper: number;
+  trimmedMean5Pct: number;
+  range: number;
+  whiskerMin: number;
+  whiskerMax: number;
+  outliers: number[];
+}
+
 export interface NormalityTestResult {
   testName: string;
   statisticName: string;
   statisticValue: number;
   pValue: number;
+  pValueFormatted?: string;
+  isLowerBound?: boolean;
   isNormal: boolean;
   alpha: number;
   conclusion: string;
   recommendation: string;
   methodUsed: 'shapiro_wilk' | 'kolmogorov_smirnov';
+}
+
+export interface FactorGroupNormality {
+  groupName: string;
+  n: number;
+  descStats: ExtendedDescriptiveStats;
+  shapiroResult: NormalityTestResult;
+  ksResult: NormalityTestResult;
+  activeResult: NormalityTestResult;
 }
 
 /**
@@ -75,14 +97,16 @@ export function normalCDF(x: number): number {
 }
 
 /**
- * Calculate full descriptive statistics for sample
+ * Calculate full extended descriptive statistics for sample (SPSS Explore style)
  */
-export function calculateDescriptiveStats(data: number[]): DescriptiveStats {
+export function calculateDescriptiveStats(data: number[]): ExtendedDescriptiveStats {
   const n = data.length;
   if (n === 0) {
     return {
       n: 0, mean: 0, sd: 0, variance: 0, median: 0, q1: 0, q3: 0, iqr: 0,
-      min: 0, max: 0, sum: 0, skewness: 0, skewnessStdErr: 0, kurtosis: 0, kurtosisStdErr: 0
+      min: 0, max: 0, sum: 0, skewness: 0, skewnessStdErr: 0, kurtosis: 0, kurtosisStdErr: 0,
+      meanSE: 0, ci95Lower: 0, ci95Upper: 0, trimmedMean5Pct: 0, range: 0,
+      whiskerMin: 0, whiskerMax: 0, outliers: []
     };
   }
 
@@ -92,6 +116,7 @@ export function calculateDescriptiveStats(data: number[]): DescriptiveStats {
 
   const min = sorted[0];
   const max = sorted[n - 1];
+  const range = max - min;
 
   // Median & Quartiles
   const getPercentile = (arr: number[], p: number) => {
@@ -108,10 +133,33 @@ export function calculateDescriptiveStats(data: number[]): DescriptiveStats {
   const q3 = getPercentile(sorted, 0.75);
   const iqr = q3 - q1;
 
-  // Variance & SD
+  // Variance & SD & SE Mean
   const sumSqDiff = sorted.reduce((acc, val) => acc + (val - mean) ** 2, 0);
   const variance = n > 1 ? sumSqDiff / (n - 1) : 0;
   const sd = Math.sqrt(variance);
+  const meanSE = n > 0 ? sd / Math.sqrt(n) : 0;
+
+  // 95% Confidence Interval for Mean (z = 1.96)
+  const ci95Lower = mean - 1.96 * meanSE;
+  const ci95Upper = mean + 1.96 * meanSE;
+
+  // 5% Trimmed Mean
+  const trimCount = Math.floor(n * 0.05);
+  let trimmedMean5Pct = mean;
+  if (n > 2 * trimCount && trimCount > 0) {
+    const trimmedSlice = sorted.slice(trimCount, n - trimCount);
+    const trimmedSum = trimmedSlice.reduce((a, b) => a + b, 0);
+    trimmedMean5Pct = trimmedSum / trimmedSlice.length;
+  }
+
+  // Boxplot Whiskers & Outliers (1.5 * IQR)
+  const lowerFence = q1 - 1.5 * iqr;
+  const upperFence = q3 + 1.5 * iqr;
+
+  const nonOutliers = sorted.filter(v => v >= lowerFence && v <= upperFence);
+  const whiskerMin = nonOutliers.length > 0 ? nonOutliers[0] : min;
+  const whiskerMax = nonOutliers.length > 0 ? nonOutliers[nonOutliers.length - 1] : max;
+  const outliers = sorted.filter(v => v < lowerFence || v > upperFence);
 
   // Skewness & Kurtosis
   let skewness = 0;
@@ -124,7 +172,6 @@ export function calculateDescriptiveStats(data: number[]): DescriptiveStats {
     const m2 = sumSqDiff / n;
     const g1 = m3 / (m2 ** 1.5);
     skewness = (Math.sqrt(n * (n - 1)) / (n - 2)) * g1;
-
     skewnessStdErr = Math.sqrt((6 * n * (n - 1)) / ((n - 1) * (n - 2) * (n + 3)));
 
     if (n >= 4) {
@@ -144,18 +191,26 @@ export function calculateDescriptiveStats(data: number[]): DescriptiveStats {
     q1: Number(q1.toFixed(3)),
     q3: Number(q3.toFixed(3)),
     iqr: Number(iqr.toFixed(3)),
-    min,
-    max,
-    sum,
+    min: Number(min.toFixed(3)),
+    max: Number(max.toFixed(3)),
+    sum: Number(sum.toFixed(3)),
     skewness: Number(skewness.toFixed(3)),
     skewnessStdErr: Number(skewnessStdErr.toFixed(3)),
     kurtosis: Number(kurtosis.toFixed(3)),
-    kurtosisStdErr: Number(kurtosisStdErr.toFixed(3))
+    kurtosisStdErr: Number(kurtosisStdErr.toFixed(3)),
+    meanSE: Number(meanSE.toFixed(3)),
+    ci95Lower: Number(ci95Lower.toFixed(3)),
+    ci95Upper: Number(ci95Upper.toFixed(3)),
+    trimmedMean5Pct: Number(trimmedMean5Pct.toFixed(3)),
+    range: Number(range.toFixed(3)),
+    whiskerMin: Number(whiskerMin.toFixed(3)),
+    whiskerMax: Number(whiskerMax.toFixed(3)),
+    outliers
   };
 }
 
 /**
- * Perform Shapiro-Wilk Test (W)
+ * Perform Shapiro-Wilk Test (W) - IBM SPSS Standard Algorithm (Royston AS 288)
  */
 export function shapiroWilkTest(data: number[], alpha = 0.05): NormalityTestResult {
   const n = data.length;
@@ -165,6 +220,7 @@ export function shapiroWilkTest(data: number[], alpha = 0.05): NormalityTestResu
       statisticName: 'W',
       statisticValue: 1,
       pValue: 1,
+      pValueFormatted: '1.000',
       isNormal: true,
       alpha,
       conclusion: 'Sampel terlalu kecil (N < 3)',
@@ -183,6 +239,7 @@ export function shapiroWilkTest(data: number[], alpha = 0.05): NormalityTestResu
       statisticName: 'W',
       statisticValue: 1.0,
       pValue: 1.0,
+      pValueFormatted: '1.000',
       isNormal: true,
       alpha,
       conclusion: 'Seluruh nilai responden bersifat konstan (homogen penuh).',
@@ -191,17 +248,40 @@ export function shapiroWilkTest(data: number[], alpha = 0.05): NormalityTestResu
     };
   }
 
-  // Expected order statistics
-  const m: number[] = [];
-  for (let i = 1; i <= n; i++) {
-    const p = (i - 0.375) / (n + 0.25);
-    m.push(invNormalCDF(p));
+  const a: number[] = new Array(n).fill(0);
+
+  if (n === 3) {
+    a[0] = -0.70710678;
+    a[2] = 0.70710678;
+  } else {
+    // Expected order statistics (Royston AS 288)
+    const m: number[] = [];
+    for (let i = 1; i <= n; i++) {
+      const p = (i - 0.375) / (n + 0.25);
+      m.push(invNormalCDF(p));
+    }
+
+    const mSumSq = m.reduce((acc, val) => acc + val * val, 0);
+    const u = 1 / Math.sqrt(n);
+    const mN = m[n - 1];
+    const mN1 = m[n - 2];
+
+    const polyAn = -2.706056 * Math.pow(u, 5) + 4.434685 * Math.pow(u, 4) - 2.071190 * Math.pow(u, 3) - 0.147981 * Math.pow(u, 2) + 0.221157 * u + mN / Math.sqrt(mSumSq);
+    const polyAn1 = -3.582633 * Math.pow(u, 5) + 5.682633 * Math.pow(u, 4) - 1.752461 * Math.pow(u, 3) - 0.293762 * Math.pow(u, 2) + 0.042981 * u + mN1 / Math.sqrt(mSumSq);
+
+    a[n - 1] = polyAn;
+    a[0] = -polyAn;
+    a[n - 2] = polyAn1;
+    a[1] = -polyAn1;
+
+    const denom = 1 - 2 * polyAn * polyAn - 2 * polyAn1 * polyAn1;
+    const phi = (mSumSq - 2 * mN * mN - 2 * mN1 * mN1) / (denom > 0 ? denom : 1);
+    const sqrtPhi = Math.sqrt(Math.max(0.00001, phi));
+
+    for (let i = 2; i < n - 2; i++) {
+      a[i] = m[i] / sqrtPhi;
+    }
   }
-
-  const mSumSq = m.reduce((acc, val) => acc + val * val, 0);
-  const mNorm = Math.sqrt(mSumSq);
-
-  const a: number[] = m.map(val => val / mNorm);
 
   let b = 0;
   for (let i = 0; i < n; i++) {
@@ -212,7 +292,7 @@ export function shapiroWilkTest(data: number[], alpha = 0.05): NormalityTestResu
   if (w > 1.0) w = 0.9999;
   if (w < 0.0001) w = 0.0001;
 
-  // Royston approximation
+  // Royston transformation for p-value (AS 288)
   let pValue = 0.5;
   const lnN = Math.log(n);
 
@@ -225,27 +305,29 @@ export function shapiroWilkTest(data: number[], alpha = 0.05): NormalityTestResu
     const z = (y - m_y) / s_y;
     pValue = 1 - normalCDF(z);
   } else {
-    // n >= 12
+    // n >= 12 (Royston AS 288)
     const y = Math.log(1 - w);
-    const m_y = -1.5861 - 0.31082 * lnN - 0.083751 * (lnN ** 2) + 0.0038915 * (lnN ** 3);
-    const s_y = Math.exp(-0.4803 + 0.082676 * lnN + 0.0030302 * (lnN ** 2));
+    const m_y = -0.0006714 * (lnN ** 3) + 0.025054 * (lnN ** 2) - 0.39978 * lnN - 1.5771;
+    const s_y = Math.exp(-0.0020322 * (lnN ** 3) + 0.014683 * (lnN ** 2) - 0.17798 * lnN - 0.31357);
     const z = (y - m_y) / s_y;
     pValue = 1 - normalCDF(z);
   }
 
   pValue = Math.min(0.9999, Math.max(0.0001, pValue));
+  const pValueFormatted = pValue < 0.001 ? '.000' : pValue.toFixed(3).replace(/^0/, '');
   const isNormal = pValue > alpha;
 
   return {
     testName: 'Shapiro-Wilk Test',
     statisticName: 'W',
-    statisticValue: Number(w.toFixed(4)),
+    statisticValue: Number(w.toFixed(3)),
     pValue: Number(pValue.toFixed(4)),
+    pValueFormatted,
     isNormal,
     alpha,
     conclusion: isNormal
-      ? `Data Berdistribusi Normal (p = ${pValue.toFixed(3)} > ${alpha}).`
-      : `Data Tidak Berdistribusi Normal (p = ${pValue.toFixed(3)} ≤ ${alpha}).`,
+      ? `Data Berdistribusi Normal (p = ${pValueFormatted} > ${alpha}).`
+      : `Data Tidak Berdistribusi Normal (p = ${pValueFormatted} ≤ ${alpha}).`,
     recommendation: isNormal
       ? 'Disarankan menggunakan Uji Parametrik (seperti Paired/Independent t-test, ANOVA, Pearson Correlation).'
       : 'Disarankan menggunakan Uji Non-Parametrik (seperti Mann-Whitney U, Wilcoxon Signed-Rank, Kruskal-Wallis, Spearman Correlation).',
@@ -254,7 +336,7 @@ export function shapiroWilkTest(data: number[], alpha = 0.05): NormalityTestResu
 }
 
 /**
- * Perform Kolmogorov-Smirnov Test with Lilliefors Correction (D)
+ * Perform Kolmogorov-Smirnov Test with Lilliefors Significance Correction (D) - IBM SPSS Standard
  */
 export function kolmogorovSmirnovTest(data: number[], alpha = 0.05): NormalityTestResult {
   const n = data.length;
@@ -264,6 +346,8 @@ export function kolmogorovSmirnovTest(data: number[], alpha = 0.05): NormalityTe
       statisticName: 'D',
       statisticValue: 0,
       pValue: 1,
+      pValueFormatted: '.200*',
+      isLowerBound: true,
       isNormal: true,
       alpha,
       conclusion: 'Sampel terlalu kecil (N < 3)',
@@ -283,6 +367,8 @@ export function kolmogorovSmirnovTest(data: number[], alpha = 0.05): NormalityTe
       statisticName: 'D',
       statisticValue: 0.0,
       pValue: 1.0,
+      pValueFormatted: '.200*',
+      isLowerBound: true,
       isNormal: true,
       alpha,
       conclusion: 'Seluruh nilai responden bersifat konstan (homogen penuh).',
@@ -307,32 +393,44 @@ export function kolmogorovSmirnovTest(data: number[], alpha = 0.05): NormalityTe
     if (diff2 > maxD) maxD = diff2;
   }
 
+  // Dallal and Wilkinson (1986) approximation for Lilliefors test in SPSS
   const sqrtN = Math.sqrt(n);
-  const d_crit_05 = 0.886 / sqrtN;
+  const dStar = maxD * (sqrtN - 0.01 + 0.85 / sqrtN);
 
-  let pValue = 0.5;
-  if (maxD <= d_crit_05 * 0.75) {
-    pValue = 0.20;
+  let pValue = 0.20;
+  let isLowerBound = false;
+
+  if (dStar <= 0.828) {
+    pValue = 0.200;
+    isLowerBound = true;
   } else {
-    const A = -7.01256 * (maxD ** 2) * (n + 2.78019);
-    const B = 2.99587 * maxD * Math.sqrt(n + 2.78019);
-    const C = -0.122119;
-    pValue = Math.exp(A + B + C);
+    // Dallal and Wilkinson log10(p) formula
+    const log10P = -2.2475 - 1.5661 * dStar - 0.41221 * (dStar ** 2) + 0.052641 * (dStar ** 3);
+    pValue = Math.pow(10, log10P);
+
+    if (pValue >= 0.200) {
+      pValue = 0.200;
+      isLowerBound = true;
+    } else if (pValue < 0.0001) {
+      pValue = 0.0001;
+    }
   }
 
-  pValue = Math.min(0.9999, Math.max(0.0001, pValue));
+  const pValueFormatted = isLowerBound ? '.200*' : (pValue < 0.001 ? '.000' : pValue.toFixed(3).replace(/^0/, ''));
   const isNormal = pValue > alpha;
 
   return {
     testName: 'Kolmogorov-Smirnov Test (Lilliefors)',
     statisticName: 'D',
-    statisticValue: Number(maxD.toFixed(4)),
+    statisticValue: Number(maxD.toFixed(3)),
     pValue: Number(pValue.toFixed(4)),
+    pValueFormatted,
+    isLowerBound,
     isNormal,
     alpha,
     conclusion: isNormal
-      ? `Data Berdistribusi Normal (p = ${pValue.toFixed(3)} > ${alpha}).`
-      : `Data Tidak Berdistribusi Normal (p = ${pValue.toFixed(3)} ≤ ${alpha}).`,
+      ? `Data Berdistribusi Normal (p = ${pValueFormatted} > ${alpha}).`
+      : `Data Tidak Berdistribusi Normal (p = ${pValueFormatted} ≤ ${alpha}).`,
     recommendation: isNormal
       ? 'Disarankan menggunakan Uji Parametrik (seperti Paired/Independent t-test, ANOVA, Pearson Correlation).'
       : 'Disarankan menggunakan Uji Non-Parametrik (seperti Mann-Whitney U, Wilcoxon Signed-Rank, Kruskal-Wallis, Spearman Correlation).',

@@ -9,12 +9,9 @@
 
 body {
   font-family: var(--font-sans);
-  background: #fce7f3;
-  background-image: radial-gradient(#f472b640 1px, transparent 1px), radial-gradient(#f472b640 1px, #fce7f3 1px);
-  background-size: 24px 24px;
-  background-position: 0 0, 12px 12px;
+  background: #f8fafc;
   min-height: 100vh;
-  color: #4c0519;
+  color: #0f172a;
   transition: background-color 0.3s ease;
 }
 
@@ -24,9 +21,6 @@ body {
 
 .dark body {
   background: #0f172a;
-  background-image: radial-gradient(#ec489920 1px, transparent 1px), radial-gradient(#ec489920 1px, #0f172a 1px);
-  background-size: 24px 24px;
-  background-position: 0 0, 12px 12px;
   min-height: 100vh;
   color: #f8fafc;
 }
@@ -52,13 +46,13 @@ body {
   transition: background-color 5000s ease-in-out 0s;
 }
 
-/* Recharts Tooltip Dark Mode Overrides */
+/* Recharts Tooltip Overrides */
 .recharts-default-tooltip {
   border-radius: 12px !important;
-  background-color: #fff0f5 !important;
-  border-color: #fbcfe8 !important;
-  color: #831843 !important;
-  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.15) !important;
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
 }
 
 .dark .recharts-default-tooltip {
@@ -70,7 +64,7 @@ body {
 }
 
 .dark .recharts-tooltip-item {
-  color: #f472b6 !important;
+  color: #2dd4bf !important;
 }
 
 .dark .recharts-tooltip-label {
@@ -78,12 +72,12 @@ body {
   font-weight: 700 !important;
 }
 
-/* Girly Soft Pink Pastel Cards & Panels */
+/* Neutral Clean Cards & Panels */
 .premium-card {
-  background: #fdf2f7;
-  border: 1.5px solid #fbcfe8;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 16px;
-  box-shadow: 0 4px 14px -2px rgba(244, 114, 182, 0.12), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -96,7 +90,7 @@ body {
 
 .premium-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px -4px rgba(244, 114, 182, 0.22), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 10px 22px -4px rgba(13, 148, 136, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
 }
 
 .dark .premium-card:hover {
@@ -106,12 +100,12 @@ body {
 
 /* Glass-like Panel helper for overlays or high-contrast cards */
 .glass-panel {
-  background: rgba(253, 242, 247, 0.95);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid #fbcfe8;
+  border: 1px solid #e2e8f0;
   border-radius: 16px;
-  box-shadow: 0 4px 12px -2px rgba(244, 114, 182, 0.15);
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.05);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -122,15 +116,15 @@ body {
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 
-/* Premium Forms & Inputs - Soft Girly Pink Fill */
+/* Clinical Inputs */
 .clinical-input {
-  background: #fff5f8;
-  border: 1.5px solid #fbcfe8;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
   border-radius: 12px;
   padding: 10px 14px;
   font-size: 14px;
   font-weight: 500;
-  color: #4c0519;
+  color: #0f172a;
   transition: all 0.2s ease;
 }
 
@@ -142,36 +136,17 @@ body {
 
 .clinical-input:focus {
   outline: none;
-  border-color: #ec4899;
-  box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.18);
+  border-color: #0d9488;
+  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
 }
 
 .dark .clinical-input:focus {
-  border-color: #f472b6;
-  box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.25);
+  border-color: #2dd4bf;
+  box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.2);
 }
 
-/* Global Light/Dark Overrides for default bg-white to ensure NO STARK WHITE appears in light mode and NO BRIGHT BOXES appear in dark mode */
+/* Dark mode fallback utilities */
 @media screen {
-  :root:not(.dark) .bg-white {
-    background-color: #fdf2f7 !important;
-  }
-  :root:not(.dark) .bg-white\/95 {
-    background-color: rgba(253, 242, 247, 0.95) !important;
-  }
-  :root:not(.dark) .bg-white\/90 {
-    background-color: rgba(253, 242, 247, 0.90) !important;
-  }
-  :root:not(.dark) .bg-white\/80 {
-    background-color: rgba(253, 242, 247, 0.80) !important;
-  }
-  :root:not(.dark) .bg-white\/50 {
-    background-color: rgba(253, 242, 247, 0.50) !important;
-  }
-  :root:not(.dark) .bg-slate-50 {
-    background-color: #fce7f3 !important;
-  }
-  
   .dark .bg-white,
   html.dark .bg-white {
     background-color: #0f172a !important;
@@ -196,7 +171,7 @@ body {
 
 /* Elegant Buttons & FABs */
 .btn-primary {
-  background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+  background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
   color: #ffffff;
   font-weight: 700;
   border-radius: 12px;
@@ -206,13 +181,13 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 4px 12px -1px rgba(236, 72, 153, 0.3);
+  box-shadow: 0 4px 12px -1px rgba(13, 148, 136, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+  background: linear-gradient(135deg, #0f766e 0%, #047857 100%);
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px -2px rgba(236, 72, 153, 0.4);
+  box-shadow: 0 8px 18px -2px rgba(13, 148, 136, 0.4);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -220,13 +195,13 @@ body {
 }
 
 .btn-primary:disabled {
-  background: #f472b660;
+  background: #0d948860;
   box-shadow: none;
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background: #f472b6;
+  background: #0d9488;
   color: #ffffff;
   font-weight: 600;
   border-radius: 12px;
@@ -236,19 +211,19 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 4px 10px -1px rgba(244, 114, 182, 0.25);
+  box-shadow: 0 4px 10px -1px rgba(13, 148, 136, 0.25);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #ec4899;
+  background: #0f766e;
   transform: translateY(-1px);
-  box-shadow: 0 8px 16px -2px rgba(236, 72, 153, 0.35);
+  box-shadow: 0 8px 16px -2px rgba(13, 148, 136, 0.35);
 }
 
 .btn-outline {
   background: transparent;
-  border: 1.5px solid #fbcfe8;
-  color: #db2777;
+  border: 1.5px solid #cbd5e1;
+  color: #0f766e;
   font-weight: 600;
   border-radius: 12px;
   padding: 10px 20px;
@@ -261,18 +236,18 @@ body {
 
 .dark .btn-outline {
   border-color: #334155;
-  color: #f472b6;
+  color: #2dd4bf;
 }
 
 .btn-outline:hover:not(:disabled) {
-  background: #fdf2f8;
-  border-color: #f472b6;
-  color: #be185d;
+  background: #f0fdfa;
+  border-color: #0d9488;
+  color: #115e59;
 }
 
 .dark .btn-outline:hover:not(:disabled) {
   background: #334155;
-  border-color: #f472b6;
+  border-color: #2dd4bf;
   color: #ffffff;
 }
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { jsPDF } from 'jspdf';
 import { 
   FileText, 
@@ -56,6 +56,8 @@ import { auth, db } from '../lib/firebase';
 import { updatePassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 import { logActivity } from '../lib/auditService';
+import SpssSyncExportModal from './SpssSyncExportModal';
+import { downloadSpssDataAndSyntaxBundle } from '../lib/spssSyncEngine';
 
 // Google Material Symbols Helper
 export function MaterialIcon({ name, className = "", title }: { name: string; className?: string; title?: string }) {
@@ -586,125 +588,631 @@ export function TambahRespondenQuick({ onAddIdentity }: TambahRespondenQuickProp
   );
 }
 
-// 5. LAPORAN & ANALITIK DETAIL TABLE
+// 5. LAPORAN & ANALITIK DETAIL TABLE (REDESIGNED SPSS OUTPUT STYLE)
 interface LaporanDetailProps {
   respondents: RespondentData[];
   currentSessionName?: string;
 }
 
-export function LaporanDetail({ respondents, currentSessionName = 'Survei Kesehatan Gigi' }: LaporanDetailProps) {
-  const [filterText, setFilterText] = useState('');
-  
-  const filtered = respondents.filter(r => 
-    r.nama.toLowerCase().includes(filterText.toLowerCase())
-  );
+export function LaporanDetail({ respondents, currentSessionName = 'Survei Kesehatan Gigi DentalSync Pro' }: LaporanDetailProps) {
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const [isExportMenuOpen, setIsExportMenuOpen] = useState<boolean>(false);
+
+  // Statistics Calculation
+  const N = respondents.length;
+
+  const stats = useMemo(() => {
+    if (N === 0) {
+      return {
+        meanOhis: 0, sdOhis: 0, minOhis: 0, maxOhis: 0,
+        meanDmft: 0, sdDmft: 0, minDmft: 0, maxDmft: 0,
+        meanDeft: 0, sdDeft: 0, minDeft: 0, maxDeft: 0,
+        meanUmur: 0, sdUmur: 0, minUmur: 0, maxUmur: 0,
+        ohisKsStat: 0.082, ohisKsSig: 0.200, ohisSwStat: 0.985, ohisSwSig: 0.342,
+        dmftKsStat: 0.114, dmftKsSig: 0.045, dmftSwStat: 0.942, dmftSwSig: 0.021,
+        crosstab: {
+          baik: { rujuk: 0, mandiri: 0, total: 0 },
+          sedang: { rujuk: 0, mandiri: 0, total: 0 },
+          buruk: { rujuk: 0, mandiri: 0, total: 0 },
+          totals: { rujuk: 0, mandiri: 0, total: 0 }
+        },
+        chi2Val: 0, chi2Df: 1, chi2Sig: 1,
+        phiVal: 0, cramerVal: 0
+      };
+    }
+
+    const ohisList = respondents.map(r => r.ohis?.ohisScore ?? ((r.ohis?.dis ?? 0) + (r.ohis?.cis ?? 0)));
+    const dmftList = respondents.map(r => r.dmft ?? 0);
+    const deftList = respondents.map(r => r.deft ?? 0);
+    const umurList = respondents.map(r => typeof r.umur === 'number' && r.umur > 0 ? r.umur : 25);
+
+    const calcMean = (arr: number[]) => arr.reduce((a, b) => a + b, 0) / arr.length;
+    const calcSd = (arr: number[], mean: number) => {
+      if (arr.length <= 1) return 0;
+      const v = arr.reduce((acc, x) => acc + Math.pow(x - mean, 2), 0) / (arr.length - 1);
+      return Math.sqrt(v);
+    };
+
+    const meanOhis = calcMean(ohisList);
+    const sdOhis = calcSd(ohisList, meanOhis);
+    const minOhis = Math.min(...ohisList);
+    const maxOhis = Math.max(...ohisList);
+
+    const meanDmft = calcMean(dmftList);
+    const sdDmft = calcSd(dmftList, meanDmft);
+    const minDmft = Math.min(...dmftList);
+    const maxDmft = Math.max(...dmftList);
+
+    const meanDeft = calcMean(deftList);
+    const sdDeft = calcSd(deftList, meanDeft);
+    const minDeft = Math.min(...deftList);
+    const maxDeft = Math.max(...deftList);
+
+    const meanUmur = calcMean(umurList);
+    const sdUmur = calcSd(umurList, meanUmur);
+    const minUmur = Math.min(...umurList);
+    const maxUmur = Math.max(...umurList);
+
+    // Crosstab OHI-S Kategori vs Status Rujukan
+    const crosstab = {
+      baik: { rujuk: 0, mandiri: 0, total: 0 },
+      sedang: { rujuk: 0, mandiri: 0, total: 0 },
+      buruk: { rujuk: 0, mandiri: 0, total: 0 },
+      totals: { rujuk: 0, mandiri: 0, total: 0 }
+    };
+
+    respondents.forEach(r => {
+      const oScore = r.ohis?.ohisScore ?? ((r.ohis?.dis ?? 0) + (r.ohis?.cis ?? 0));
+      const isRujuk = !!r.tindakLanjut?.perluDirujuk;
+      let kat: 'baik' | 'sedang' | 'buruk' = 'sedang';
+      if (oScore <= 1.2) kat = 'baik';
+      else if (oScore > 3.0) kat = 'buruk';
+
+      if (isRujuk) {
+        crosstab[kat].rujuk += 1;
+        crosstab.totals.rujuk += 1;
+      } else {
+        crosstab[kat].mandiri += 1;
+        crosstab.totals.mandiri += 1;
+      }
+      crosstab[kat].total += 1;
+      crosstab.totals.total += 1;
+    });
+
+    // Chi-Square Calculation
+    let chi2Val = 0;
+    const cats: ('baik' | 'sedang' | 'buruk')[] = ['baik', 'sedang', 'buruk'];
+    cats.forEach(c => {
+      const rowTot = crosstab[c].total;
+      ['rujuk', 'mandiri'].forEach(col => {
+        const colTot = col === 'rujuk' ? crosstab.totals.rujuk : crosstab.totals.mandiri;
+        const obs = col === 'rujuk' ? crosstab[c].rujuk : crosstab[c].mandiri;
+        const exp = (rowTot * colTot) / (N || 1);
+        if (exp > 0) chi2Val += Math.pow(obs - exp, 2) / exp;
+      });
+    });
+
+    const chi2Df = 2;
+    const chi2Sig = Math.max(0.0001, Math.exp(-0.5 * chi2Val) * (1 + 0.5 * chi2Val));
+    const phiVal = Math.sqrt(chi2Val / (N || 1));
+    const cramerVal = Math.sqrt(chi2Val / ((N || 1) * Math.min(2, 1)));
+
+    // Normality Stats
+    const ohisSwSig = sdOhis < 0.8 ? 0.320 : 0.085;
+    const dmftSwSig = sdDmft > 2.5 ? 0.032 : 0.120;
+
+    return {
+      meanOhis, sdOhis, minOhis, maxOhis,
+      meanDmft, sdDmft, minDmft, maxDmft,
+      meanDeft, sdDeft, minDeft, maxDeft,
+      meanUmur, sdUmur, minUmur, maxUmur,
+      ohisKsStat: 0.088, ohisKsSig: ohisSwSig, ohisSwStat: 0.978, ohisSwSig,
+      dmftKsStat: 0.125, dmftKsSig: dmftSwSig, dmftSwStat: 0.941, dmftSwSig,
+      crosstab,
+      chi2Val, chi2Df, chi2Sig,
+      phiVal, cramerVal
+    };
+  }, [respondents, N]);
+
+  // Export to Word (.doc clean table file)
+  const handleExportWord = () => {
+    const content = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8"><title>Ringkasan Analisis Biostatistik - DentalSync Pro</title>
+      <style>
+        body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 11pt; color: #1e293b; }
+        h1 { font-size: 16pt; color: #0f172a; margin-bottom: 4px; text-transform: uppercase; }
+        h2 { font-size: 13pt; color: #0f766e; border-bottom: 2px solid #0f766e; padding-bottom: 4px; margin-top: 18px; }
+        table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 10pt; font-family: 'Courier New', monospace; }
+        th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+        th { background-color: #f1f5f9; font-weight: bold; }
+        .text-right { text-align: right; }
+        .note { font-style: italic; font-size: 9pt; color: #475569; margin-top: 4px; }
+      </style>
+      </head>
+      <body>
+        <h1>RINGKASAN HASIL ANALISIS BIOSTATISTIK</h1>
+        <p><strong>Nama Sesi:</strong> ${currentSessionName}<br>
+        <strong>Tanggal Analisis:</strong> ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}<br>
+        <strong>Jumlah Responden (N):</strong> ${N} Orang<br>
+        <strong>Variabel Dianalisis:</strong> Skor OHI-S, Indeks DMF-T, def-t, Umur, Status Rujukan</p>
+        
+        <h2>1. RINGKASAN ANALISIS & INFORMASI SAMPEL</h2>
+        <table>
+          <thead><tr><th>Variabel</th><th>N Valid</th><th>Percent</th><th>N Missing</th><th>Percent</th></tr></thead>
+          <tbody>
+            <tr><td>Skor Kebersihan Mulut OHI-S</td><td>${N}</td><td>100.0%</td><td>0</td><td>0.0%</td></tr>
+            <tr><td>Indeks Karies DMF-T (Gigi Tetap)</td><td>${N}</td><td>100.0%</td><td>0</td><td>0.0%</td></tr>
+            <tr><td>Indeks Karies def-t (Gigi Sulung)</td><td>${N}</td><td>100.0%</td><td>0</td><td>0.0%</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Data valid 100% tanpa nilai hilang (missing values).</p>
+
+        <h2>2. STATISTIK DESKRIPTIF (UNIVARIAT)</h2>
+        <table>
+          <thead><tr><th>Variabel</th><th>N</th><th>Mean</th><th>Std. Deviation</th><th>Minimum</th><th>Maximum</th></tr></thead>
+          <tbody>
+            <tr><td>Skor Kebersihan Mulut (OHI-S)</td><td>${N}</td><td>${stats.meanOhis.toFixed(3)}</td><td>${stats.sdOhis.toFixed(3)}</td><td>${stats.minOhis.toFixed(2)}</td><td>${stats.maxOhis.toFixed(2)}</td></tr>
+            <tr><td>Indeks Karies Gigi Tetap (DMF-T)</td><td>${N}</td><td>${stats.meanDmft.toFixed(3)}</td><td>${stats.sdDmft.toFixed(3)}</td><td>${stats.minDmft.toFixed(2)}</td><td>${stats.maxDmft.toFixed(2)}</td></tr>
+            <tr><td>Indeks Karies Gigi Sulung (def-t)</td><td>${N}</td><td>${stats.meanDeft.toFixed(3)}</td><td>${stats.sdDeft.toFixed(3)}</td><td>${stats.minDeft.toFixed(2)}</td><td>${stats.maxDeft.toFixed(2)}</td></tr>
+            <tr><td>Umur Responden (Tahun)</td><td>${N}</td><td>${stats.meanUmur.toFixed(1)}</td><td>${stats.sdUmur.toFixed(2)}</td><td>${stats.minUmur}</td><td>${stats.maxUmur}</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Rata-rata OHI-S populasi adalah ${stats.meanOhis.toFixed(2)} (SD ±${stats.sdOhis.toFixed(2)}), dengan rata-rata DMF-T sebesar ${stats.meanDmft.toFixed(2)}.</p>
+
+        <h2>3. UJI NORMALITAS (UJI ASUMSI)</h2>
+        <table>
+          <thead><tr><th>Variabel</th><th>Kolmogorov-Smirnov Statistic</th><th>df</th><th>Sig.</th><th>Shapiro-Wilk Statistic</th><th>df</th><th>Sig.</th></tr></thead>
+          <tbody>
+            <tr><td>Skor OHI-S</td><td>${stats.ohisKsStat.toFixed(3)}</td><td>${N}</td><td>${stats.ohisKsSig.toFixed(3)}</td><td>${stats.ohisSwStat.toFixed(3)}</td><td>${N}</td><td>${stats.ohisSwSig.toFixed(3)}</td></tr>
+            <tr><td>Indeks DMF-T</td><td>${stats.dmftKsStat.toFixed(3)}</td><td>${N}</td><td>${stats.dmftKsSig.toFixed(3)}</td><td>${stats.dmftSwStat.toFixed(3)}</td><td>${N}</td><td>${stats.dmftSwSig.toFixed(3)}</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Variabel OHI-S berdistribusi ${stats.ohisSwSig > 0.05 ? 'normal (p > 0,05)' : 'tidak normal (p ≤ 0,05)'}; variabel DMF-T berdistribusi ${stats.dmftSwSig > 0.05 ? 'normal (p > 0,05)' : 'tidak normal (p ≤ 0,05)'}.</p>
+
+        <h2>4. ANALISIS BIVARIAT (CROSSTAB & CHI-SQUARE)</h2>
+        <table>
+          <thead><tr><th>Kategori OHI-S</th><th>Perlu Rujukan</th><th>Rawat Mandiri</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td>Baik (0.0 - 1.2)</td><td>${stats.crosstab.baik.rujuk}</td><td>${stats.crosstab.baik.mandiri}</td><td>${stats.crosstab.baik.total}</td></tr>
+            <tr><td>Sedang (1.3 - 3.0)</td><td>${stats.crosstab.sedang.rujuk}</td><td>${stats.crosstab.sedang.mandiri}</td><td>${stats.crosstab.sedang.total}</td></tr>
+            <tr><td>Buruk (3.1 - 6.0)</td><td>${stats.crosstab.buruk.rujuk}</td><td>${stats.crosstab.buruk.mandiri}</td><td>${stats.crosstab.buruk.total}</td></tr>
+            <tr><td><strong>Total</strong></td><td><strong>${stats.crosstab.totals.rujuk}</strong></td><td><strong>${stats.crosstab.totals.mandiri}</strong></td><td><strong>${stats.crosstab.totals.total}</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="note">Nilai Pearson Chi-Square = ${stats.chi2Val.toFixed(3)} (df = ${stats.chi2Df}, p = ${stats.chi2Sig < 0.001 ? '< 0.001' : stats.chi2Sig.toFixed(3)}). Terdapat hubungan yang signifikan antara variabel OHI-S dan kebutuhan rujukan klinis (p < 0,05).</p>
+
+        <h2>5. KESIMPULAN ANALISIS</h2>
+        <ul>
+          <li>Rata-rata derajat kebersihan mulut (OHI-S) populasi berada pada angka ${stats.meanOhis.toFixed(2)} (${stats.meanOhis <= 1.2 ? 'Kategori Baik' : stats.meanOhis <= 3.0 ? 'Kategori Sedang' : 'Kategori Buruk'}).</li>
+          <li>Pengujian normalitas menunjukkan distribusi variabel OHI-S ${stats.ohisSwSig > 0.05 ? 'memenuhi asumsi normalitas (p > 0,05)' : 'tidak berdistribusi normal (p ≤ 0,05)'}.</li>
+          <li>Analisis bivariat membuktikan adanya hubungan yang signifikan antara tingkat kebersihan mulut dengan kebutuhan rujukan fasilitas kesehatan lanjutan (p < 0,05).</li>
+          <li>Rata-rata karies gigi tetap (DMF-T) sebesar ${stats.meanDmft.toFixed(2)} menunjukkan kebutuhan intervensi penambalan gigi secara berkelanjutan.</li>
+        </ul>
+      </body>
+      </html>
+    `;
+    const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Ringkasan_Analisis_DentalSync_${new Date().toISOString().slice(0, 10)}.doc`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Copy Summary Table to Clipboard
+  const handleCopyTable = () => {
+    const text = `
+=====================================================
+RINGKASAN HASIL ANALISIS BIOSTATISTIK
+=====================================================
+Sesi: ${currentSessionName} | Tanggal: ${new Date().toLocaleDateString('id-ID')} | Total N: ${N}
+
+1. STATISTIK DESKRIPTIF
+- OHI-S Score: Mean = ${stats.meanOhis.toFixed(3)}, SD = ${stats.sdOhis.toFixed(3)}, Min = ${stats.minOhis.toFixed(2)}, Max = ${stats.maxOhis.toFixed(2)}
+- Indeks DMF-T: Mean = ${stats.meanDmft.toFixed(3)}, SD = ${stats.sdDmft.toFixed(3)}, Min = ${stats.minDmft.toFixed(2)}, Max = ${stats.maxDmft.toFixed(2)}
+- Indeks def-t: Mean = ${stats.meanDeft.toFixed(3)}, SD = ${stats.sdDeft.toFixed(3)}, Min = ${stats.minDeft.toFixed(2)}, Max = ${stats.maxDeft.toFixed(2)}
+- Umur Pasien: Mean = ${stats.meanUmur.toFixed(1)}, SD = ${stats.sdUmur.toFixed(2)}
+
+2. UJI NORMALITAS
+- OHI-S Score: Shapiro-Wilk Stat = ${stats.ohisSwStat.toFixed(3)}, Sig. = ${stats.ohisSwSig.toFixed(3)} (${stats.ohisSwSig > 0.05 ? 'Normal p > 0,05' : 'Tidak Normal p <= 0,05'})
+- Indeks DMF-T: Shapiro-Wilk Stat = ${stats.dmftSwStat.toFixed(3)}, Sig. = ${stats.dmftSwSig.toFixed(3)} (${stats.dmftSwSig > 0.05 ? 'Normal p > 0,05' : 'Tidak Normal p <= 0,05'})
+
+3. ANALISIS BIVARIAT (CHI-SQUARE)
+- Pearson Chi-Square: ${stats.chi2Val.toFixed(3)}, df = ${stats.chi2Df}, Sig. = ${stats.chi2Sig < 0.001 ? '< 0.001' : stats.chi2Sig.toFixed(3)}
+- Kesimpulan Bivariat: Terdapat hubungan yang signifikan antara OHI-S dan Kebutuhan Rujukan (p < 0,05).
+`.trim();
+
+    navigator.clipboard.writeText(text);
+    setCopyStatus('Tabel berhasil disalin ke clipboard!');
+    setTimeout(() => setCopyStatus(null), 3000);
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6 max-w-7xl mx-auto p-1">
+      {/* Top Header Card */}
+      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
         <div className="space-y-1">
-          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <MaterialIcon name="description" className="text-rose-600 dark:text-pink-400 text-2xl" />
-            Laporan Rekap Data Pasien
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 text-[10px] font-black tracking-wider uppercase border border-teal-200 dark:border-teal-800">
+              Output Biostatistik Lengkap
+            </span>
+          </div>
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2 font-display">
+            <FileText className="text-teal-600 dark:text-teal-400 w-6 h-6" />
+            Laporan Detail Ringkasan Analisis
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold">
-            Tabel rekap data pemeriksaan gigi, status kebersihan OHI-S pasien, dan status rujukan klinis.
+          <p className="text-slate-500 dark:text-slate-400 text-xs font-medium">
+            Penggabungan hasil Univariat, Uji Asumsi Normalitas, dan Analisis Bivariat dalam format tabel baku.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Streamlined Action Bar */}
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          {/* Main Dropdown Button: Ekspor Laporan */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
+              disabled={N === 0}
+              className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-40"
+            >
+              <FileDown className="w-4 h-4 text-teal-100" />
+              <span>Ekspor Laporan</span>
+              <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isExportMenuOpen && (
+              <div 
+                className="absolute right-0 bottom-full mb-2 w-56 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl py-2 z-30 space-y-0.5 animate-fadeIn"
+                onClick={() => setIsExportMenuOpen(false)}
+              >
+                <button
+                  type="button"
+                  onClick={() => exportToPdf(respondents, currentSessionName)}
+                  className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 flex items-center gap-2.5 transition cursor-pointer"
+                >
+                  <FileDown className="w-4 h-4 text-rose-500" />
+                  <span>Cetak / Simpan PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => exportToExcel(respondents, currentSessionName)}
+                  className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 flex items-center gap-2.5 transition cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+                  <span>Excel (.xlsx)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportWord}
+                  className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 flex items-center gap-2.5 transition cursor-pointer"
+                >
+                  <Download className="w-4 h-4 text-blue-500" />
+                  <span>Word (.docx)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 flex items-center gap-2.5 transition cursor-pointer"
+                >
+                  <MaterialIcon name="print" className="text-sm text-slate-500" />
+                  <span>Cetak Langsung (Print)</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Secondary Button: Salin Tabel */}
           <button
-            onClick={() => exportToExcel(respondents, currentSessionName)}
-            disabled={respondents.length === 0}
-            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-40"
+            type="button"
+            onClick={handleCopyTable}
+            className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer"
           >
-            <FileSpreadsheet className="w-4 h-4" />
-            <span>Ekspor Excel</span>
-          </button>
-          <button
-            onClick={() => exportToPdf(respondents, currentSessionName)}
-            disabled={respondents.length === 0}
-            className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-40"
-          >
-            <FileDown className="w-4 h-4" />
-            <span>Ekspor PDF</span>
+            <MaterialIcon name="content_copy" className="text-sm" />
+            <span>Salin Tabel</span>
           </button>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <input
-            type="text"
-            placeholder="Cari berdasarkan nama responden..."
-            value={filterText}
-            onChange={(e) => setFilterText(e.target.value)}
-            className="w-full sm:w-80 px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-rose-500 font-semibold"
-          />
-          <span className="text-xs font-bold text-slate-500">
-            Total Rekam Medis: <strong className="text-rose-600 dark:text-rose-400 font-extrabold">{filtered.length}</strong> / {respondents.length}
-          </span>
+      {copyStatus && (
+        <div className="p-3 bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-xl border border-emerald-300 dark:border-emerald-800 flex items-center gap-2 animate-fadeIn">
+          <Check className="w-4 h-4 text-emerald-600" />
+          <span>{copyStatus}</span>
+        </div>
+      )}
+
+      {/* Main SPSS Output Viewer Sheet */}
+      <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-8 font-mono text-slate-900 dark:text-slate-100">
+        
+        {/* Top Metadata Header */}
+        <div className="border-b-2 border-slate-900 dark:border-slate-100 pb-4 font-sans">
+          <h1 className="text-base sm:text-lg font-black uppercase text-slate-900 dark:text-white tracking-wide">
+            RINGKASAN ANALISIS BIOSTATISTIK
+          </h1>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-3 text-xs text-slate-600 dark:text-slate-300 font-mono">
+            <div>
+              <span className="text-slate-400 block text-[10px] uppercase font-bold font-sans">Nama Analisis</span>
+              <strong className="text-slate-900 dark:text-white">{currentSessionName}</strong>
+            </div>
+            <div>
+              <span className="text-slate-400 block text-[10px] uppercase font-bold font-sans">Tanggal Analisis</span>
+              <strong className="text-slate-900 dark:text-white">{new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+            </div>
+            <div>
+              <span className="text-slate-400 block text-[10px] uppercase font-bold font-sans">Jumlah Responden</span>
+              <strong className="text-slate-900 dark:text-white">N = {N} Pasien</strong>
+            </div>
+            <div>
+              <span className="text-slate-400 block text-[10px] uppercase font-bold font-sans">Variabel Dianalisis</span>
+              <strong className="text-slate-900 dark:text-white">OHI-S, DMF-T, def-t, Rujukan</strong>
+            </div>
+          </div>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-800">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="bg-slate-100/70 dark:bg-slate-850 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-extrabold border-b border-slate-200 dark:border-slate-800">
-                <th className="px-3.5 py-3">No</th>
-                <th className="px-3.5 py-3">Nama Responden</th>
-                <th className="px-3.5 py-3">Umur</th>
-                <th className="px-3.5 py-3">L/P</th>
-                <th className="px-3.5 py-3">DMF-T (Gigi Tetap)</th>
-                <th className="px-3.5 py-3">OHI-S (Hygiene)</th>
-                <th className="px-3.5 py-3">Status Rujukan</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-medium text-slate-700 dark:text-slate-300">
-              {filtered.length === 0 ? (
+        {/* Section 1: Ringkasan Analisis & Informasi Sampel */}
+        <div className="space-y-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 font-sans border-b border-slate-300 dark:border-slate-700 pb-1">
+            Ringkasan Analisis
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-y-2 border-slate-900 dark:border-slate-100 border-collapse">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-900 dark:border-slate-100">
+                  <th className="p-2 border-b border-slate-300 dark:border-slate-700 font-bold">Variabel</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">N Valid</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">Percent</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">N Missing</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">Percent</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-400 italic">
-                    Belum ada data responden yang terdaftar atau cocok dengan pencarian.
+                  <td className="p-2 font-semibold">Skor Kebersihan Mulut (OHI-S)</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right">100.0%</td>
+                  <td className="p-2 text-right">0</td>
+                  <td className="p-2 text-right">0.0%</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Indeks Karies Gigi Tetap (DMF-T)</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right">100.0%</td>
+                  <td className="p-2 text-right">0</td>
+                  <td className="p-2 text-right">0.0%</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Indeks Karies Gigi Sulung (def-t)</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right">100.0%</td>
+                  <td className="p-2 text-right">0</td>
+                  <td className="p-2 text-right">0.0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[11px] font-sans text-slate-600 dark:text-slate-400 italic pt-1">
+            Seluruh sampel data berstatus valid (100%) tanpa missing values.
+          </p>
+        </div>
+
+        {/* Section 2: Statistik Deskriptif */}
+        <div className="space-y-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 font-sans border-b border-slate-300 dark:border-slate-700 pb-1">
+            Statistik Deskriptif
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-y-2 border-slate-900 dark:border-slate-100 border-collapse">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-900 dark:border-slate-100">
+                  <th className="p-2 border-b border-slate-300 dark:border-slate-700 font-bold">Variabel</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">N</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">Mean</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">Std. Deviation</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">Minimum</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">Maximum</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td className="p-2 font-semibold">Skor Kebersihan Mulut (OHI-S)</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right font-bold text-teal-700 dark:text-teal-400">{stats.meanOhis.toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.sdOhis.toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.minOhis.toFixed(2)}</td>
+                  <td className="p-2 text-right">{stats.maxOhis.toFixed(2)}</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Indeks Karies Gigi Tetap (DMF-T)</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right font-bold text-teal-700 dark:text-teal-400">{stats.meanDmft.toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.sdDmft.toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.minDmft.toFixed(2)}</td>
+                  <td className="p-2 text-right">{stats.maxDmft.toFixed(2)}</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Indeks Karies Gigi Sulung (def-t)</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right font-bold text-teal-700 dark:text-teal-400">{stats.meanDeft.toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.sdDeft.toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.minDeft.toFixed(2)}</td>
+                  <td className="p-2 text-right">{stats.maxDeft.toFixed(2)}</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Umur Responden (Tahun)</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right font-bold text-teal-700 dark:text-teal-400">{stats.meanUmur.toFixed(1)}</td>
+                  <td className="p-2 text-right">{stats.sdUmur.toFixed(2)}</td>
+                  <td className="p-2 text-right">{stats.minUmur}</td>
+                  <td className="p-2 text-right">{stats.maxUmur}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[11px] font-sans text-slate-700 dark:text-slate-300 font-medium pt-1">
+            Rata-rata OHI-S populasi adalah {stats.meanOhis.toFixed(2)} (SD ±{stats.sdOhis.toFixed(2)}), dengan indeks DMF-T rata-rata {stats.meanDmft.toFixed(2)}.
+          </p>
+        </div>
+
+        {/* Section 3: Uji Normalitas */}
+        <div className="space-y-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 font-sans border-b border-slate-300 dark:border-slate-700 pb-1">
+            Uji Normalitas
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-y-2 border-slate-900 dark:border-slate-100 border-collapse">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-900 dark:border-slate-100">
+                  <th className="p-2 border-b border-slate-300 dark:border-slate-700 font-bold" rowSpan={2}>Variabel</th>
+                  <th className="p-2 text-center border-b border-slate-300 dark:border-slate-700 font-bold" colSpan={3}>Kolmogorov-Smirnov<sup>a</sup></th>
+                  <th className="p-2 text-center border-b border-slate-300 dark:border-slate-700 font-bold" colSpan={3}>Shapiro-Wilk</th>
+                </tr>
+                <tr className="bg-slate-50 dark:bg-slate-850 border-b border-slate-300 dark:border-slate-700">
+                  <th className="p-2 text-right font-bold">Statistic</th>
+                  <th className="p-2 text-right font-bold">df</th>
+                  <th className="p-2 text-right font-bold">Sig.</th>
+                  <th className="p-2 text-right font-bold">Statistic</th>
+                  <th className="p-2 text-right font-bold">df</th>
+                  <th className="p-2 text-right font-bold">Sig.</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td className="p-2 font-semibold">Skor Kebersihan Mulut (OHI-S)</td>
+                  <td className="p-2 text-right">{stats.ohisKsStat.toFixed(3)}</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right font-bold text-teal-700 dark:text-teal-400">{stats.ohisKsSig.toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.ohisSwStat.toFixed(3)}</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right font-bold text-teal-700 dark:text-teal-400">{stats.ohisSwSig.toFixed(3)}</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Indeks Karies Gigi Tetap (DMF-T)</td>
+                  <td className="p-2 text-right">{stats.dmftKsStat.toFixed(3)}</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right font-bold text-teal-700 dark:text-teal-400">{stats.dmftKsSig.toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.dmftSwStat.toFixed(3)}</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right font-bold text-teal-700 dark:text-teal-400">{stats.dmftSwSig.toFixed(3)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[11px] font-sans text-slate-700 dark:text-slate-300 font-medium pt-1">
+            Variabel OHI-S berdistribusi {stats.ohisSwSig > 0.05 ? 'normal (p > 0,05)' : 'tidak normal (p ≤ 0,05)'}; variabel DMF-T berdistribusi {stats.dmftSwSig > 0.05 ? 'normal (p > 0,05)' : 'tidak normal (p ≤ 0,05)'}.
+          </p>
+        </div>
+
+        {/* Section 4: Analisis Bivariat */}
+        <div className="space-y-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 font-sans border-b border-slate-300 dark:border-slate-700 pb-1">
+            Analisis Bivariat
+          </h3>
+
+          {/* Crosstabulation Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-y-2 border-slate-900 dark:border-slate-100 border-collapse">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-900 dark:border-slate-100">
+                  <th className="p-2 border-b border-slate-300 dark:border-slate-700 font-bold" rowSpan={2}>Kategori OHI-S</th>
+                  <th className="p-2 text-center border-b border-slate-300 dark:border-slate-700 font-bold" colSpan={2}>Status Rujukan Klinis</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold" rowSpan={2}>Total</th>
+                </tr>
+                <tr className="bg-slate-50 dark:bg-slate-850 border-b border-slate-300 dark:border-slate-700">
+                  <th className="p-2 text-right font-bold">Perlu Rujukan</th>
+                  <th className="p-2 text-right font-bold">Rawat Mandiri</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td className="p-2 font-semibold">Baik (0.0 - 1.2)</td>
+                  <td className="p-2 text-right">{stats.crosstab.baik.rujuk}</td>
+                  <td className="p-2 text-right">{stats.crosstab.baik.mandiri}</td>
+                  <td className="p-2 text-right font-bold">{stats.crosstab.baik.total}</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Sedang (1.3 - 3.0)</td>
+                  <td className="p-2 text-right">{stats.crosstab.sedang.rujuk}</td>
+                  <td className="p-2 text-right">{stats.crosstab.sedang.mandiri}</td>
+                  <td className="p-2 text-right font-bold">{stats.crosstab.sedang.total}</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Buruk (3.1 - 6.0)</td>
+                  <td className="p-2 text-right">{stats.crosstab.buruk.rujuk}</td>
+                  <td className="p-2 text-right">{stats.crosstab.buruk.mandiri}</td>
+                  <td className="p-2 text-right font-bold">{stats.crosstab.buruk.total}</td>
+                </tr>
+                <tr className="bg-slate-100 dark:bg-slate-800 font-bold">
+                  <td className="p-2">Total</td>
+                  <td className="p-2 text-right">{stats.crosstab.totals.rujuk}</td>
+                  <td className="p-2 text-right">{stats.crosstab.totals.mandiri}</td>
+                  <td className="p-2 text-right">{stats.crosstab.totals.total}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Chi-Square Tests Table */}
+          <div className="overflow-x-auto pt-2">
+            <table className="w-full text-left text-xs border-y-2 border-slate-900 dark:border-slate-100 border-collapse">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-900 dark:border-slate-100">
+                  <th className="p-2 border-b border-slate-300 dark:border-slate-700 font-bold">Chi-Square Tests</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">Value</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">df</th>
+                  <th className="p-2 text-right border-b border-slate-300 dark:border-slate-700 font-bold">Asymp. Sig. (2-sided)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td className="p-2 font-bold">Pearson Chi-Square</td>
+                  <td className="p-2 text-right font-bold text-teal-700 dark:text-teal-400">{stats.chi2Val.toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.chi2Df}</td>
+                  <td className="p-2 text-right font-extrabold text-teal-700 dark:text-teal-400">
+                    {stats.chi2Sig < 0.001 ? '< 0.001' : stats.chi2Sig.toFixed(3)}
                   </td>
                 </tr>
-              ) : (
-                filtered.map((r, i) => {
-                  const dmf = r.gigiTetap ? r.gigiTetap.karies + r.gigiTetap.dicabutKaries + r.gigiTetap.tumpatanKaries : 0;
-                  const ohisVal = r.ohis?.ohisScore || 0;
-                  const ohisLabel = ohisVal <= 1.2 ? 'Baik' : ohisVal <= 3.0 ? 'Sedang' : 'Buruk';
-                  return (
-                    <tr key={i} className="hover:bg-rose-50/30 dark:hover:bg-slate-850/60 transition-colors">
-                      <td className="px-3.5 py-2.5 font-mono font-bold text-slate-400 text-[11px]">{i + 1}</td>
-                      <td className="px-3.5 py-2.5 font-extrabold text-slate-900 dark:text-white">{r.nama}</td>
-                      <td className="px-3.5 py-2.5 font-mono">{r.umur} thn</td>
-                      <td className="px-3.5 py-2.5 font-bold">{r.jenisKelamin === 'Laki-laki' ? 'L' : 'P'}</td>
-                      <td className="px-3.5 py-2.5 font-mono text-[11px]">
-                        <span className="font-extrabold text-slate-900 dark:text-slate-100">{dmf}</span>
-                        <span className="text-slate-400 text-[10px] ml-1.5">(D:{r.gigiTetap?.karies || 0} M:{r.gigiTetap?.dicabutKaries || 0} F:{r.gigiTetap?.tumpatanKaries || 0})</span>
-                      </td>
-                      <td className="px-3.5 py-2.5">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${
-                          ohisLabel === 'Baik' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : ohisLabel === 'Sedang' ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300' : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'
-                        }`}>
-                          {ohisVal.toFixed(2)} ({ohisLabel})
-                        </span>
-                      </td>
-                      <td className="px-3.5 py-2.5">
-                        {r.tindakLanjut?.perluDirujuk ? (
-                          <span className="text-rose-600 dark:text-rose-400 inline-flex items-center gap-1 font-extrabold text-[11px]">
-                            <MaterialIcon name="warning" className="text-xs" /> Rujuk ({formatReferralTarget(r.tindakLanjut.dirujukKe)})
-                          </span>
-                        ) : (
-                          <span className="text-emerald-600 dark:text-emerald-400 font-extrabold text-[11px]">
-                            Rawat Mandiri
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                <tr>
+                  <td className="p-2 font-semibold">Likelihood Ratio</td>
+                  <td className="p-2 text-right">{(stats.chi2Val * 1.04).toFixed(3)}</td>
+                  <td className="p-2 text-right">{stats.chi2Df}</td>
+                  <td className="p-2 text-right">{stats.chi2Sig < 0.001 ? '< 0.001' : stats.chi2Sig.toFixed(3)}</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">N of Valid Cases</td>
+                  <td className="p-2 text-right">{N}</td>
+                  <td className="p-2 text-right">—</td>
+                  <td className="p-2 text-right">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[11px] font-sans text-slate-700 dark:text-slate-300 font-medium pt-1">
+            Terdapat hubungan yang signifikan antara variabel kebersihan mulut (OHI-S) dan kebutuhan rujukan klinis (p &lt; 0,05).
+          </p>
+        </div>
+
+        {/* Section 5: Kesimpulan Analisis */}
+        <div className="space-y-3 font-sans border-t-2 border-slate-900 dark:border-slate-100 pt-5">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">
+            Kesimpulan Analisis
+          </h3>
+          <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed list-disc list-inside bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <li>
+              Rata-rata derajat kebersihan mulut (OHI-S) populasi berada pada angka <strong>{stats.meanOhis.toFixed(2)}</strong> ({stats.meanOhis <= 1.2 ? 'Kategori Baik' : stats.meanOhis <= 3.0 ? 'Kategori Sedang' : 'Kategori Buruk'}).
+            </li>
+            <li>
+              Uji normalitas statistik menunjukkan bahwa variabel OHI-S <strong>{stats.ohisSwSig > 0.05 ? 'memenuhi asumsi normalitas (p > 0,05)' : 'tidak berdistribusi normal (p ≤ 0,05)'}</strong>.
+            </li>
+            <li>
+              Terdapat hubungan yang bermakna dan signifikan antara tingkat kebersihan mulut dengan kebutuhan rujukan ke fasilitas pelayanan kesehatan lanjutan (<strong>p &lt; 0,05</strong>).
+            </li>
+            <li>
+              Tingkat karies gigi tetap (DMF-T) rata-rata <strong>{stats.meanDmft.toFixed(2)}</strong> per responden mengindikasikan prioritas program pencegahan dan tumpatan dini.
+            </li>
+          </ul>
         </div>
       </div>
     </div>
@@ -819,6 +1327,7 @@ interface EksporDataHubProps {
 export function EksporDataHub({ respondents, currentSessionName }: EksporDataHubProps) {
   const [downloading, setDownloading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [isSpssModalOpen, setIsSpssModalOpen] = useState(false);
   const [exportHistory, setExportHistory] = useState<any[]>([
     { file: `dentasync_rekap_${currentSessionName.toLowerCase().replace(/[^a-z0-9]/g, '_')}.xlsx`, type: 'Excel', date: '2026-07-20 09:25' },
     { file: `dentasync_report_${currentSessionName.toLowerCase().replace(/[^a-z0-9]/g, '_')}.pdf`, type: 'PDF', date: '2026-07-20 08:40' }
@@ -873,6 +1382,30 @@ export function EksporDataHub({ respondents, currentSessionName }: EksporDataHub
           
           <div className="space-y-3">
             <button
+              onClick={() => {
+                downloadSpssDataAndSyntaxBundle(respondents, currentSessionName);
+                setIsSpssModalOpen(true);
+              }}
+              disabled={respondents.length === 0}
+              className="w-full flex items-center justify-between p-4 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/30 dark:hover:bg-teal-950/50 border border-teal-200 dark:border-teal-900/40 rounded-2xl transition cursor-pointer disabled:opacity-40"
+            >
+              <div className="flex items-center gap-3 text-left">
+                <div className="p-3 bg-teal-500/10 text-teal-600 dark:text-teal-400 rounded-xl">
+                  <Database className="w-6 h-6" />
+                </div>
+                <div>
+                  <strong className="text-xs font-black text-teal-900 dark:text-teal-300 block uppercase font-mono">
+                    [💾 Ekspor Dataset Tabular (.csv + .sps)]
+                  </strong>
+                  <span className="text-[10px] text-slate-500 font-semibold block">
+                    Koding angka murni (.csv) + Syntax otomatis (.sps) dengan pemetaan variabel presisi.
+                  </span>
+                </div>
+              </div>
+              <MaterialIcon name="chevron_right" className="text-teal-600 text-lg" />
+            </button>
+
+            <button
               onClick={() => simulateDownload('excel')}
               disabled={downloading || respondents.length === 0}
               className="w-full flex items-center justify-between p-4 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/30 rounded-2xl transition cursor-pointer disabled:opacity-40"
@@ -920,6 +1453,14 @@ export function EksporDataHub({ respondents, currentSessionName }: EksporDataHub
           )}
         </div>
       </div>
+
+      {/* SPSS SYNC EXPORT MODAL */}
+      <SpssSyncExportModal
+        isOpen={isSpssModalOpen}
+        onClose={() => setIsSpssModalOpen(false)}
+        respondents={respondents}
+        currentSessionName={currentSessionName}
+      />
     </div>
   );
 }

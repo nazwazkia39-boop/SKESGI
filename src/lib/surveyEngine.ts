@@ -1116,3 +1116,216 @@ export function exportReferralPdf(respondent: RespondentData) {
 export function generateMockRespondents(): RespondentData[] {
   return [...DUMMY_RESPONDENTS_100];
 }
+
+export interface BivariatePdfParams {
+  testTitle: string;
+  varXLabel: string;
+  varYLabel: string;
+  sampleSize: number;
+  testStatLabel: string;
+  testStatValue: string | number;
+  pValFormatted: string;
+  isSignificant: boolean;
+  conclusionText: string;
+  tableHeaders: string[];
+  tableRows: (string | number)[][];
+  sessionName?: string;
+  currentUser?: { nama?: string; name?: string; role?: string } | null;
+}
+
+export function exportBivariatePdf(params: BivariatePdfParams) {
+  try {
+    const doc = new jsPDF();
+    const instansi = getInstansiConfig();
+    const safeSession = params.sessionName || 'Stan Pemeriksaan Gigi';
+
+    // Color Palette
+    const NAVY = [15, 23, 42] as const;
+    const ROSE = [225, 29, 72] as const;
+    const SECTION_BG = [241, 245, 249] as const;
+    const TEXT_DARK = [15, 23, 42] as const;
+    const TEXT_MUTED = [71, 85, 105] as const;
+    const LIGHT_BG = [248, 250, 252] as const;
+
+    // 1. Header Banner
+    doc.setFillColor(...NAVY);
+    doc.rect(0, 0, 210, 36, 'F');
+    doc.setFillColor(...ROSE);
+    doc.rect(0, 34, 210, 2, 'F');
+
+    // Logo Emblem
+    doc.setFillColor(255, 255, 255);
+    doc.rect(14, 6, 24, 24, 'F');
+    doc.setFillColor(...ROSE);
+    doc.rect(16, 8, 20, 20, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('DS', 26, 21, { align: 'center' });
+
+    // Header Text
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(11);
+    doc.setFont('Helvetica', 'bold');
+    doc.text('LAPORAN HASIL UJI BIOSTATISTIK', 42, 13);
+
+    doc.setFontSize(8);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(226, 232, 240);
+    const instansiNameFormatted = instansi.nama.length > 52 ? `${instansi.nama.substring(0, 50)}...` : instansi.nama.toUpperCase();
+    doc.text(`${instansiNameFormatted} — ${instansi.alamat}`, 42, 19);
+    doc.text(`Sesi: ${safeSession} | Tanggal Cetak: ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, 42, 25);
+
+    let y = 44;
+
+    // Helper for Section Header
+    const drawSectionHeader = (title: string, yPos: number) => {
+      doc.setFillColor(...SECTION_BG);
+      doc.rect(14, yPos - 5, 182, 7, 'F');
+      doc.setFillColor(...ROSE);
+      doc.rect(14, yPos - 5, 2.5, 7, 'F');
+      doc.setFont('Helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(...TEXT_DARK);
+      doc.text(title, 19, yPos);
+      return yPos + 7.5;
+    };
+
+    // SECTION I: RINGKASAN UJI BIOSTATISTIK
+    y = drawSectionHeader('I. RINGKASAN & INDIKATOR UTAMA UJI BIOSTATISTIK', y);
+
+    // Box Container
+    doc.setFillColor(...LIGHT_BG);
+    doc.rect(14, y - 3, 182, 38, 'F');
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(14, y - 3, 182, 38, 'S');
+
+    doc.setFontSize(8.5);
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_DARK);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.text('Metode Uji Statistik', 18, y + 2);
+    doc.setFont('Helvetica', 'normal');
+    doc.text(`: ${params.testTitle}`, 65, y + 2);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.text('Variabel Bebas (X)', 18, y + 8);
+    doc.setFont('Helvetica', 'normal');
+    doc.text(`: ${params.varXLabel}`, 65, y + 8);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.text('Variabel Terikat (Y)', 18, y + 14);
+    doc.setFont('Helvetica', 'normal');
+    doc.text(`: ${params.varYLabel}`, 65, y + 14);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.text('Jumlah Sampel (N)', 18, y + 20);
+    doc.setFont('Helvetica', 'normal');
+    doc.text(`: ${params.sampleSize} Responden Pasien`, 65, y + 20);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.text(`Nilai ${params.testStatLabel} & p-value`, 18, y + 26);
+    doc.setFont('Helvetica', 'bold');
+    doc.setTextColor(params.isSignificant ? 225 : 71, params.isSignificant ? 29 : 85, params.isSignificant ? 72 : 105);
+    doc.text(`: ${params.testStatLabel} = ${params.testStatValue} | ${params.pValFormatted}`, 65, y + 26);
+
+    y += 42;
+
+    // SECTION II: TABEL HASIL ANALISIS
+    y = drawSectionHeader('II. TABEL HASIL ANALISIS & CROSSTABULASI', y);
+
+    // Draw Table
+    const colCount = Math.max(1, params.tableHeaders.length);
+    const colWidth = 182 / colCount;
+    
+    // Header Row
+    doc.setFillColor(...NAVY);
+    doc.rect(14, y - 4, 182, 6.5, 'F');
+    doc.setFont('Helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(255, 255, 255);
+    params.tableHeaders.forEach((h, idx) => {
+      const align = idx === 0 ? 'left' : 'right';
+      const xPos = idx === 0 ? 18 : 14 + (idx + 1) * colWidth - 4;
+      doc.text(String(h), xPos, y + 0.5, { align });
+    });
+
+    y += 6.5;
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_DARK);
+
+    params.tableRows.forEach((row, rowIdx) => {
+      if (rowIdx % 2 === 1) {
+        doc.setFillColor(...LIGHT_BG);
+        doc.rect(14, y - 3.5, 182, 5, 'F');
+      }
+      row.forEach((cell, colIdx) => {
+        const align = colIdx === 0 ? 'left' : 'right';
+        const xPos = colIdx === 0 ? 18 : 14 + (colIdx + 1) * colWidth - 4;
+        const cellStr = String(cell);
+        doc.text(cellStr, xPos, y, { align });
+      });
+      y += 5;
+    });
+
+    y += 6;
+
+    // SECTION III: KESIMPULAN & INTERPRETASI BIOSTATISTIK
+    y = drawSectionHeader('III. INTERPRETASI BIOSTATISTIK & KEPUTUSAN HIPOTESIS', y);
+
+    doc.setFillColor(...LIGHT_BG);
+    doc.rect(14, y - 3, 182, 22, 'F');
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(14, y - 3, 182, 22, 'S');
+
+    doc.setFontSize(8);
+    doc.setFont('Helvetica', 'bold');
+    doc.setTextColor(...TEXT_DARK);
+    doc.text('Keputusan Uji Statistik (alpha = 0.05):', 18, y + 1.5);
+
+    doc.setFont('Helvetica', 'normal');
+    doc.setTextColor(...TEXT_MUTED);
+    const splitConclusion = doc.splitTextToSize(params.conclusionText, 172);
+    doc.text(splitConclusion, 18, y + 6.5);
+
+    y += 28;
+
+    // SECTION IV: LEMBAR PENGESAHAN
+    const examinerName = params.currentUser?.nama || params.currentUser?.name || 'Nazwa Azkia';
+    doc.setFontSize(8);
+    doc.setTextColor(...TEXT_DARK);
+    doc.setFont('Helvetica', 'normal');
+
+    doc.text('Mengetahui,', 20, y);
+    doc.text('Koordinator / Examiner Survey,', 20, y + 4);
+
+    doc.text('Disetujui oleh,', 130, y);
+    doc.text(`Kepala ${instansi.nama || 'Puskesmas / Klinik'}`, 130, y + 4);
+
+    y += 18;
+    doc.setFont('Helvetica', 'bold');
+    doc.text(examinerName, 20, y);
+    doc.setFont('Helvetica', 'normal');
+    doc.text('SIP / NIP Terapis Gigi', 20, y + 4);
+
+    doc.setFont('Helvetica', 'bold');
+    doc.text(instansi.kepala, 130, y);
+    doc.setFont('Helvetica', 'normal');
+    doc.text(`NIP. ${instansi.nip}`, 130, y + 4);
+
+    // Footer
+    doc.setLineWidth(0.3);
+    doc.setDrawColor(226, 232, 240);
+    doc.line(14, 280, 196, 280);
+    doc.setFontSize(7.5);
+    doc.setTextColor(...TEXT_MUTED);
+    doc.text('Dokumen Laporan Uji Biostatistik DentaSync Pro | Siap Cetak (Print-Friendly)', 14, 285);
+
+    doc.save(`Laporan_Uji_Biostatistik_${Date.now()}.pdf`);
+  } catch (err) {
+    console.error('Failed to generate Bivariate PDF:', err);
+    alert('Gagal mengunduh Laporan PDF. Silakan coba lagi.');
+  }
+}
+

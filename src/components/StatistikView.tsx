@@ -10,12 +10,274 @@ import {
 } from 'lucide-react';
 import { RespondentData, UserProfile } from '../types';
 import * as XLSX from 'xlsx';
-import { exportToPdf, formatReferralTarget, formatSurveyorName, getInstansiConfig } from '../lib/surveyEngine';
+import { calculateSurveyStats, exportToPdf, formatReferralTarget, formatSurveyorName, getInstansiConfig } from '../lib/surveyEngine';
 
 interface StatistikViewProps {
   respondents: RespondentData[];
   currentUser: UserProfile | null;
   currentSessionName: string;
+}
+
+function RenderFormalReport({
+  s,
+  currentSessionName,
+  currentUser,
+  onExportPdf,
+}: {
+  s: ReturnType<typeof calculateSurveyStats>;
+  currentSessionName: string;
+  currentUser: UserProfile | null;
+  onExportPdf?: () => void;
+}) {
+  const instansi = getInstansiConfig();
+  const total = s.totalRespondents || 1;
+
+  let deftCat = 'Sangat Rendah (< 1.2)';
+  if (s.indexAvg.deft >= 1.2 && s.indexAvg.deft < 2.7) deftCat = 'Rendah (1.2 - 2.6)';
+  else if (s.indexAvg.deft >= 2.7 && s.indexAvg.deft < 4.5) deftCat = 'Sedang (2.7 - 4.4)';
+  else if (s.indexAvg.deft >= 4.5 && s.indexAvg.deft < 6.6) deftCat = 'Tinggi (4.5 - 6.5)';
+  else if (s.indexAvg.deft >= 6.6) deftCat = 'Sangat Tinggi (≥ 6.6)';
+
+  let dmftCat = 'Sangat Rendah (< 1.2)';
+  if (s.indexAvg.dmft >= 1.2 && s.indexAvg.dmft < 2.7) dmftCat = 'Rendah (1.2 - 2.6)';
+  else if (s.indexAvg.dmft >= 2.7 && s.indexAvg.dmft < 4.5) dmftCat = 'Sedang (2.7 - 4.4)';
+  else if (s.indexAvg.dmft >= 4.5 && s.indexAvg.dmft < 6.6) dmftCat = 'Tinggi (4.5 - 6.5)';
+  else if (s.indexAvg.dmft >= 6.6) dmftCat = 'Sangat Tinggi (≥ 6.6)';
+
+  const topEdu = Object.entries(s.pendidikanBreakdown)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  const topPek = Object.entries(s.pekerjaanBreakdown)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  return (
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs p-6 sm:p-8 space-y-6 text-slate-800 dark:text-slate-100 font-sans">
+      <div className="bg-slate-900 text-white rounded-2xl p-5 border-l-4 border-teal-600 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-base sm:text-lg font-black tracking-wide uppercase font-display text-white">
+            LAPORAN HASIL SURVEY KESEHATAN GIGI DAN MULUT
+          </h2>
+          <p className="text-xs text-teal-300 font-semibold mt-1">
+            Sesi Survey: <span className="text-white font-extrabold">{currentSessionName}</span>
+          </p>
+          <p className="text-[11px] text-slate-300 mt-0.5">
+            Tanggal Ekspor: {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} | Total Responden: <strong className="text-white">{s.totalRespondents} Orang</strong>
+          </p>
+        </div>
+        {onExportPdf && (
+          <div className="flex items-center gap-2 shrink-0 no-print">
+            <button
+              onClick={onExportPdf}
+              className="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+            >
+              <FileDown className="w-4 h-4" />
+              <span>Cetak PDF Resmi</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-3">
+        <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl border-l-4 border-teal-600 font-extrabold text-xs tracking-wider uppercase text-slate-900 dark:text-white">
+          I. KARAKTERISTIK DEMOGRAFI RESPONDEN
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-slate-50/50 dark:bg-slate-800/40 rounded-2xl border border-slate-200/70 dark:border-slate-700/50 text-xs">
+          <div>
+            <h4 className="font-extrabold text-slate-900 dark:text-white mb-1.5 border-b pb-1 border-slate-200 dark:border-slate-700">Kelompok Umur</h4>
+            <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+              <li>Anak (5-10th): <strong className="text-slate-900 dark:text-white">{s.ageGroupBreakdown['5-10']} ({((s.ageGroupBreakdown['5-10'] / total) * 100).toFixed(1)}%)</strong></li>
+              <li>Remaja (10-18th): <strong className="text-slate-900 dark:text-white">{s.ageGroupBreakdown['10-18']} ({((s.ageGroupBreakdown['10-18'] / total) * 100).toFixed(1)}%)</strong></li>
+              <li>Produktif (18-60th): <strong className="text-slate-900 dark:text-white">{s.ageGroupBreakdown['18-60']} ({((s.ageGroupBreakdown['18-60'] / total) * 100).toFixed(1)}%)</strong></li>
+              <li>Lansia (60th+): <strong className="text-slate-900 dark:text-white">{s.ageGroupBreakdown['60+']} ({((s.ageGroupBreakdown['60+'] / total) * 100).toFixed(1)}%)</strong></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-extrabold text-slate-900 dark:text-white mb-1.5 border-b pb-1 border-slate-200 dark:border-slate-700">Jenis Kelamin</h4>
+            <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+              <li>Laki-laki: <strong className="text-slate-900 dark:text-white">{s.genderBreakdown['Laki-laki']} ({((s.genderBreakdown['Laki-laki'] / total) * 100).toFixed(1)}%)</strong></li>
+              <li>Perempuan: <strong className="text-slate-900 dark:text-white">{s.genderBreakdown['Perempuan']} ({((s.genderBreakdown['Perempuan'] / total) * 100).toFixed(1)}%)</strong></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-extrabold text-slate-900 dark:text-white mb-1.5 border-b pb-1 border-slate-200 dark:border-slate-700">Pendidikan Terakhir</h4>
+            <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+              {topEdu.length === 0 ? <li className="italic text-slate-400">Tidak ada data</li> : topEdu.slice(0, 4).map(([k, v], idx) => (
+                <li key={k}>{idx + 1}. {k}: <strong className="text-slate-900 dark:text-white">{v} ({((v / total) * 100).toFixed(1)}%)</strong></li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-extrabold text-slate-900 dark:text-white mb-1.5 border-b pb-1 border-slate-200 dark:border-slate-700">Pekerjaan (Top)</h4>
+            <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+              {topPek.length === 0 ? <li className="italic text-slate-400">Tidak ada data</li> : topPek.slice(0, 4).map(([k, v], idx) => (
+                <li key={k}>{idx + 1}. {k}: <strong className="text-slate-900 dark:text-white">{v} ({((v / total) * 100).toFixed(1)}%)</strong></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl border-l-4 border-rose-600 font-extrabold text-xs tracking-wider uppercase text-slate-900 dark:text-white">
+          II. ANALISIS KEADAAN GIGI (RATA-RATA PER RESPONDEN)
+        </div>
+        <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="bg-slate-900 text-white font-extrabold text-xs">
+                <th className="p-3 border-b border-slate-800">Parameter Keadaan Gigi</th>
+                <th className="p-3 border-b border-slate-800 text-right">Gigi Sulung (d/e/f)</th>
+                <th className="p-3 border-b border-slate-800 text-right">Gigi Tetap (D/M/F)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-700 font-medium">
+              {[
+                { label: 'Sehat', sulung: s.gigiSulungAvg.sehat, tetap: s.gigiTetapAvg.sehat },
+                { label: 'Gigi Berlubang / Karies (d / D)', sulung: s.gigiSulungAvg.karies, tetap: s.gigiTetapAvg.karies },
+                { label: 'Gigi Dicabut karena karies (e / M)', sulung: s.gigiSulungAvg.dicabutKaries, tetap: s.gigiTetapAvg.dicabutKaries },
+                { label: 'Tumpatan dengan karies', sulung: s.gigiSulungAvg.tumpatanKaries, tetap: s.gigiTetapAvg.tumpatanKaries },
+                { label: 'Tumpatan tanpa karies (f / F)', sulung: s.gigiSulungAvg.tumpatanTanpaKaries, tetap: s.gigiTetapAvg.tumpatanTanpaKaries },
+                { label: 'Fissure Sealant', sulung: s.gigiSulungAvg.fissureSealant, tetap: s.gigiTetapAvg.fissureSealant },
+                { label: 'Protesa Cekat / Implan', sulung: s.gigiSulungAvg.protesaCekat, tetap: s.gigiTetapAvg.protesaCekat },
+                { label: 'Gigi Tidak Tumbuh', sulung: s.gigiSulungAvg.tidakTumbuh, tetap: s.gigiTetapAvg.tidakTumbuh },
+              ].map((row, idx) => (
+                <tr key={idx} className={idx % 2 === 1 ? 'bg-slate-50/70 dark:bg-slate-800/50' : ''}>
+                  <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">{row.label}</td>
+                  <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">{row.sulung.toFixed(2)}</td>
+                  <td className="p-3 text-right font-mono font-bold text-slate-900 dark:text-white">{row.tetap.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl border-l-4 border-rose-600 font-extrabold text-xs tracking-wider uppercase text-slate-900 dark:text-white">
+          III. INDEKS PENGALAMAN KARIES (STANDAR WHO)
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
+            <p className="text-xs font-bold text-rose-600 dark:text-rose-400">Indeks def-t (Gigi Sulung)</p>
+            <h3 className="text-2xl font-black text-slate-900 dark:text-white font-mono">{s.indexAvg.deft.toFixed(2)}</h3>
+            <p className="text-xs text-slate-500 font-mono">
+              d = {s.indexAvg.d.toFixed(2)} | e = {s.indexAvg.e.toFixed(2)} | f = {s.indexAvg.f.toFixed(2)}
+            </p>
+            <p className="text-xs font-extrabold text-slate-800 dark:text-slate-200 pt-1">
+              Kategori: <span className="text-rose-600 dark:text-rose-400">{deftCat}</span>
+            </p>
+          </div>
+
+          <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
+            <p className="text-xs font-bold text-rose-600 dark:text-rose-400">Indeks DMF-T (Gigi Tetap)</p>
+            <h3 className="text-2xl font-black text-slate-900 dark:text-white font-mono">{s.indexAvg.dmft.toFixed(2)}</h3>
+            <p className="text-xs text-slate-500 font-mono">
+              D = {s.indexAvg.D.toFixed(2)} | M = {s.indexAvg.M.toFixed(2)} | F = {s.indexAvg.F.toFixed(2)}
+            </p>
+            <p className="text-xs font-extrabold text-slate-800 dark:text-slate-200 pt-1">
+              Kategori: <span className="text-rose-600 dark:text-rose-400">{dmftCat}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 p-3.5 rounded-2xl text-xs font-semibold text-rose-900 dark:text-rose-200">
+          <strong>Prevalensi Karies Populasional:</strong> Karies Aktif (d+D &gt; 0): <strong className="text-rose-700 dark:text-rose-300">{s.prevalence.hasCariesCount} orang ({(s.prevalence.hasCariesPct * 100).toFixed(1)}%)</strong> | Bebas Karies (Caries Free): <strong className="text-emerald-700 dark:text-emerald-300">{s.prevalence.cariesFreeCount} orang ({(s.prevalence.cariesFreePct * 100).toFixed(1)}%)</strong>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl border-l-4 border-rose-600 font-extrabold text-xs tracking-wider uppercase text-slate-900 dark:text-white">
+          IV. MUKOSA ORAL, GUSI &amp; INDEKS KEBERSIHAN MULUT (OHI-S)
+        </div>
+        <div className="bg-slate-50/50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/50 space-y-2 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
+            <div>
+              <span className="font-extrabold text-slate-900 dark:text-white">Rata-Rata Indeks Kebersihan Mulut (OHI-S): </span>
+              <span className="text-base font-black font-mono text-rose-600 dark:text-rose-400">{s.ohisStats.meanOhis.toFixed(2)}</span>
+            </div>
+            <div className="text-slate-500 font-mono text-[11px]">
+              (Debris Index / DI-S = {s.ohisStats.meanDis.toFixed(2)} | Calculus Index / CI-S = {s.ohisStats.meanCis.toFixed(2)})
+            </div>
+          </div>
+          <div className="text-slate-700 dark:text-slate-300 space-y-1">
+            <p><strong>Distribusi Kebersihan Mulut:</strong></p>
+            <div className="flex flex-wrap gap-4 pt-1">
+              <span>• Baik (0.0 - 1.2): <strong>{s.ohisStats.baikCount} org ({(s.ohisStats.baikPct * 100).toFixed(1)}%)</strong></span>
+              <span>• Sedang (1.3 - 3.0): <strong>{s.ohisStats.sedangCount} org ({(s.ohisStats.sedangPct * 100).toFixed(1)}%)</strong></span>
+              <span>• Buruk (3.1 - 6.0): <strong>{s.ohisStats.burukCount} org ({(s.ohisStats.burukPct * 100).toFixed(1)}%)</strong></span>
+            </div>
+          </div>
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-6 text-slate-700 dark:text-slate-300">
+            <span>• Persentase Gusi Berdarah (Bleeding on Probing): <strong className="text-slate-900 dark:text-white">{(s.mukosaPct.gusiBerdarah * 100).toFixed(2)}%</strong></span>
+            <span>• Persentase Lesi Mukosa Oral (Oral Mucosal Lesion): <strong className="text-slate-900 dark:text-white">{(s.mukosaPct.lesiMukosaOral * 100).toFixed(2)}%</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl border-l-4 border-rose-600 font-extrabold text-xs tracking-wider uppercase text-slate-900 dark:text-white">
+          V. RENCANA TINDAK LANJUT &amp; SISTEM RUJUKAN
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div className="bg-slate-50/50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/50 space-y-1.5">
+            <h4 className="font-extrabold text-slate-900 dark:text-white border-b pb-1 border-slate-200 dark:border-slate-700">A. Kebutuhan Perawatan Gigi:</h4>
+            <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+              <li>• Perlu Perawatan Segera: <strong className="text-slate-900 dark:text-white">{(s.tindakLanjutPct.perluPerawatanSegera * 100).toFixed(1)}%</strong></li>
+              <li>• Perlu Perawatan Tidak Segera: <strong className="text-slate-900 dark:text-white">{(s.tindakLanjutPct.perluPerawatanTidakSegera * 100).toFixed(1)}%</strong></li>
+              <li>• Memerlukan Rujukan Faskes Lanjutan: <strong className="text-rose-600 dark:text-rose-400">{(s.tindakLanjutPct.perluDirujuk * 100).toFixed(1)}%</strong></li>
+            </ul>
+          </div>
+
+          <div className="bg-slate-50/50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/50 space-y-1.5">
+            <h4 className="font-extrabold text-slate-900 dark:text-white border-b pb-1 border-slate-200 dark:border-slate-700">B. Distribusi Tujuan Rujukan:</h4>
+            <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+              <li>• Puskesmas: <strong className="text-slate-900 dark:text-white">{(s.tindakLanjutPct.dirujukKePuskesmas * 100).toFixed(1)}%</strong></li>
+              <li>• RS Umum: <strong className="text-slate-900 dark:text-white">{(s.tindakLanjutPct.dirujukKeRSUmum * 100).toFixed(1)}%</strong></li>
+              <li>• RSGM / RS Gigi &amp; Mulut: <strong className="text-slate-900 dark:text-white">{(s.tindakLanjutPct.dirujukKeRSGM * 100).toFixed(1)}%</strong></li>
+              <li>• Klinik Pratama: <strong className="text-slate-900 dark:text-white">{(s.tindakLanjutPct.dirujukKeKlinikPratama * 100).toFixed(1)}%</strong></li>
+              <li>• Klinik Utama: <strong className="text-slate-900 dark:text-white">{(s.tindakLanjutPct.dirujukKeKlinikUtama * 100).toFixed(1)}%</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl border-l-4 border-rose-600 font-extrabold text-xs tracking-wider uppercase text-slate-900 dark:text-white">
+          VI. REKOMENDASI KLINIS &amp; LEMBAR PENGESAHAN
+        </div>
+        <div className="bg-slate-50/50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/50 space-y-2 text-xs">
+          <h4 className="font-extrabold text-slate-900 dark:text-white">Rekomendasi Program Kesehatan Gigi:</h4>
+          <ol className="list-decimal list-inside space-y-1.5 text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li><strong>Edukasi &amp; Pengawasan Kebersihan Mulut:</strong> Tingkatkan sikat gigi massal dan demonstrasi teknik sikat gigi yang tepat bagi populasi dengan OHI-S sedang/buruk ({((s.ohisStats.sedangPct + s.ohisStats.burukPct) * 100).toFixed(1)}%).</li>
+            <li><strong>Pelayanan Intervensi Dini &amp; Penambalan:</strong> Lakukan tumpatan/fissure sealant pada {(s.prevalence.hasCariesPct * 100).toFixed(1)}% responden dengan karies aktif sebelum keparahan meningkat.</li>
+            <li><strong>Pemantauan Periodik &amp; Rujukan:</strong> Jadwalkan pemeriksaan berkala 6 bulan sekali dan fasilitasi rujukan bagi {(s.tindakLanjutPct.perluDirujuk * 100).toFixed(1)}% responden yang butuh faskes lanjutan.</li>
+          </ol>
+        </div>
+
+        <div className="pt-6 grid grid-cols-2 gap-8 text-center text-xs font-semibold">
+          <div>
+            <p className="text-slate-500">Mengetahui,</p>
+            <p className="text-slate-800 dark:text-slate-200">Pemeriksa / Koordinator Survey</p>
+            <div className="h-16"></div>
+            <p className="font-extrabold text-slate-900 dark:text-white underline">{currentUser?.nama || 'Nazwa Azkia'}</p>
+            <p className="text-[11px] text-slate-500">SIP / NIP Terapis Gigi</p>
+          </div>
+          <div>
+            <p className="text-slate-500">Disetujui oleh,</p>
+            <p className="text-slate-800 dark:text-slate-200">Kepala {instansi.nama || 'PUSKESMAS / KLINIK HEALTH DENTAL CARE'}</p>
+            <div className="h-16"></div>
+            <p className="font-extrabold text-slate-900 dark:text-white underline">{instansi.kepala || 'drg. Sarah Rahmania, Sp.KGA'}</p>
+            <p className="text-[11px] text-slate-500">NIP. {instansi.nip || '19880514 201201 2 003'}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function StatistikView({ respondents, currentUser, currentSessionName }: StatistikViewProps) {
@@ -29,6 +291,7 @@ export default function StatistikView({ respondents, currentUser, currentSession
   
   // Modal Preview State
   const [showPrintPreview, setShowPrintPreview] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<'laporan' | 'grafik'>('laporan');
 
   // Extract unique examiners for filter dropdown
   const uniqueExaminers = useMemo(() => {
@@ -223,6 +486,9 @@ export default function StatistikView({ respondents, currentUser, currentSession
     };
   }, [filteredData]);
 
+  // Full Survey Biostatistical Report Stats
+  const surveyStats = useMemo(() => calculateSurveyStats(filteredData), [filteredData]);
+
   // Prepared Chart Data with Pink/Rose Accents
   const ohisCategoryData = [
     { name: 'Baik (0 - 1.2)', value: stats.ohis.baik, color: '#10b981' },
@@ -294,6 +560,63 @@ export default function StatistikView({ respondents, currentUser, currentSession
     ];
   }, [stats, topDiagnosesData, topTreatmentsData]);
 
+  // Export Raw Respondents Excel (Clean Tabular 1 row = 1 respondent)
+  const handleExportRawRespondentsSpss = () => {
+    const rows = filteredData.map((r, i) => {
+      const dis = r.ohis?.dis ?? 0;
+      const cis = r.ohis?.cis ?? 0;
+      const ohisScore = r.ohis?.ohisScore ?? (dis + cis);
+      const ohisKat = r.ohis?.kategori || (ohisScore <= 1.2 ? 'Baik' : ohisScore <= 3.0 ? 'Sedang' : 'Buruk');
+
+      const d = r.gigiSulung?.karies ?? 0;
+      const e = r.gigiSulung?.dicabutKaries ?? 0;
+      const f = r.gigiSulung?.tumpatanTanpaKaries ?? 0;
+      const deft = r.deft ?? (d + e + f);
+
+      const D = r.gigiTetap?.karies ?? 0;
+      const M = r.gigiTetap?.dicabutKaries ?? 0;
+      const F = r.gigiTetap?.tumpatanTanpaKaries ?? 0;
+      const dmft = r.dmft ?? (D + M + F);
+
+      return {
+        'No': i + 1,
+        'Nama_Pasien': r.nama,
+        'Tanggal_Input': r.tanggalInput,
+        'Jenis_Kelamin': r.jenisKelamin,
+        'Umur': r.umur,
+        'Kelompok_Umur': r.kelompokUmur || '-',
+        'Pendidikan': r.pendidikan || '-',
+        'Pekerjaan': r.pekerjaan || '-',
+        'Alamat': r.alamat || '-',
+        'DI_S': dis,
+        'CI_S': cis,
+        'OHIS_Score': Number(ohisScore.toFixed(2)),
+        'Kategori_OHIS': ohisKat,
+        'd_sulung': d,
+        'e_sulung': e,
+        'f_sulung': f,
+        'deft_score': deft,
+        'D_tetap': D,
+        'M_tetap': M,
+        'F_tetap': F,
+        'dmft_score': dmft,
+        'Gusi_Berdarah': r.jaringanLunak?.gusiBerdarah ? 'Ya' : 'Tidak',
+        'Lesi_Mukosa': r.jaringanLunak?.lesiMukosaOral ? 'Ya' : 'Tidak',
+        'Diagnosis': r.diagnosis || '-',
+        'Tindakan': r.tindakan || '-',
+        'Kebutuhan_Perawatan': r.tindakLanjut?.perluPerawatan ? 'Ya' : 'Tidak',
+        'Perlu_Rujukan': r.tindakLanjut?.perluDirujuk ? 'Ya' : 'Tidak',
+        'Tujuan_Rujukan': formatReferralTarget(r.tindakLanjut?.dirujukKe) || '-',
+        'Pemeriksa': formatSurveyorName(r.consent?.examinerName || r.createdBy)
+      };
+    });
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Data_Responden');
+    XLSX.writeFile(wb, `Data_Mentah_Responden_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
+
   // Export Excel
   const handleExportExcel = () => {
     const wb = XLSX.utils.book_new();
@@ -358,22 +681,22 @@ export default function StatistikView({ respondents, currentUser, currentSession
   return (
     <div className="space-y-6 max-w-7xl mx-auto p-1 animate-fadeIn" id="statistik-view-root">
       
-      {/* Header Banner - Pink Theme */}
-      <div className="bg-gradient-to-r from-rose-600 via-pink-600 to-rose-700 text-white rounded-3xl p-6 sm:p-7 shadow-xl relative overflow-hidden">
+      {/* Header Banner - Teal/Emerald Theme */}
+      <div className="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-700 text-white rounded-3xl p-6 sm:p-7 shadow-xl relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 opacity-10 pointer-events-none flex items-center pr-10">
-          <TrendingUp className="w-80 h-80 text-rose-100" />
+          <TrendingUp className="w-80 h-80 text-teal-100" />
         </div>
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-rose-50 text-xs font-semibold mb-2.5 backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-pink-200" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-teal-50 text-xs font-semibold mb-2.5 backdrop-blur-md">
+              <Sparkles className="w-3.5 h-3.5 text-teal-200" />
               <span>Ringkasan Evaluasi Realtime</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight font-display text-white">
               Analisis &amp; Statistik Kesehatan Gigi
             </h1>
-            <p className="text-rose-100/90 text-xs sm:text-sm mt-1 max-w-xl font-medium">
+            <p className="text-teal-100/90 text-xs sm:text-sm mt-1 max-w-xl font-medium">
               Dashboard indikator kesehatan gigi &amp; mulut untuk pemantauan cepat dan ekspor laporan resmi.
             </p>
           </div>
@@ -384,7 +707,7 @@ export default function StatistikView({ respondents, currentUser, currentSession
               onClick={() => setShowPrintPreview(true)}
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white border border-white/30 rounded-xl text-xs font-bold transition shadow-xs backdrop-blur-md cursor-pointer"
             >
-              <Eye className="w-4 h-4 text-pink-200" />
+              <Eye className="w-4 h-4 text-teal-200" />
               <span>Pratinjau Cetak</span>
             </button>
 
@@ -400,14 +723,29 @@ export default function StatistikView({ respondents, currentUser, currentSession
               onClick={handleExportPdf}
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-md hover:shadow-lg cursor-pointer"
             >
-              <FileDown className="w-4 h-4 text-rose-400" />
+              <FileDown className="w-4 h-4 text-teal-400" />
               <span>Cetak PDF</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* KPI Indicator Cards */}
+      {/* Filter Info Bar */}
+      <div className="flex items-center justify-between bg-white dark:bg-slate-900 px-4 py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs no-print">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+          <Activity className="w-4 h-4 text-teal-600" />
+          <span>Dashboard Analisis Deskriptif Univariat</span>
+        </div>
+        <div className="text-xs font-bold text-slate-500 flex items-center gap-2">
+          <span>Total Responden Terfilter:</span>
+          <span className="px-2.5 py-1 bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 rounded-lg text-xs font-black font-mono">
+            {surveyStats.totalRespondents} Pasien
+          </span>
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        {/* KPI Indicator Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-indicator-cards">
         {/* Card 1: Total Responden */}
         <div className="bg-white dark:bg-slate-900 p-5 border border-teal-100/80 dark:border-slate-800 rounded-2xl flex items-center justify-between shadow-xs">
@@ -479,6 +817,33 @@ export default function StatistikView({ respondents, currentUser, currentSession
           <div className="w-12 h-12 rounded-2xl bg-teal-100/80 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold border border-teal-200/60 dark:border-teal-900/40">
             <ShieldAlert className="w-6 h-6" />
           </div>
+        </div>
+      </div>
+
+      {/* Action Bar Data Responden (Raw Data SPSS Ready) */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold shrink-0 border border-teal-200/60 dark:border-teal-800/40">
+            <FileSpreadsheet className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">Ekspor Data Mentah Responden (Format Tabular)</h4>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              Data mentah pasien/responden yang telah diinput tanpa merge cell, siap diimpor untuk pengolahan data.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={handleExportRawRespondentsSpss}
+            className="flex-1 sm:flex-none px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+          >
+            <FileDown className="w-4 h-4 text-teal-100" />
+            <span>Export Data Responden (.xlsx)</span>
+          </button>
         </div>
       </div>
 
@@ -675,20 +1040,20 @@ export default function StatistikView({ respondents, currentUser, currentSession
             </table>
           </div>
         </div>
-
+      </div>
       </div>
 
       {/* Print Preview Modal */}
       {showPrintPreview && (
         <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto print-modal-overlay">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-teal-100 dark:border-slate-800 p-6 sm:p-8 space-y-5 print-modal-box">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-rose-100 dark:border-slate-800 p-6 sm:p-8 space-y-5 print-modal-box">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 no-print">
               <div className="flex items-center gap-2.5">
-                <Printer className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                <Printer className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                 <h2 className="text-base font-bold text-slate-900 dark:text-white font-display">
-                  Pratinjau Cetak Laporan Analisis DentaSync
+                  Pratinjau Cetak Laporan Analisis Kesehatan Gigi
                 </h2>
               </div>
               <button
@@ -700,68 +1065,12 @@ export default function StatistikView({ respondents, currentUser, currentSession
             </div>
 
             {/* Document Content Sample */}
-            <div className="border border-teal-200 dark:border-slate-700 rounded-2xl p-6 bg-slate-50/50 dark:bg-slate-800/30 space-y-5 text-xs text-slate-800 dark:text-slate-200 font-sans" id="printable-report">
-              
-              {/* Document Banner with Institution Kop Surat */}
-              {(() => {
-                const instansi = getInstansiConfig();
-                return (
-                  <div className="bg-slate-900 text-white p-5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-teal-500/30">
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 bg-teal-600 rounded-xl flex items-center justify-center font-black text-white text-base shadow-md shrink-0">
-                        DS
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-black tracking-widest uppercase text-teal-400 block">{instansi.nama}</span>
-                        <h3 className="text-sm font-black font-display uppercase tracking-wider text-white">LAPORAN ANALISIS EVALUASI KESEHATAN GIGI</h3>
-                        <p className="text-[10px] text-slate-300 mt-0.5">{instansi.alamat} • Telp: {instansi.telepon}</p>
-                      </div>
-                    </div>
-                    <div className="sm:text-right text-[10px] text-teal-200 font-medium shrink-0 border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0 w-full sm:w-auto">
-                      <p>Sesi: <strong className="text-white">{currentSessionName}</strong></p>
-                      <p>Tanggal Cetak: {new Date().toLocaleDateString('id-ID')}</p>
-                      <p>Penanggung Jawab: {instansi.kepala}</p>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Bullet Points */}
-              <div>
-                <h4 className="font-extrabold text-xs uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">I. Ringkasan Eksekutif</h4>
-                <div className="space-y-2 bg-white dark:bg-slate-900 p-4 rounded-xl border border-teal-100 dark:border-slate-700">
-                  {bulletPointsSummary.map((pt, idx) => (
-                    <div key={idx} className="flex items-start gap-2">
-                      <span className="font-bold text-teal-600">•</span>
-                      <p><strong className="text-slate-900 dark:text-white">{pt.title}:</strong> {pt.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Metrics Grid */}
-              <div>
-                <h4 className="font-extrabold text-xs uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">II. Metrik Kunci</h4>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                  <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
-                    <p className="text-[10px] text-slate-500 font-bold uppercase">Total Responden</p>
-                    <p className="text-base font-black text-slate-900 dark:text-white mt-0.5">{stats.total}</p>
-                  </div>
-                  <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
-                    <p className="text-[10px] text-slate-500 font-bold uppercase">Rata-Rata OHI-S</p>
-                    <p className="text-base font-black text-teal-600 dark:text-teal-400 mt-0.5">{stats.ohis.mean.toFixed(2)}</p>
-                  </div>
-                  <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
-                    <p className="text-[10px] text-slate-500 font-bold uppercase">DMF-T (Tetap)</p>
-                    <p className="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{stats.indices.meanDmft.toFixed(2)}</p>
-                  </div>
-                  <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
-                    <p className="text-[10px] text-slate-500 font-bold uppercase">Pasien Rujukan</p>
-                    <p className="text-base font-black text-teal-600 dark:text-teal-400 mt-0.5">{stats.referral.totalReferred}</p>
-                  </div>
-                </div>
-              </div>
-
+            <div id="printable-report">
+              <RenderFormalReport
+                s={surveyStats}
+                currentSessionName={currentSessionName}
+                currentUser={currentUser}
+              />
             </div>
 
             {/* Modal Actions */}
@@ -778,24 +1087,22 @@ export default function StatistikView({ respondents, currentUser, currentSession
                 }}
                 className="px-4 py-2 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md"
               >
-                <FileText className="w-4 h-4 text-teal-400" />
+                <FileText className="w-4 h-4 text-rose-400" />
                 <span>Unduh File PDF</span>
               </button>
               <button
                 onClick={() => {
                   window.print();
                 }}
-                className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md"
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md"
               >
                 <Printer className="w-4 h-4" />
                 <span>Cetak Sekarang (Print)</span>
               </button>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }

@@ -344,14 +344,11 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
       // Display Mode: Overlay AI
       ctx.globalAlpha = overlayOpacity;
 
-      // Draw Plaque highlights (Simulated AI segmented polygons)
-      const isHighPlaque = analysisResult.plaqueCoveragePercent > 40;
-      
-      // Regions
+      // Draw Plaque highlights in Tosca / Teal theme
       const regions = [
-        { x: w * 0.28, y: h * 0.38, rx: w * 0.12, ry: h * 0.08, color: '#ef4444', label: 'Plak Tebal (38%)' },
-        { x: w * 0.65, y: h * 0.42, rx: w * 0.14, ry: h * 0.09, color: '#f59e0b', label: 'Plak Debris (24%)' },
-        { x: w * 0.48, y: h * 0.68, rx: w * 0.18, ry: h * 0.10, color: isHighPlaque ? '#ef4444' : '#f59e0b', label: 'Akumulasi Kalkulus' }
+        { x: w * 0.28, y: h * 0.38, rx: w * 0.12, ry: h * 0.08, color: '#0d9488', label: 'Plak Tebal (38%)' },
+        { x: w * 0.65, y: h * 0.42, rx: w * 0.14, ry: h * 0.09, color: '#14b8a6', label: 'Plak Debris (24%)' },
+        { x: w * 0.48, y: h * 0.68, rx: w * 0.18, ry: h * 0.10, color: '#0f766e', label: 'Akumulasi Kalkulus' }
       ];
 
       regions.forEach((r) => {
@@ -363,7 +360,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
 
         // Stroke boundary
         ctx.lineWidth = Math.max(3, w * 0.005);
-        ctx.strokeStyle = r.color === '#ef4444' ? '#991b1b' : '#b45309';
+        ctx.strokeStyle = '#042f2e';
         ctx.stroke();
       });
 
@@ -671,17 +668,17 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                   <button
                     type="button"
                     onClick={() => loadDemoSample('poor')}
-                    className="p-3.5 rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-950/20 hover:bg-rose-100/60 transition text-left cursor-pointer flex items-center justify-between group"
+                    className="p-3.5 rounded-2xl border border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 hover:bg-red-100/60 transition text-left cursor-pointer flex items-center justify-between group"
                   >
                     <div>
-                      <span className="text-xs font-extrabold text-rose-900 dark:text-rose-200 block">
+                      <span className="text-xs font-extrabold text-red-900 dark:text-red-200 block">
                         Kasus Plak Berat &amp; Kalkulus (&gt;60%)
                       </span>
-                      <span className="text-[11px] text-rose-700 dark:text-rose-400">
+                      <span className="text-[11px] text-red-700 dark:text-red-400">
                         Penumpukan karang gigi dan plak karies meluas.
                       </span>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-rose-600 group-hover:translate-x-1 transition shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-red-600 group-hover:translate-x-1 transition shrink-0" />
                   </button>
 
                   <button
@@ -731,36 +728,25 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
                   <button
                     type="button"
+                    onClick={() => setDisplayMode('original')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                      displayMode === 'original'
+                        ? 'bg-slate-700 text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    📷 Foto Asli
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setDisplayMode('overlay')}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                       displayMode === 'overlay'
                         ? 'bg-teal-600 text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
-                    Overlay AI
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDisplayMode('heatmap')}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                      displayMode === 'heatmap'
-                        ? 'bg-teal-600 text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
-                    }`}
-                  >
-                    Heatmap
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDisplayMode('original')}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                      displayMode === 'original'
-                        ? 'bg-teal-600 text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
-                    }`}
-                  >
-                    Asli
+                    ✨ Highlight Plak (Tosca)
                   </button>
                 </div>
               )}
@@ -851,7 +837,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 <div className="flex flex-wrap items-center gap-4 text-[11px] font-bold bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
                   <span className="text-slate-400 uppercase text-[10px] tracking-wider">Legenda Warna:</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-full bg-rose-500 border border-rose-600"></span>
+                    <span className="w-3 h-3 rounded-full bg-teal-600 border border-teal-800"></span>
                     <span>Plak Tebal / Kalkulus</span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -890,7 +876,31 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                 </button>
               </div>
 
-              {/* Status Badge & Score Gauge Grid */}
+              {/* Main Prominent Plaque Score Card */}
+              <div className="p-6 rounded-3xl bg-gradient-to-r from-teal-900 via-teal-800 to-slate-900 text-white border border-teal-500/40 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="text-[10px] uppercase font-black tracking-widest text-teal-300 font-mono">
+                    SKOR INDEKS PLAK UTAMA
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-black font-display tracking-tight text-white">
+                    Indeks Plak: {(analysisResult.plaqueCoveragePercent / 20).toFixed(2)} — Kategori: {analysisResult.plaqueCategory}
+                  </h3>
+                  <p className="text-xs text-teal-100/80 font-medium">
+                    Cakupan Plak: {analysisResult.plaqueCoveragePercent}% • Klasifikasi OHI-S: {analysisResult.statusOHIS}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowPatientModal(true)}
+                  className="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl font-black text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer shrink-0 uppercase tracking-wider"
+                >
+                  <UserCheck className="w-4 h-4" />
+                  <span>Simpan ke Rekam Medis</span>
+                </button>
+              </div>
+
+              {/* Status Badge & Sub Indices Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 
                 {/* Plaque Score Card */}
@@ -899,7 +909,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                     ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50'
                     : analysisResult.plaqueCategory === 'Sedang'
                     ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/50'
-                    : 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/50'
+                    : 'bg-teal-900/20 dark:bg-teal-950/40 border-teal-500/40'
                 }`}>
                   <div className="text-center shrink-0">
                     <span className="text-3xl sm:text-4xl font-black font-display tracking-tight block text-slate-900 dark:text-white">
@@ -915,7 +925,7 @@ export const AIPlakDetectorView: React.FC<AIPlakDetectorViewProps> = ({
                         ? 'bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-100'
                         : analysisResult.plaqueCategory === 'Sedang'
                         ? 'bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-100'
-                        : 'bg-rose-200 dark:bg-rose-900 text-rose-900 dark:text-rose-100'
+                        : 'bg-teal-700 dark:bg-teal-900 text-white dark:text-teal-100'
                     }`}>
                       Kategori {analysisResult.plaqueCategory}
                     </span>
